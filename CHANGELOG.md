@@ -14,3 +14,6 @@ Framework changes are documented here. This is separate from shared standards an
 - Documentation baseline only; no framework release or runtime verification.
 - Existing MIT license retained.
 - Existing standalone Creator V1 is unchanged.
+
+### Shared standards candidate
+- Canonical standards 1.0.0, generated rule registry, standards-only checks and snapshot builder proposed for human review.
