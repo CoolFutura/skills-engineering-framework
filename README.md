@@ -18,10 +18,14 @@ Four independently usable meta-skills are planned: Creator (co-design and genera
 
 ## Status
 
-Documentation baseline under review. The earlier standalone Creator V1 was delivered separately; it is not included in this documentation-only change. Runtime interoperability, evaluation adapters, release automation and full lifecycle implementation are not yet verified. No install command or production readiness claim is made.
+Architecture baseline merged; shared standards candidate under review. The earlier standalone Creator V1 was delivered separately; it is not included in this documentation-only change. Runtime interoperability, evaluation adapters, release automation and full lifecycle implementation are not yet verified. No install command or production readiness claim is made.
 
 ## Contributions
 
 The Product Owner governs major decisions. Use dedicated branches and pull requests; human approval is required before merge. Record architectural decisions in ADRs, update relevant changelog and incident records, and provide applicable evidence. Never commit secrets or raw confidential test data.
 
 MIT licensed. Repository visibility and public release are separate decisions.
+
+## Shared standards
+
+See [Shared Engineering Standards](standards/README.md) for the candidate common rules and deterministic checks.

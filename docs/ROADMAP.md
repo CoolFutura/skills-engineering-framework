@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Status:** Architecture arbitrations complete; documentation baseline awaiting human PR approval. The standalone Creator V1 exists separately and has not been behaviorally verified.
+**Status:** Architecture arbitrations complete; documentation baseline merged; phase 02 candidate under review. The standalone Creator V1 exists separately and has not been behaviorally verified.
 
 | Phase | Deliverable | Completion criteria |
 |---|---|---|

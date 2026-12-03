@@ -1,0 +1,1242 @@
+{
+  "standards_version": "1.0.0",
+  "rules": [
+    {
+      "id": "SEF-ARC-001",
+      "strength": "MUST",
+      "title": "Package",
+      "text": "Require SKILL.md, manifest.yaml, CHANGELOG.md and INCIDENTS.md; deliver proposed evaluation cases. Create conditional resources only where justified.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-002",
+      "strength": "MUST",
+      "title": "External resources",
+      "text": "Keep profiles, credentials, mutable runtime data, operational reports, catalog and orchestration external by default; bundle only explicitly approved portable static defaults.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-003",
+      "strength": "MUST",
+      "title": "Placement",
+      "text": "Keep procedural branches in SKILL.md, decision criteria in references, preferences in profiles, deterministic logic in scripts and interface definitions in contracts.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-004",
+      "strength": "MUST",
+      "title": "Dependencies",
+      "text": "Declare direct required and optional dependencies and runtime requirements; reject cycles; stop affected operations on missing required dependencies and document contract-preserving degraded modes for optional ones.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-005",
+      "strength": "MUST",
+      "title": "Independent roles",
+      "text": "Creator authors new candidates; Updater authors changed candidates; Validator and Evaluator are read-only on source. Evaluator may use isolated copies. No direct chaining required; workflows own sequencing.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-006",
+      "strength": "MUST",
+      "title": "Migration",
+      "text": "Retain Creator V1 independent checks until Validator replacement exists; keep generation self-checks after extraction.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-007",
+      "strength": "MUST",
+      "title": "Canonical resources",
+      "text": "Bundle exact pinned versions of shared resources automatically at build; avoid divergent copies or mandatory remote runtime lookup.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-008",
+      "strength": "MUST",
+      "title": "Storage authority",
+      "text": "Keep operational evidence and release records external; derive catalog from authoritative manifests, reports and release records. Isolate confidential evidence and retain required release evidence.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-009",
+      "strength": "MUST",
+      "title": "Capability fit",
+      "text": "Select available authorized equivalent tools; ask about material cost, security, functionality or permission choices. If unavailable, use declared contract-preserving fallback or report blocker.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-010",
+      "strength": "MUST",
+      "title": "Compatibility",
+      "text": "Distinguish format, procedural, operational and behavioral portability; report verified, partial, incompatible or untested only with evidence or explicit absence thereof.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-011",
+      "strength": "MUST",
+      "title": "Installation",
+      "text": "Verify integrity and approved source, prerequisites and conflicts; require explicit installation/update authorization, no silent overwrite or rename; activation separate. Hash alone is not authenticity.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-012",
+      "strength": "SHOULD",
+      "title": "Scripts",
+      "text": "Document invocation, dependency versions, contracts and errors; minimize technical dependencies; do not execute imported code merely to inspect it.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-CON-001",
+      "strength": "MUST",
+      "title": "Inputs",
+      "text": "Define meaning, source, required/optional status, format, validation, precedence and missing-data handling.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-CON-002",
+      "strength": "MUST",
+      "title": "Outputs",
+      "text": "Define shape, destination, fields, permitted values, evidence, success, failure and partial outcomes; units, identifiers and nulls where relevant.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-CON-003",
+      "strength": "MUST",
+      "title": "Unknowns",
+      "text": "Never invent critical values or permissions; ask or stop affected operations; disclose shortfalls; unknown is not false unless explicitly defined.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-CON-004",
+      "strength": "SHOULD",
+      "title": "Schemas",
+      "text": "Use central independently versioned JSON Schemas for machine-consumed interfaces; validate JSON and parsed YAML whenever a schema exists; bundle pinned versions.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-CON-005",
+      "strength": "MUST",
+      "title": "Format authority",
+      "text": "Markdown for procedures and records, YAML for editable configuration and manifest, JSON for machine exchanges; JSON reports authoritative and Markdown derived systematically.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-CON-006",
+      "strength": "MUST",
+      "title": "Manifest",
+      "text": "Record schema, skill name/version, framework/standards versions, criticality, direct dependencies and capability/runtime requirements; discovery frontmatter and manifest have distinct authorities; check duplicated values.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-CON-007",
+      "strength": "MUST",
+      "title": "Identity",
+      "text": "Identify packages by name, version and canonical SHA-256 content digest; reports refer to exact identity and applicable standards, policy and schema versions. Keep digest out of self-referential fields.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-CON-008",
+      "strength": "MUST",
+      "title": "Workflow contracts",
+      "text": "Define idempotency, propagation and handoff ownership where relevant; keep status and operational reports outside packages.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-CON-009",
+      "strength": "MUST",
+      "title": "Interfaces",
+      "text": "Specify contracts before implementing producers/consumers: manifest, design, candidate handoff, validation report, evaluation spec/report, incident, change request/report, release record and catalog entry. Exact schemas remain phase 03 or relevant consumer phase work.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-DES-001",
+      "strength": "MUST",
+      "title": "Procedural purity",
+      "text": "Keep reusable procedure, sequence and control flow separate from domain knowledge and business decision criteria.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-002",
+      "strength": "MUST",
+      "title": "Responsibility",
+      "text": "Define one coherent reusable task with explicit boundaries; do not fragment coherent steps unnecessarily.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-003",
+      "strength": "MUST",
+      "title": "Separation",
+      "text": "Assign instructions, knowledge, preferences, computations, interfaces and operational data to their responsible components.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-004",
+      "strength": "SHOULD",
+      "title": "Determinism",
+      "text": "Use reliable code for stable computations and transformations; reserve model judgment for ambiguity.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-005",
+      "strength": "MUST",
+      "title": "Evaluability",
+      "text": "Define observable acceptance conditions and proposed cases before claiming readiness.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-006",
+      "strength": "SHOULD",
+      "title": "Context efficiency",
+      "text": "Use progressive disclosure; remove obsolete instructions, redundancy and contradictory exceptions.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-007",
+      "strength": "MUST",
+      "title": "Traceability",
+      "text": "Identify versions, evidence, changes, incidents and applicable tests; diagnose root cause before correction.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-008",
+      "strength": "MUST",
+      "title": "Safety",
+      "text": "Use least privilege, bounded retries, explicit authorization and stopping conditions; never fabricate success.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-009",
+      "strength": "MUST",
+      "title": "Proportionality",
+      "text": "Separate complexity-driven design effort from consequence-driven criticality.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-010",
+      "strength": "MUST",
+      "title": "Collaboration",
+      "text": "Resolve material requirements jointly with the user under SEF-ELI rules.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-011",
+      "strength": "MUST",
+      "title": "Authority",
+      "text": "Maintain a single authoritative source for each rule or record; generate secondary representations.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-012",
+      "strength": "MUST",
+      "title": "Independence",
+      "text": "Separate authorship, independent assessment, orchestration and human approval; preserve immutable releases.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-DES-013",
+      "strength": "MUST",
+      "title": "Portability",
+      "text": "Keep framework meta-skill procedures agent-, model- and tool-implementation-independent; generated skills may use justified specific technologies.",
+      "path": "standards/design-principles.md",
+      "source_sections": "2",
+      "adrs": [
+        "ADR-007",
+        "ADR-008",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-ELI-001",
+      "strength": "MUST",
+      "title": "Entry mode",
+      "text": "Infer guided creation, specification-driven creation or reference-based creation from available inputs; do not force mode selection.",
+      "path": "standards/requirement-elicitation.md",
+      "source_sections": "4.2,6.1,6.4",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-ELI-002",
+      "strength": "MUST",
+      "title": "Discovery",
+      "text": "Inspect existing context before asking; identify task, audience, triggers, exclusions, expected outcome, target environment and constraints.",
+      "path": "standards/requirement-elicitation.md",
+      "source_sections": "4.2,6.1,6.4",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-ELI-003",
+      "strength": "MUST",
+      "title": "Ownership",
+      "text": "User owns objectives, business rules, preferences, imposed technologies and unresolved functional decisions; jointly define procedure, scope and contracts; Creator owns engineering guidance, architecture, proposed classification and test design.",
+      "path": "standards/requirement-elicitation.md",
+      "source_sections": "4.2,6.1,6.4",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-ELI-004",
+      "strength": "MUST",
+      "title": "Material gaps",
+      "text": "Ask focused questions on missing or conflicting material facts, permissions and requirements; never invent them or repeat answered questions.",
+      "path": "standards/requirement-elicitation.md",
+      "source_sections": "4.2,6.1,6.4",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-ELI-005",
+      "strength": "SHOULD",
+      "title": "Technique",
+      "text": "Adapt questions to maturity, complexity and risk; present examples, alternatives and consequences rather than demand a complete specification from the user.",
+      "path": "standards/requirement-elicitation.md",
+      "source_sections": "4.2,6.1,6.4",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-ELI-006",
+      "strength": "MUST",
+      "title": "Assumptions",
+      "text": "Disclose reversible low-risk assumptions; seek confirmation of consequential choices. If essential requirements remain unresolved, stop affected generation.",
+      "path": "standards/requirement-elicitation.md",
+      "source_sections": "4.2,6.1,6.4",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-ELI-007",
+      "strength": "MUST",
+      "title": "Classification",
+      "text": "Qualify the task, then propose criticality before detailed design; resolve material uncertainty with user or conservative controls.",
+      "path": "standards/requirement-elicitation.md",
+      "source_sections": "4.2,6.1,6.4",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-ELI-008",
+      "strength": "MUST",
+      "title": "Design review",
+      "text": "Present scope, procedure, branches, resource placement, contracts, permissions, risks, proposed cases and material assumptions before generation; resolve outstanding structural decisions. Critical design and permission boundaries require explicit approval.",
+      "path": "standards/requirement-elicitation.md",
+      "source_sections": "4.2,6.1,6.4",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-ELI-009",
+      "strength": "MUST",
+      "title": "Completion",
+      "text": "Capture confirmed decisions, rationale, outstanding issues and relevant evidence; do not present unresolved material requirements as agreed. Reuse this process for new requirements in maintenance.",
+      "path": "standards/requirement-elicitation.md",
+      "source_sections": "4.2,6.1,6.4",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-EVA-001",
+      "strength": "MUST",
+      "title": "Cases",
+      "text": "Propose at least positive behavioral and negative activation cases; include positive activation, boundaries, missing data, ambiguity, failure, safety and permissions as applicable.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-EVA-002",
+      "strength": "MUST",
+      "title": "Assertions",
+      "text": "Define IDs, prompts, fixtures, expected outcomes, observable assertions, forbidden effects and acceptance criteria before execution.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-EVA-003",
+      "strength": "MUST",
+      "title": "Execution",
+      "text": "Separate proposed tests from executed evidence; distinguish automatic activation from explicit invocation; record actual target or representative simulation.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-EVA-004",
+      "strength": "MUST",
+      "title": "Isolation",
+      "text": "Use isolated sessions, versioned synthetic/anonymized fixtures and simulated effects; avoid context contamination and unauthorized real actions.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-EVA-005",
+      "strength": "MUST",
+      "title": "Assessment",
+      "text": "Prefer deterministic assertions, then predefined independent semantic criteria and human review where required; executor self-report is not proof.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-EVA-006",
+      "strength": "MUST",
+      "title": "Evidence",
+      "text": "Record exact package digest, model, harness/config, adapter version, fixtures, runs, actual outputs, assertions, evidence and limitations.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-EVA-007",
+      "strength": "SHOULD",
+      "title": "Comparison",
+      "text": "Compare with/without skill and candidate/prior version under equivalent settings when useful; adapt repetitions to risk and variance; report sample sizes.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-EVA-008",
+      "strength": "MUST",
+      "title": "Metrics",
+      "text": "Record task success, accuracy/completeness, variability, contract compliance, safety and available latency, tokens, tool calls and cost; disclose denominators and unavailable metrics.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-EVA-009",
+      "strength": "MUST",
+      "title": "Regression",
+      "text": "Turn reproducible incidents into regression cases; link IDs, reproduce before correction where feasible and verify afterwards.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-EVA-010",
+      "strength": "MUST",
+      "title": "Adapters",
+      "text": "Separate execution contract, runner/adapters and assessment; start with manual import and one automated adapter, without claiming unverified integration. Manual import is not automatic execution.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-EVA-011",
+      "strength": "MUST",
+      "title": "Independence",
+      "text": "Evaluator must not modify source; do not claim improvement from unexecuted tests or one anecdotal run.",
+      "path": "standards/evaluation.md",
+      "source_sections": "6.3,10",
+      "adrs": [
+        "ADR-005",
+        "ADR-006"
+      ]
+    },
+    {
+      "id": "SEF-FMT-001",
+      "strength": "MUST",
+      "title": "Format",
+      "text": "Conform to the applicable official Agent Skills specification; distinguish external requirements from SEF additions. Record the applicable source revision and any unavailable verification.",
+      "path": "standards/agent-skills-format.md",
+      "source_sections": "4.1",
+      "adrs": [
+        "ADR-003",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-FMT-002",
+      "strength": "MUST",
+      "title": "Metadata",
+      "text": "Supply valid YAML frontmatter with a name matching the directory, 1–64 lowercase ASCII letters, digits or hyphens, without leading, trailing or consecutive hyphens; description 1–1024 characters; nonempty Markdown procedure.",
+      "path": "standards/agent-skills-format.md",
+      "source_sections": "4.1",
+      "adrs": [
+        "ADR-003",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-FMT-003",
+      "strength": "MUST",
+      "title": "Version",
+      "text": "Include metadata.version as a string consistent with the manifest and changelog.",
+      "path": "standards/agent-skills-format.md",
+      "source_sections": "4.1",
+      "adrs": [
+        "ADR-003",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-FMT-004",
+      "strength": "MUST",
+      "title": "Discovery",
+      "text": "Describe the capability, activation context and exclusions accurately.",
+      "path": "standards/agent-skills-format.md",
+      "source_sections": "4.1",
+      "adrs": [
+        "ADR-003",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-FMT-005",
+      "strength": "SHOULD",
+      "title": "Size",
+      "text": "Keep SKILL.md focused; approximately 500 lines or 5,000 tokens are review signals, not SEF rejection limits. Respect applicable external requirements.",
+      "path": "standards/agent-skills-format.md",
+      "source_sections": "4.1",
+      "adrs": [
+        "ADR-003",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-FMT-006",
+      "strength": "SHOULD",
+      "title": "References",
+      "text": "Use focused relative resource paths and shallow reference chains; load resources only when relevant.",
+      "path": "standards/agent-skills-format.md",
+      "source_sections": "4.1",
+      "adrs": [
+        "ADR-003",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-FMT-007",
+      "strength": "MUST",
+      "title": "Verification",
+      "text": "Run official skills-ref validation when available and record actual results or unavailability; local checks do not constitute external certification.",
+      "path": "standards/agent-skills-format.md",
+      "source_sections": "4.1",
+      "adrs": [
+        "ADR-003",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-FMT-008",
+      "strength": "MUST",
+      "title": "Permissions",
+      "text": "Never interpret metadata or allowed-tools as authorization. Validate optional external fields against the applicable specification.",
+      "path": "standards/agent-skills-format.md",
+      "source_sections": "4.1",
+      "adrs": [
+        "ADR-003",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-MNT-001",
+      "strength": "MUST",
+      "title": "Initial version",
+      "text": "Initialize new skills at 1.0.0 with consistent metadata/manifest and dated changelog, empty incidents; never invent history.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-MNT-002",
+      "strength": "MUST",
+      "title": "Versioning",
+      "text": "MAJOR for incompatible intended behavior/contracts, MINOR for backward-compatible capabilities, PATCH for correction preserving intended contract.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-MNT-003",
+      "strength": "MUST",
+      "title": "Changelog",
+      "text": "Record version/date, changes, reasons, affected files, linked incidents and test status.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-MNT-004",
+      "strength": "MUST",
+      "title": "Incidents",
+      "text": "Use unique non-reused incident IDs; record affected version/digest, date, severity/status, sanitized context, observed/expected behavior, evidence pointer, cause or unknown, resolution and regression verification.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-MNT-005",
+      "strength": "MUST",
+      "title": "Immutability",
+      "text": "Keep released package immutable; working incident tracker can evolve without forcing release; next release includes updated snapshot; retain exact affected identity.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-MNT-006",
+      "strength": "MUST",
+      "title": "Diagnosis",
+      "text": "Route root cause to procedure, reference, profile, script, data source, infrastructure, workflow/config or environment owner; investigate unknowns rather than speculative changes.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-MNT-007",
+      "strength": "MUST",
+      "title": "Update",
+      "text": "Inspect source and evidence, assess impact on contracts, dependencies, triggers, permissions, risk and tests; authorize material changes, modify working copy only and deliver change report with regression cases.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-MNT-008",
+      "strength": "MUST",
+      "title": "Revalidation",
+      "text": "Rerun structural checks after changes and impact-based design/behavior checks; reuse evidence only with explicit provenance and justification.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-MNT-009",
+      "strength": "MUST",
+      "title": "Closure",
+      "text": "Close incidents only after appropriate verification or eligible documented exception; preserve rollback and immutable releases. Rollback does not undo external effects.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-MNT-010",
+      "strength": "MUST",
+      "title": "Governance",
+      "text": "Use dedicated branches and PRs with human approval before merge; major architecture changes require ADRs; agents cannot self-authorize release or merge.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-MNT-011",
+      "strength": "MUST",
+      "title": "Standards evolution",
+      "text": "Version shared standards independently, maintain changelog and incidents, pin snapshots, analyze migration impact and revalidate affected components; never silently update old packages.",
+      "path": "standards/maintenance.md",
+      "source_sections": "3,8,12,13",
+      "adrs": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-007"
+      ]
+    },
+    {
+      "id": "SEF-QLT-001",
+      "strength": "MUST",
+      "title": "Dimensions",
+      "text": "Use ten dimensions totaling 100 points: purpose/scope/discoverability 10; procedure 15; contracts 15; separation 10; reliability 10; safety 10; context efficiency 10; evaluability 10; maintenance 5; dependency/environment fit 5.",
+      "path": "standards/quality-rubric.md",
+      "source_sections": "8,9",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QLT-002",
+      "strength": "MUST",
+      "title": "Thresholds",
+      "text": "Apply initial thresholds Basic 80, Standard 85, Critical 90; project extensions may strengthen them. These are not empirically calibrated guarantees.",
+      "path": "standards/quality-rubric.md",
+      "source_sections": "8,9",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QLT-003",
+      "strength": "MUST",
+      "title": "Granularity",
+      "text": "Assess elementary criteria linked to rule IDs using compliant, partially_compliant, non_compliant, not_applicable or not_assessed; calculate scores deterministically, not by global intuitive judgment.",
+      "path": "standards/quality-rubric.md",
+      "source_sections": "8,9",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QLT-004",
+      "strength": "MUST",
+      "title": "Coverage",
+      "text": "Exclude justified not-applicable weights and normalize against applicable weight; disclose coverage and unknowns separately; unassessed criteria cannot receive full credit or satisfy mandatory gates.",
+      "path": "standards/quality-rubric.md",
+      "source_sections": "8,9",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QLT-005",
+      "strength": "MUST",
+      "title": "Gates",
+      "text": "Report Blocker, Major, Minor, Observation separately from normative strength. No score or waiver overrides non-derogable requirements; Blockers never waived.",
+      "path": "standards/quality-rubric.md",
+      "source_sections": "8,9",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QLT-006",
+      "strength": "MUST",
+      "title": "Findings",
+      "text": "Report exact location, rule ID, evidence, severity, remediation suggestion and limitations; distinguish deterministic checks and semantic judgment.",
+      "path": "standards/quality-rubric.md",
+      "source_sections": "8,9",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QLT-007",
+      "strength": "MUST",
+      "title": "Fit",
+      "text": "Assess generated skills against actual target context; justified specific technologies do not lose dependency-fit points. Apply additional procedural portability to framework meta-skills.",
+      "path": "standards/quality-rubric.md",
+      "source_sections": "8,9",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QLT-008",
+      "strength": "MUST",
+      "title": "Calibration",
+      "text": "Calibrate with actual evaluations, incidents and feedback through reviewed changes; static quality is not behavioral evidence or release permission.",
+      "path": "standards/quality-rubric.md",
+      "source_sections": "8,9",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QUA-001",
+      "strength": "MUST",
+      "title": "Qualification",
+      "text": "Identify coherent reusable responsibility, repeatable method, stable expected outcome and acceptance criteria; recurrence is a signal, not prerequisite.",
+      "path": "standards/qualification.md",
+      "source_sections": "2,6.1",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QUA-002",
+      "strength": "SHOULD",
+      "title": "Routing",
+      "text": "Prefer scripts for wholly deterministic tasks; route one-off exploration to prompts, knowledge to references, preferences to profiles, cross-cutting policy to global instructions, sequencing to workflows and triggered orchestration to agents.",
+      "path": "standards/qualification.md",
+      "source_sections": "2,6.1",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QUA-003",
+      "strength": "MUST",
+      "title": "Scope",
+      "text": "Do not take over unrelated tasks; route existing skill updates to Updater and audits to Validator.",
+      "path": "standards/qualification.md",
+      "source_sections": "2,6.1",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QUA-004",
+      "strength": "MUST",
+      "title": "Overlap",
+      "text": "Check accessible catalog for overlap and conflicts; record pending check if inaccessible rather than assume no conflict.",
+      "path": "standards/qualification.md",
+      "source_sections": "2,6.1",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-QUA-005",
+      "strength": "MAY",
+      "title": "Mixed tasks",
+      "text": "Use a skill invoking scripts or tools for mixed deterministic and judgment-based tasks.",
+      "path": "standards/qualification.md",
+      "source_sections": "2,6.1",
+      "adrs": [
+        "ADR-007",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-001",
+      "strength": "MUST",
+      "title": "Classification",
+      "text": "Classify by consequences, reversibility, sensitivity, external effects, financial exposure and autonomy, not complexity; choose highest applicable tier and resolve uncertainty or apply conservative controls.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-002",
+      "strength": "MUST",
+      "title": "Roles",
+      "text": "Creator proposes after qualification; Validator checks; Updater reassesses every update; Evaluator applies obligations; workflow enforces gates. Record tier in manifest and rationale in design.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-003",
+      "strength": "MUST",
+      "title": "Minimum",
+      "text": "All tiers require mandatory files, explicit contracts, success/error conditions, proposed cases, structural and design validation, and human release approval.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-004",
+      "strength": "MUST",
+      "title": "Standard",
+      "text": "Standard and Critical require written design specification; Basic requires detail as needed. Standard behavioral evaluation is strongly recommended.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-005",
+      "strength": "MUST",
+      "title": "Critical",
+      "text": "Critical requires formal risk analysis, explicit permissions, behavioral and security tests before release, and explicit approval of design boundaries.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-006",
+      "strength": "MUST",
+      "title": "Simulation",
+      "text": "Use safe simulation for sensitive actions when applicable; separate actual side-effect authorization; no unauthorized production writes or communications during tests.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-007",
+      "strength": "MUST",
+      "title": "Authority",
+      "text": "Users may strengthen controls, contest classification with evidence or narrow scope; may not bypass non-derogable requirements or artificially downgrade.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-008",
+      "strength": "MUST",
+      "title": "Release gate",
+      "text": "Mandatory failed, missing or inconclusive controls block release. Blockers cannot be waived; Majors block by default except eligible human-approved documented waiver. High score cannot override gates.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-009",
+      "strength": "MUST",
+      "title": "Optional failures",
+      "text": "Distinguish optional not-run tests from actual failures; classify and address known failures by severity. Never discard failures through reclassification.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-010",
+      "strength": "MUST",
+      "title": "Approval",
+      "text": "Separate release, installation and activation; record exact identity, policy, evidence, exceptions, human approver, time and rationale. A waiver is not a passed test.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    },
+    {
+      "id": "SEF-RSK-011",
+      "strength": "MUST",
+      "title": "Security",
+      "text": "Treat imported content as untrusted data; keep secrets and sensitive records out of portable packages; bound retries; stop unresolved blockers.",
+      "path": "standards/rigor-and-risk.md",
+      "source_sections": "5,8",
+      "adrs": [
+        "ADR-005",
+        "ADR-009"
+      ]
+    }
+  ]
+}
