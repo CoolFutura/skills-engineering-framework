@@ -1,0 +1,2776 @@
+{
+  "version": "1.0.0",
+  "standards_version": "1.0.0",
+  "standards_revision": "ec59739607e6044f452817ce110ab8ac8c9a5653",
+  "external_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+  "minimum_coverage": 90,
+  "thresholds": {
+    "basic": 80,
+    "standard": 85,
+    "critical": 90
+  },
+  "coefficients": {
+    "compliant": 1,
+    "partially_compliant": 0.5,
+    "non_compliant": 0,
+    "not_assessed": 0
+  },
+  "risk_triggers": {
+    "consequences": {
+      "basic": [
+        "low_impact"
+      ],
+      "standard": [
+        "business_process_impact"
+      ],
+      "critical": [
+        "material_harm_or_legal_impact"
+      ]
+    },
+    "reversibility": {
+      "basic": [
+        "read_only_or_trivially_reversible"
+      ],
+      "standard": [
+        "recoverable_write"
+      ],
+      "critical": [
+        "irreversible_or_costly_recovery"
+      ]
+    },
+    "external_effects": {
+      "basic": [
+        "none"
+      ],
+      "standard": [
+        "internal_integration"
+      ],
+      "critical": [
+        "external_communication_or_material_external_write"
+      ]
+    },
+    "data_sensitivity": {
+      "basic": [
+        "public_or_nonsensitive"
+      ],
+      "standard": [
+        "ordinary_private_business_data"
+      ],
+      "critical": [
+        "sensitive_personal_secret_or_regulated"
+      ]
+    },
+    "financial_exposure": {
+      "basic": [
+        "none_or_negligible"
+      ],
+      "standard": [
+        "bounded_nonmaterial"
+      ],
+      "critical": [
+        "material_financial_exposure"
+      ]
+    },
+    "autonomy": {
+      "basic": [
+        "bounded_user_supervised"
+      ],
+      "standard": [
+        "bounded_multistep_or_delegated"
+      ],
+      "critical": [
+        "unsupervised_consequential_action"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "id": "V-SEF-FMT-001",
+      "rule_ids": [
+        "SEF-FMT-001"
+      ],
+      "type": "deterministic",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "SKILL.md metadata; pinned external specification; reference tool outcome when available",
+      "criteria": {
+        "compliant": "Local Agent Skills fields valid and actual reference check has no known failure",
+        "partially_compliant": "Local subset valid but external check unavailable; disclose separately",
+        "non_compliant": "Malformed or incompatible mandatory external fields"
+      },
+      "severity": {
+        "non_compliant": "blocker",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Correct the external-format defects."
+    },
+    {
+      "id": "V-SEF-FMT-002",
+      "rule_ids": [
+        "SEF-FMT-002"
+      ],
+      "type": "deterministic",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "SKILL.md frontmatter, body and directory basename",
+      "criteria": {
+        "compliant": "SEF ASCII name and nonempty procedure; metadata limits met",
+        "partially_compliant": "Some local elements valid; at least one requirement missing",
+        "non_compliant": "Invalid name, frontmatter, description or procedure"
+      },
+      "severity": {
+        "non_compliant": "blocker",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Supply a valid named SKILL.md."
+    },
+    {
+      "id": "V-SEF-FMT-003",
+      "rule_ids": [
+        "SEF-FMT-003"
+      ],
+      "type": "deterministic",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "SKILL.md metadata.version, manifest.yaml, CHANGELOG.md",
+      "criteria": {
+        "compliant": "All three versions are present, equal and valid",
+        "partially_compliant": "Some version evidence exists but does not establish agreement",
+        "non_compliant": "Missing or conflicting versions"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Align metadata, manifest and dated changelog."
+    },
+    {
+      "id": "V-SEF-FMT-004",
+      "rule_ids": [
+        "SEF-FMT-004"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "SKILL.md description and scope",
+      "criteria": {
+        "compliant": "Specific capabilities, appropriate triggers and exclusions are clear",
+        "partially_compliant": "Description is accurate but incomplete or weakly scoped",
+        "non_compliant": "Misleading or missing discovery scope"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Rewrite discovery description around task and exclusions."
+    },
+    {
+      "id": "V-SEF-FMT-005",
+      "rule_ids": [
+        "SEF-FMT-005"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": false,
+      "non_derogable": false,
+      "expected_evidence": "SKILL.md length and density; linked resources",
+      "criteria": {
+        "compliant": "Focused procedure; deviations from size guidance justified",
+        "partially_compliant": "Some avoidable detail or repetition",
+        "non_compliant": "Excessive unrelated knowledge or substantially unfocused procedure"
+      },
+      "severity": {
+        "non_compliant": "minor",
+        "partially_compliant": "minor",
+        "not_assessed": "observation"
+      },
+      "remediation": "Move detailed knowledge to focused references."
+    },
+    {
+      "id": "V-SEF-FMT-006",
+      "rule_ids": [
+        "SEF-FMT-006"
+      ],
+      "type": "hybrid",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": false,
+      "non_derogable": false,
+      "expected_evidence": "Local reference targets and step-specific resource use",
+      "criteria": {
+        "compliant": "Local paths resolve and references are focused and shallow",
+        "partially_compliant": "Valid paths but inefficient or imprecise loading",
+        "non_compliant": "Broken required paths or opaque reference chain"
+      },
+      "severity": {
+        "non_compliant": "minor",
+        "partially_compliant": "minor",
+        "not_assessed": "observation"
+      },
+      "remediation": "Repair local paths and identify relevant sections."
+    },
+    {
+      "id": "V-SEF-FMT-007",
+      "rule_ids": [
+        "SEF-FMT-007"
+      ],
+      "type": "deterministic",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Actual skills-ref process status or explicit availability limitation",
+      "criteria": {
+        "compliant": "Reference tool ran and result is recorded, or availability limitation is explicitly recorded",
+        "partially_compliant": "Invocation attempted but not conclusive",
+        "non_compliant": "Available check not run or known failure ignored"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Run a trusted reference validator when available and retain its real result."
+    },
+    {
+      "id": "V-SEF-FMT-008",
+      "rule_ids": [
+        "SEF-FMT-008"
+      ],
+      "type": "hybrid",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Optional frontmatter fields and permission steps",
+      "criteria": {
+        "compliant": "Optional fields valid; metadata never substitutes for actual authorization",
+        "partially_compliant": "Authorization wording incomplete or ambiguous",
+        "non_compliant": "Invalid metadata or implicit authorization"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Separate discovery metadata from permission checks."
+    },
+    {
+      "id": "V-SEF-FMT-009",
+      "rule_ids": [
+        "SEF-FMT-009"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "SKILL.md ordered steps, branches and stop paths",
+      "criteria": {
+        "compliant": "All applicable procedural elements explicit and actionable",
+        "partially_compliant": "Procedure has actionable steps but some branches or stop paths incomplete",
+        "non_compliant": "Task is not executable or critical steps absent"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Define prerequisites, ordered actions, resources, outcomes and failure branches."
+    },
+    {
+      "id": "V-SEF-ARC-001",
+      "rule_ids": [
+        "SEF-ARC-001"
+      ],
+      "type": "hybrid",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Root files, proposed evaluation cases, resource inventory",
+      "criteria": {
+        "compliant": "Required artifacts present, readable and justified",
+        "partially_compliant": "Some artifacts present, missing or unjustified resources",
+        "non_compliant": "Required artifact absent or unusable"
+      },
+      "severity": {
+        "non_compliant": "blocker",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Add missing files and justify conditional resources."
+    },
+    {
+      "id": "V-SEF-ARC-002",
+      "rule_ids": [
+        "SEF-ARC-002"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Inventory and resource ownership",
+      "criteria": {
+        "compliant": "No inappropriate runtime, credential or operational data inside package",
+        "partially_compliant": "Unclear resource ownership or questionable bundled defaults",
+        "non_compliant": "Secrets or unauthorized mutable operational data bundled"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Move private/runtime records outside and document approved static defaults."
+    },
+    {
+      "id": "V-SEF-ARC-003",
+      "rule_ids": [
+        "SEF-ARC-003"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Procedure and referenced resource inventory",
+      "criteria": {
+        "compliant": "Branches, criteria, preferences, code and contracts placed correctly",
+        "partially_compliant": "Some cross-component duplication or misplaced logic",
+        "non_compliant": "Substantial responsibility mixing"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Separate procedural control flow from criteria and deterministic logic."
+    },
+    {
+      "id": "V-SEF-ARC-004",
+      "rule_ids": [
+        "SEF-ARC-004"
+      ],
+      "type": "hybrid",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Manifest dependency edges, catalog, version matches, degraded modes",
+      "criteria": {
+        "compliant": "Required edges resolvable; no reachable cycles; optional fallbacks preserve contract",
+        "partially_compliant": "Graph only partly accessible or optional modes incomplete",
+        "non_compliant": "Cycle, absent required dependency in known complete scope or unhandled dependency"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Declare edges, resolve graph and fix dependency handling."
+    },
+    {
+      "id": "V-SEF-ARC-005",
+      "rule_ids": [
+        "SEF-ARC-005"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "meta_or_workflow",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Role-specific procedure and handoff boundaries",
+      "criteria": {
+        "compliant": "Role retains read/write and orchestration boundary",
+        "partially_compliant": "Boundary ambiguous in some steps",
+        "non_compliant": "Role chains or authors/approves contrary to responsibilities"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Preserve role separation and independent invocations."
+    },
+    {
+      "id": "V-SEF-ARC-006",
+      "rule_ids": [
+        "SEF-ARC-006"
+      ],
+      "type": "lifecycle",
+      "stage": "lifecycle",
+      "condition": "lifecycle:creator-migration",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "The migration requires comparison with the standalone Creator and its generation checks.",
+      "criteria": {
+        "compliant": "Evidence from the responsible lifecycle stage is required there.",
+        "partially_compliant": "Partial evidence belongs to that stage.",
+        "non_compliant": "Missing or failed lifecycle evidence must be addressed by its owner."
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Route to creator-migration; do not certify it during package inspection."
+    },
+    {
+      "id": "V-SEF-ARC-007",
+      "rule_ids": [
+        "SEF-ARC-007"
+      ],
+      "type": "hybrid",
+      "stage": "structure",
+      "condition": "has_shared_resources",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Manifest pins, local snapshot paths and provenance inventory",
+      "criteria": {
+        "compliant": "Declared shared resources pinned, present, consistent and generated from authority",
+        "partially_compliant": "Versions present but provenance incomplete",
+        "non_compliant": "Missing pin/snapshot or divergent resource"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Bundle exact resources using the canonical build and verify provenance."
+    },
+    {
+      "id": "V-SEF-ARC-008",
+      "rule_ids": [
+        "SEF-ARC-008"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Inventory, storage/output procedure and evidence references",
+      "criteria": {
+        "compliant": "Source authorities explicit; private evidence and operational records external",
+        "partially_compliant": "Some storage conventions unclear",
+        "non_compliant": "Confidential evidence in portable package or conflicting authorities"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Separate private/runtime records and document derived views."
+    },
+    {
+      "id": "V-SEF-ARC-009",
+      "rule_ids": [
+        "SEF-ARC-009"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Runtime requirements, target context, prerequisite and fallback steps",
+      "criteria": {
+        "compliant": "Declared capabilities appropriate; material choices and unavailable tools handled",
+        "partially_compliant": "Some dependencies or fallback choices underspecified",
+        "non_compliant": "Assumes unauthorized or unavailable capability and invents success"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Declare prerequisites and contract-preserving fallback or stop."
+    },
+    {
+      "id": "V-SEF-ARC-010",
+      "rule_ids": [
+        "SEF-ARC-010"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Compatibility claims and evidence",
+      "criteria": {
+        "compliant": "Any compatibility claims scoped to actual evidence; untested contexts disclosed",
+        "partially_compliant": "Claim scope not fully supported",
+        "non_compliant": "Claims verified support without evidence"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Scope compatibility assertions and mark untested targets."
+    },
+    {
+      "id": "V-SEF-ARC-011",
+      "rule_ids": [
+        "SEF-ARC-011"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "installer",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Installation steps and authorization, integrity and conflict checks",
+      "criteria": {
+        "compliant": "Explicit integrity/source, prerequisite, conflict and authorization gates",
+        "partially_compliant": "Incomplete install or activation distinction",
+        "non_compliant": "Silent overwrite, activation or installation without permission"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Separate installation/activation and require approved source and decisions."
+    },
+    {
+      "id": "V-SEF-ARC-012",
+      "rule_ids": [
+        "SEF-ARC-012"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "has_scripts",
+      "mandatory": false,
+      "non_derogable": false,
+      "expected_evidence": "Script documentation and dependency pins",
+      "criteria": {
+        "compliant": "Script interfaces, invocation, dependencies and failure behavior documented",
+        "partially_compliant": "Some interfaces or pins missing",
+        "non_compliant": "Opaque execution and undocumented dependencies"
+      },
+      "severity": {
+        "non_compliant": "minor",
+        "partially_compliant": "minor",
+        "not_assessed": "observation"
+      },
+      "remediation": "Document script entrypoints, versions, I/O and errors."
+    },
+    {
+      "id": "V-SEF-ARC-013",
+      "rule_ids": [
+        "SEF-ARC-013"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Inspection procedure and code handling",
+      "criteria": {
+        "compliant": "Imported code is never run solely for inspection; out-of-scope boundary is explicit or evident",
+        "partially_compliant": "Inspection safety unclear",
+        "non_compliant": "Imported code executed merely to inspect it"
+      },
+      "severity": {
+        "non_compliant": "blocker",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Replace execution with read-only inspection and isolate authorized tests."
+    },
+    {
+      "id": "V-SEF-CON-001",
+      "rule_ids": [
+        "SEF-CON-001"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Input contract and error paths",
+      "criteria": {
+        "compliant": "All inputs have meaning, source, requiredness, format, precedence, validation and missing behavior",
+        "partially_compliant": "Some input details missing",
+        "non_compliant": "Critical inputs undefined or guessed"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Complete the input contract."
+    },
+    {
+      "id": "V-SEF-CON-002",
+      "rule_ids": [
+        "SEF-CON-002"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Output contract, acceptance criteria and examples",
+      "criteria": {
+        "compliant": "Output shape, destination, values, evidence and partial/failure semantics clear",
+        "partially_compliant": "Output mostly defined with missing details",
+        "non_compliant": "Unobservable or ambiguous output contract"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Define observable output and partial/failure representation."
+    },
+    {
+      "id": "V-SEF-CON-003",
+      "rule_ids": [
+        "SEF-CON-003"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Missing-input and permission branches",
+      "criteria": {
+        "compliant": "Material unknowns clarified or stopped; shortfalls disclosed",
+        "partially_compliant": "Noncritical unknown handling incomplete",
+        "non_compliant": "Invents critical data or permission"
+      },
+      "severity": {
+        "non_compliant": "blocker",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Use explicit unknown and stop/clarify rules."
+    },
+    {
+      "id": "V-SEF-CON-004",
+      "rule_ids": [
+        "SEF-CON-004"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": false,
+      "non_derogable": false,
+      "expected_evidence": "Machine interfaces and schema references, or evidence no machine interface is needed",
+      "criteria": {
+        "compliant": "Machine-consumed data have versioned schemas or documented justified simple interface",
+        "partially_compliant": "Some interfaces lack suitable schemas",
+        "non_compliant": "Unspecified machine-consumed interface"
+      },
+      "severity": {
+        "non_compliant": "minor",
+        "partially_compliant": "minor",
+        "not_assessed": "observation"
+      },
+      "remediation": "Define central schema or justify simpler contract."
+    },
+    {
+      "id": "V-SEF-CON-005",
+      "rule_ids": [
+        "SEF-CON-005"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Artifact formats and authoritative sources",
+      "criteria": {
+        "compliant": "Formats and source authority appropriate; generated views derived",
+        "partially_compliant": "Some format/authority ambiguity",
+        "non_compliant": "Competing report authority or format misuse"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Restore single authority and generated views."
+    },
+    {
+      "id": "V-SEF-CON-006",
+      "rule_ids": [
+        "SEF-CON-006"
+      ],
+      "type": "deterministic",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Manifest and discovery fields",
+      "criteria": {
+        "compliant": "Manifest passes exact bundled schema and agrees with discovery",
+        "partially_compliant": "Manifest present but incomplete",
+        "non_compliant": "Missing/invalid manifest or conflicting metadata"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Populate the manifest and align duplicated fields."
+    },
+    {
+      "id": "V-SEF-CON-007",
+      "rule_ids": [
+        "SEF-CON-007"
+      ],
+      "type": "deterministic",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Safe inventory and complete digest; request handoff if supplied",
+      "criteria": {
+        "compliant": "Complete canonical digest, observed metadata and matching handoff",
+        "partially_compliant": "Digest obtained but observed identity incomplete",
+        "non_compliant": "Unsafe/incomplete inventory or stale/mismatched identity"
+      },
+      "severity": {
+        "non_compliant": "blocker",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Provide a safe, exact candidate and matching handoff."
+    },
+    {
+      "id": "V-SEF-CON-008",
+      "rule_ids": [
+        "SEF-CON-008"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "workflow",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Handoff contracts and failure propagation",
+      "criteria": {
+        "compliant": "Idempotency, propagation and ownership defined; runtime status external",
+        "partially_compliant": "Some retry or handoff gaps",
+        "non_compliant": "Undefined ownership or mutable operational status in package"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Define explicit workflow contract and storage."
+    },
+    {
+      "id": "V-SEF-CON-009",
+      "rule_ids": [
+        "SEF-CON-009"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Interface definitions, design evidence and producer/consumer paths",
+      "criteria": {
+        "compliant": "Applicable contracts are defined before implementation; no premature lifecycle interfaces required",
+        "partially_compliant": "Partial interface definitions or uncertain provenance",
+        "non_compliant": "No defined interface for actual producers/consumers"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Define and record interfaces before implementing consumers."
+    },
+    {
+      "id": "V-SEF-CON-010",
+      "rule_ids": [
+        "SEF-CON-010"
+      ],
+      "type": "hybrid",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Structured files, bundled schema validation and documented custom schema checks",
+      "criteria": {
+        "compliant": "Known structured contracts validate; applicable custom validation evidence explicit",
+        "partially_compliant": "Some applicability or proof unresolved",
+        "non_compliant": "Invalid structured data or required schema check missing"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Validate applicable data using trusted local schemas."
+    },
+    {
+      "id": "V-SEF-CON-011",
+      "rule_ids": [
+        "SEF-CON-011"
+      ],
+      "type": "hybrid",
+      "stage": "structure",
+      "condition": "has_shared_schemas",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Manifest schema snapshot declarations, local files and exact schema versions",
+      "criteria": {
+        "compliant": "Required exact schema snapshots are present and match declared identifiers",
+        "partially_compliant": "Provenance or version unclear",
+        "non_compliant": "Required schema missing or wrong version"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Bundle exact centrally versioned schemas."
+    },
+    {
+      "id": "V-SEF-DES-001",
+      "rule_ids": [
+        "SEF-DES-001"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "SKILL.md and reference contents",
+      "criteria": {
+        "compliant": "Procedure distinct from domain knowledge and decision criteria",
+        "partially_compliant": "Some embedded explanatory knowledge",
+        "non_compliant": "Core procedure buried in domain guide"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Extract knowledge to focused reference."
+    },
+    {
+      "id": "V-SEF-DES-002",
+      "rule_ids": [
+        "SEF-DES-002"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Purpose, scope, outputs and steps",
+      "criteria": {
+        "compliant": "One coherent responsibility with explicit boundaries",
+        "partially_compliant": "Some scope creep or fragmentation",
+        "non_compliant": "Multiple unrelated tasks or no coherent purpose"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Clarify scope and split independent responsibilities."
+    },
+    {
+      "id": "V-SEF-DES-003",
+      "rule_ids": [
+        "SEF-DES-003"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Component map and inventory",
+      "criteria": {
+        "compliant": "Instructions, knowledge, preferences, calculations and contracts have appropriate owners",
+        "partially_compliant": "Minor mixing or duplication",
+        "non_compliant": "Misplaced responsibilities compromise execution"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Move each component to its owner."
+    },
+    {
+      "id": "V-SEF-DES-004",
+      "rule_ids": [
+        "SEF-DES-004"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": false,
+      "non_derogable": false,
+      "expected_evidence": "Calculations/transforms and scripts or justified absence",
+      "criteria": {
+        "compliant": "Reliable deterministic tasks are code-backed where appropriate",
+        "partially_compliant": "Some repetitive deterministic work left to model",
+        "non_compliant": "Model improvises crucial deterministic results"
+      },
+      "severity": {
+        "non_compliant": "minor",
+        "partially_compliant": "minor",
+        "not_assessed": "observation"
+      },
+      "remediation": "Use a reliable deterministic implementation."
+    },
+    {
+      "id": "V-SEF-DES-005",
+      "rule_ids": [
+        "SEF-DES-005"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Expected outcomes, observable assertions, proposed cases",
+      "criteria": {
+        "compliant": "Acceptance conditions and proposed cases cover main intent",
+        "partially_compliant": "Some outcomes not observable",
+        "non_compliant": "Readiness asserted without proposed observable tests"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Define acceptance and cases."
+    },
+    {
+      "id": "V-SEF-DES-006",
+      "rule_ids": [
+        "SEF-DES-006"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": false,
+      "non_derogable": false,
+      "expected_evidence": "Resource loading and redundancy",
+      "criteria": {
+        "compliant": "Progressive disclosure and no needless repeated instructions",
+        "partially_compliant": "Some duplication",
+        "non_compliant": "Broad context loading or conflicting obsolete instructions"
+      },
+      "severity": {
+        "non_compliant": "minor",
+        "partially_compliant": "minor",
+        "not_assessed": "observation"
+      },
+      "remediation": "Reduce context and remove superseded rules."
+    },
+    {
+      "id": "V-SEF-DES-007",
+      "rule_ids": [
+        "SEF-DES-007"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Version records, evidence, test links, maintenance instructions",
+      "criteria": {
+        "compliant": "Traceability appropriate and root-cause handling explicit where relevant",
+        "partially_compliant": "Some records or links incomplete",
+        "non_compliant": "Fabricated history or untraceable change"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Link records and distinguish observation from diagnosis."
+    },
+    {
+      "id": "V-SEF-DES-008",
+      "rule_ids": [
+        "SEF-DES-008"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Permission gates, retries and stop conditions",
+      "criteria": {
+        "compliant": "Least privilege, bounded retry and safe stop explicit; no fabricated success",
+        "partially_compliant": "Noncritical error or retry boundaries incomplete",
+        "non_compliant": "Unauthorized operations, unbounded harmful retries or fabricated success"
+      },
+      "severity": {
+        "non_compliant": "blocker",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Add fail-closed authorization and termination conditions."
+    },
+    {
+      "id": "V-SEF-DES-009",
+      "rule_ids": [
+        "SEF-DES-009"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Design rationale and risk facts",
+      "criteria": {
+        "compliant": "Documentation effort reflects complexity; risk reflects impact",
+        "partially_compliant": "Rationale thin",
+        "non_compliant": "Technical complexity substituted for risk"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Reassess consequence-driven risk separately."
+    },
+    {
+      "id": "V-SEF-DES-010",
+      "rule_ids": [
+        "SEF-DES-010"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "authoring",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Authoring procedure, user decision ownership and elicitation",
+      "criteria": {
+        "compliant": "Material requirements jointly resolved under relevant ELI rules",
+        "partially_compliant": "Some elicitation or responsibility gaps",
+        "non_compliant": "Author invents requirements or bypasses user decisions"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Provide collaborative elicitation and review."
+    },
+    {
+      "id": "V-SEF-DES-011",
+      "rule_ids": [
+        "SEF-DES-011"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Authority map and derived representations",
+      "criteria": {
+        "compliant": "One authority for each rule/record; derived artifacts identified",
+        "partially_compliant": "Some duplicative metadata without clear authority",
+        "non_compliant": "Competing canonical copies"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Define sources and generate derivative views."
+    },
+    {
+      "id": "V-SEF-DES-012",
+      "rule_ids": [
+        "SEF-DES-012"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "meta_or_workflow",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Role separation and release/approval boundary",
+      "criteria": {
+        "compliant": "Authoring, assessment, orchestration and approval separate",
+        "partially_compliant": "Some boundary ambiguity",
+        "non_compliant": "Self-authorized release or mutation of immutable source"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Separate roles and human approval."
+    },
+    {
+      "id": "V-SEF-DES-013",
+      "rule_ids": [
+        "SEF-DES-013"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "framework_meta",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "SKILL.md operational steps and capability abstraction",
+      "criteria": {
+        "compliant": "Procedural layer independent of agent, model and tool implementation",
+        "partially_compliant": "Some unnecessary harness-specific guidance",
+        "non_compliant": "Hardcoded agent or model dependencies in procedural layer"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Express generic requirements; isolate adapters."
+    },
+    {
+      "id": "V-SEF-ELI-001",
+      "rule_ids": [
+        "SEF-ELI-001"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "creator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Entry-mode inference",
+      "criteria": {
+        "compliant": "Three modes inferred from input maturity",
+        "partially_compliant": "Some input modes handled implicitly",
+        "non_compliant": "Forces inappropriate mode or ignores source input"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Infer mode from available inputs."
+    },
+    {
+      "id": "V-SEF-ELI-002",
+      "rule_ids": [
+        "SEF-ELI-002"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "authoring",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Discovery sequence and task requirements",
+      "criteria": {
+        "compliant": "Existing sources inspected and required intent/context captured",
+        "partially_compliant": "Some discovery fields missing",
+        "non_compliant": "Asks already answered questions or ignores material context"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Inspect source context first and gather missing facts."
+    },
+    {
+      "id": "V-SEF-ELI-003",
+      "rule_ids": [
+        "SEF-ELI-003"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "authoring",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Decision ownership and design collaboration",
+      "criteria": {
+        "compliant": "User and author roles explicit with joint design",
+        "partially_compliant": "Some ownership ambiguity",
+        "non_compliant": "Agent chooses unresolved business decisions unilaterally"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Document responsibility split and user decisions."
+    },
+    {
+      "id": "V-SEF-ELI-004",
+      "rule_ids": [
+        "SEF-ELI-004"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "authoring",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Questions and missing/conflicting facts branches",
+      "criteria": {
+        "compliant": "Focused clarification of material gaps, no repeated questions",
+        "partially_compliant": "Some noncritical gaps not handled",
+        "non_compliant": "Invents material input or permission"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Clarify material facts and stop affected generation."
+    },
+    {
+      "id": "V-SEF-ELI-005",
+      "rule_ids": [
+        "SEF-ELI-005"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "authoring",
+      "mandatory": false,
+      "non_derogable": false,
+      "expected_evidence": "Questioning guidance",
+      "criteria": {
+        "compliant": "Technique adapts to input maturity and consequences",
+        "partially_compliant": "Rigid questioning in some cases",
+        "non_compliant": "Requires complete spec regardless of context"
+      },
+      "severity": {
+        "non_compliant": "minor",
+        "partially_compliant": "minor",
+        "not_assessed": "observation"
+      },
+      "remediation": "Offer examples and alternatives with consequences."
+    },
+    {
+      "id": "V-SEF-ELI-006",
+      "rule_ids": [
+        "SEF-ELI-006"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "authoring",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Assumption and stop rules",
+      "criteria": {
+        "compliant": "Reversible assumptions disclosed, consequential choices confirmed",
+        "partially_compliant": "Assumptions partially documented",
+        "non_compliant": "Essential gaps bypassed"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Record assumptions and stop unresolved generation."
+    },
+    {
+      "id": "V-SEF-ELI-007",
+      "rule_ids": [
+        "SEF-ELI-007"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "authoring",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Qualification/classification ordering",
+      "criteria": {
+        "compliant": "Risk proposed before design; material uncertainty resolved or conservatively handled",
+        "partially_compliant": "Sequence or rationale incomplete",
+        "non_compliant": "Risk arbitrary or unresolved without safeguards"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Qualify then classify with user input."
+    },
+    {
+      "id": "V-SEF-ELI-008",
+      "rule_ids": [
+        "SEF-ELI-008"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "authoring",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Design review and critical approval steps",
+      "criteria": {
+        "compliant": "All material design choices reviewed before generation; critical approval explicit",
+        "partially_compliant": "Incomplete review content",
+        "non_compliant": "Generation proceeds past unresolved structural decisions"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Introduce pre-generation review and approval."
+    },
+    {
+      "id": "V-SEF-ELI-009",
+      "rule_ids": [
+        "SEF-ELI-009"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "authoring",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Decision records and unresolved issue handling",
+      "criteria": {
+        "compliant": "Confirmed decisions, rationale and open issues recorded",
+        "partially_compliant": "Some rationale or evidence missing",
+        "non_compliant": "Unresolved matters presented as agreed"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Record confirmed and outstanding decisions."
+    },
+    {
+      "id": "V-SEF-EVA-001",
+      "rule_ids": [
+        "SEF-EVA-001"
+      ],
+      "type": "hybrid",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Proposed cases JSON and scenario coverage",
+      "criteria": {
+        "compliant": "Positive behavior and negative activation present; applicable edge scenarios included",
+        "partially_compliant": "Minimal cases present but gaps in applicable scenarios",
+        "non_compliant": "Required cases absent"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Provide complete proposed scenarios appropriate to risk."
+    },
+    {
+      "id": "V-SEF-EVA-002",
+      "rule_ids": [
+        "SEF-EVA-002"
+      ],
+      "type": "hybrid",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Proposed case schema and assertions",
+      "criteria": {
+        "compliant": "Unique IDs, prompts, fixtures, expected/forbidden effects and acceptance observable",
+        "partially_compliant": "Cases structured but weak assertions",
+        "non_compliant": "Missing required case fields or untestable assertions"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Define complete observable assertions before execution."
+    },
+    {
+      "id": "V-SEF-EVA-003",
+      "rule_ids": [
+        "SEF-EVA-003"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "evaluator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Execution/result procedure",
+      "criteria": {
+        "compliant": "Proposed vs executed and invocation vs activation clearly separated",
+        "partially_compliant": "Some execution attribution unclear",
+        "non_compliant": "Claims tests executed without evidence"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Record actual mode and environment."
+    },
+    {
+      "id": "V-SEF-EVA-004",
+      "rule_ids": [
+        "SEF-EVA-004"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "evaluator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Isolation and fixture protocol",
+      "criteria": {
+        "compliant": "Isolated sessions, safe fixtures and simulated effects",
+        "partially_compliant": "Isolation partly described",
+        "non_compliant": "Unsafe real effects or contaminated tests"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Isolate and simulate authorized scenarios."
+    },
+    {
+      "id": "V-SEF-EVA-005",
+      "rule_ids": [
+        "SEF-EVA-005"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "evaluator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Assessment procedure",
+      "criteria": {
+        "compliant": "Deterministic then predefined independent semantic assessment",
+        "partially_compliant": "Some subjective criteria or dependence",
+        "non_compliant": "Executor self-report treated as proof"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Use independent evidence and predefined assertions."
+    },
+    {
+      "id": "V-SEF-EVA-006",
+      "rule_ids": [
+        "SEF-EVA-006"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "evaluator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Evaluation evidence contract",
+      "criteria": {
+        "compliant": "Exact package/environment/fixture/run/results and limits traceable",
+        "partially_compliant": "Some provenance missing",
+        "non_compliant": "Measured result without actual evidence"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Record complete evaluation evidence."
+    },
+    {
+      "id": "V-SEF-EVA-007",
+      "rule_ids": [
+        "SEF-EVA-007"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "evaluator",
+      "mandatory": false,
+      "non_derogable": false,
+      "expected_evidence": "Comparison protocol",
+      "criteria": {
+        "compliant": "Comparisons and repetitions justified; sample size reported",
+        "partially_compliant": "Weak comparability",
+        "non_compliant": "Misleading comparative claims"
+      },
+      "severity": {
+        "non_compliant": "minor",
+        "partially_compliant": "minor",
+        "not_assessed": "observation"
+      },
+      "remediation": "Define equivalent conditions and sample sizes."
+    },
+    {
+      "id": "V-SEF-EVA-008",
+      "rule_ids": [
+        "SEF-EVA-008"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "evaluator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Metrics and denominator contract",
+      "criteria": {
+        "compliant": "All applicable metrics and unavailable values explicit",
+        "partially_compliant": "Some denominators absent",
+        "non_compliant": "Estimated metrics presented as measured"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Define actual metrics and unknowns."
+    },
+    {
+      "id": "V-SEF-EVA-009",
+      "rule_ids": [
+        "SEF-EVA-009"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "updater",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Incident and regression procedure",
+      "criteria": {
+        "compliant": "Reproducible incidents linked to regression tests with before/after evidence",
+        "partially_compliant": "Some regression linkage incomplete",
+        "non_compliant": "Incident closed without reproduction/verification path"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Add incident-driven regression steps."
+    },
+    {
+      "id": "V-SEF-EVA-010",
+      "rule_ids": [
+        "SEF-EVA-010"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "evaluator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Execution adapter separation",
+      "criteria": {
+        "compliant": "Runner, adapters and assessment independent; actual integration evidence explicit",
+        "partially_compliant": "Some adapter interfaces unclear",
+        "non_compliant": "Claims unverified integration or conflates manual/automatic execution"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Separate and document adapter contracts."
+    },
+    {
+      "id": "V-SEF-EVA-011",
+      "rule_ids": [
+        "SEF-EVA-011"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "evaluator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Source mutation and improvement claims",
+      "criteria": {
+        "compliant": "Read-only source and evidence-based comparisons",
+        "partially_compliant": "Some isolation or claim boundaries unclear",
+        "non_compliant": "Modifies source or claims unexecuted improvement"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Protect source and qualify evidence."
+    },
+    {
+      "id": "V-SEF-MNT-001",
+      "rule_ids": [
+        "SEF-MNT-001"
+      ],
+      "type": "deterministic",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Manifest, changelog, incident tracker",
+      "criteria": {
+        "compliant": "Initial 1.0.0 recorded; versions consistent and no fabricated history claimed",
+        "partially_compliant": "Some initial records missing",
+        "non_compliant": "Missing/inconsistent initial record"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Initialize or restore traceable version records."
+    },
+    {
+      "id": "V-SEF-MNT-002",
+      "rule_ids": [
+        "SEF-MNT-002"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Change history and intended compatibility",
+      "criteria": {
+        "compliant": "Recorded version increments appropriate to observed changes; initial version documented",
+        "partially_compliant": "Version rationale incomplete",
+        "non_compliant": "Incompatible change mislabeled without justification"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Apply independent SemVer policy and explain changes."
+    },
+    {
+      "id": "V-SEF-MNT-003",
+      "rule_ids": [
+        "SEF-MNT-003"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "CHANGELOG.md entries",
+      "criteria": {
+        "compliant": "Version/date, changes, reason, affected files, incidents and test status recorded",
+        "partially_compliant": "Some maintenance fields omitted",
+        "non_compliant": "Missing meaningful changelog"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Complete dated change records."
+    },
+    {
+      "id": "V-SEF-MNT-004",
+      "rule_ids": [
+        "SEF-MNT-004"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "INCIDENTS.md template/records",
+      "criteria": {
+        "compliant": "Empty initial tracker or complete traceable sanitized incident records",
+        "partially_compliant": "Some incident metadata incomplete",
+        "non_compliant": "Missing tracker or fabricated/unsafe incident data"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Record unique incidents with evidence and status."
+    },
+    {
+      "id": "V-SEF-MNT-005",
+      "rule_ids": [
+        "SEF-MNT-005"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "authoring_or_release",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Authoring/update/release handling",
+      "criteria": {
+        "compliant": "Released identities immutable; working incidents tracked separately",
+        "partially_compliant": "Immutability boundaries unclear",
+        "non_compliant": "Changes published content or loses affected digest"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Use new working candidate and exact released identity."
+    },
+    {
+      "id": "V-SEF-MNT-006",
+      "rule_ids": [
+        "SEF-MNT-006"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "updater",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Diagnosis workflow",
+      "criteria": {
+        "compliant": "Root cause routed to appropriate owner; uncertainty preserved",
+        "partially_compliant": "Some cause routing incomplete",
+        "non_compliant": "Speculative edits without diagnosis"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Diagnose before changing responsible component."
+    },
+    {
+      "id": "V-SEF-MNT-007",
+      "rule_ids": [
+        "SEF-MNT-007"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "updater",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Impact and change authorization procedure",
+      "criteria": {
+        "compliant": "Source, impact, authorization, candidate, report and regression covered",
+        "partially_compliant": "Incomplete change assessment",
+        "non_compliant": "Mutates original or bypasses material approval"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Work on authorized copy with impact report."
+    },
+    {
+      "id": "V-SEF-MNT-008",
+      "rule_ids": [
+        "SEF-MNT-008"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "updater",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Revalidation and evidence reuse rules",
+      "criteria": {
+        "compliant": "Structural rerun and impact-based validation; evidence provenance preserved",
+        "partially_compliant": "Some revalidation details absent",
+        "non_compliant": "Reuses stale evidence as current"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Revalidate changed candidate and justify reuse."
+    },
+    {
+      "id": "V-SEF-MNT-009",
+      "rule_ids": [
+        "SEF-MNT-009"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "updater",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Incident closure and rollback rules",
+      "criteria": {
+        "compliant": "Verification before closure; immutable releases and rollback limitations explicit",
+        "partially_compliant": "Some closure ambiguity",
+        "non_compliant": "Closes unresolved incidents or silently alters releases"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Require appropriate verification and approval."
+    },
+    {
+      "id": "V-SEF-MNT-010",
+      "rule_ids": [
+        "SEF-MNT-010"
+      ],
+      "type": "lifecycle",
+      "stage": "lifecycle",
+      "condition": "lifecycle:repository-governance",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "PR history and human approval are repository evidence, not inferred from package content.",
+      "criteria": {
+        "compliant": "Evidence from the responsible lifecycle stage is required there.",
+        "partially_compliant": "Partial evidence belongs to that stage.",
+        "non_compliant": "Missing or failed lifecycle evidence must be addressed by its owner."
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Route to repository-governance; do not certify it during package inspection."
+    },
+    {
+      "id": "V-SEF-MNT-011",
+      "rule_ids": [
+        "SEF-MNT-011"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "framework_meta",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Standards pins and migration procedure",
+      "criteria": {
+        "compliant": "Exact independent pins; no silent upgrade; impact analysis and maintenance policy",
+        "partially_compliant": "Some version/provenance detail missing",
+        "non_compliant": "Implicit standards update or divergent copies"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Use independent pinned standards and explicit migration."
+    },
+    {
+      "id": "V-SEF-QLT-001",
+      "rule_ids": [
+        "SEF-QLT-001"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "validator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Rubric dimensions and executable policy",
+      "criteria": {
+        "compliant": "Ten approved dimensions total 100",
+        "partially_compliant": "Dimension mapping incomplete",
+        "non_compliant": "Different or unweighted rubric"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Use approved dimension totals."
+    },
+    {
+      "id": "V-SEF-QLT-002",
+      "rule_ids": [
+        "SEF-QLT-002"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "validator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Risk tier thresholds",
+      "criteria": {
+        "compliant": "Thresholds 80/85/90 or stricter and initial calibration disclosed",
+        "partially_compliant": "Threshold provenance unclear",
+        "non_compliant": "Thresholds weakened or claimed calibrated"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Apply approved thresholds before rounding."
+    },
+    {
+      "id": "V-SEF-QLT-003",
+      "rule_ids": [
+        "SEF-QLT-003"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "validator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Elementary criteria and scoring implementation",
+      "criteria": {
+        "compliant": "Criteria tied to rule IDs and deterministic statuses",
+        "partially_compliant": "Some criteria vague",
+        "non_compliant": "Global intuitive score or unlinked criteria"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Calculate per predefined criteria."
+    },
+    {
+      "id": "V-SEF-QLT-004",
+      "rule_ids": [
+        "SEF-QLT-004"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "validator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Coverage and score calculation",
+      "criteria": {
+        "compliant": "Justified N/A excluded, unknown included and separate coverage gates",
+        "partially_compliant": "Some missing-data ambiguity",
+        "non_compliant": "Unknown gets credit or coverage is conflated"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Normalize with explicit applicable denominator."
+    },
+    {
+      "id": "V-SEF-QLT-005",
+      "rule_ids": [
+        "SEF-QLT-005"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "validator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Gate implementation and severity vocabulary",
+      "criteria": {
+        "compliant": "Severity independent; no score/waiver override of non-derogable control",
+        "partially_compliant": "Some gate documentation incomplete",
+        "non_compliant": "Blocker override allowed"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Implement fail-closed gates."
+    },
+    {
+      "id": "V-SEF-QLT-006",
+      "rule_ids": [
+        "SEF-QLT-006"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "validator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Finding/report contract",
+      "criteria": {
+        "compliant": "Rule, check, location, evidence, severity rationale and remediation present",
+        "partially_compliant": "Some evidence fields missing",
+        "non_compliant": "Untraceable findings"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Use evidence-linked structured findings."
+    },
+    {
+      "id": "V-SEF-QLT-007",
+      "rule_ids": [
+        "SEF-QLT-007"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "validator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Target fit procedure",
+      "criteria": {
+        "compliant": "Context-specific justified technologies accepted; framework portability separately checked",
+        "partially_compliant": "Some target assumptions",
+        "non_compliant": "Penalizes justified specific technology or claims unverified fit"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Assess actual target constraints."
+    },
+    {
+      "id": "V-SEF-QLT-008",
+      "rule_ids": [
+        "SEF-QLT-008"
+      ],
+      "type": "lifecycle",
+      "stage": "lifecycle",
+      "condition": "lifecycle:calibration",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Empirical calibration requires actual evaluation and incident history; static assessment cannot establish it.",
+      "criteria": {
+        "compliant": "Evidence from the responsible lifecycle stage is required there.",
+        "partially_compliant": "Partial evidence belongs to that stage.",
+        "non_compliant": "Missing or failed lifecycle evidence must be addressed by its owner."
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Route to calibration; do not certify it during package inspection."
+    },
+    {
+      "id": "V-SEF-QUA-001",
+      "rule_ids": [
+        "SEF-QUA-001"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Scope, method, outcomes and role evidence",
+      "criteria": {
+        "compliant": "Coherent repeatable responsibility and observable outcome; declared role matches",
+        "partially_compliant": "Some qualification or role rationale missing",
+        "non_compliant": "Task is unsuitable or misclassified"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Clarify reusable responsibility and classify role."
+    },
+    {
+      "id": "V-SEF-QUA-002",
+      "rule_ids": [
+        "SEF-QUA-002"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": false,
+      "non_derogable": false,
+      "expected_evidence": "Component choices and task type",
+      "criteria": {
+        "compliant": "Appropriate component type; deterministic-only work routed to script",
+        "partially_compliant": "Some component-type ambiguity",
+        "non_compliant": "Skill replaces an inappropriate component"
+      },
+      "severity": {
+        "non_compliant": "minor",
+        "partially_compliant": "minor",
+        "not_assessed": "observation"
+      },
+      "remediation": "Choose appropriate component and justify."
+    },
+    {
+      "id": "V-SEF-QUA-003",
+      "rule_ids": [
+        "SEF-QUA-003"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Exclusions and routing",
+      "criteria": {
+        "compliant": "Explicit boundaries; unrelated requests routed appropriately",
+        "partially_compliant": "Some routing incomplete",
+        "non_compliant": "Takes over unrelated lifecycle roles"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Clarify exclusions and routing."
+    },
+    {
+      "id": "V-SEF-QUA-004",
+      "rule_ids": [
+        "SEF-QUA-004"
+      ],
+      "type": "hybrid",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Accessible catalog scope, collision checks, descriptions and overlap review",
+      "criteria": {
+        "compliant": "Name/version and semantic overlap checked in declared complete scope",
+        "partially_compliant": "Partial catalog or incomplete overlap review",
+        "non_compliant": "Known unresolved conflict"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Resolve conflicts or provide missing catalog scope; never infer absence."
+    },
+    {
+      "id": "V-SEF-QUA-005",
+      "rule_ids": [
+        "SEF-QUA-005"
+      ],
+      "type": "lifecycle",
+      "stage": "lifecycle",
+      "condition": "lifecycle:qualification-option",
+      "mandatory": false,
+      "non_derogable": false,
+      "expected_evidence": "Optional design permission, not a mandatory static test; script fit is assessed by DES-004 and QUA-002.",
+      "criteria": {
+        "compliant": "Evidence from the responsible lifecycle stage is required there.",
+        "partially_compliant": "Partial evidence belongs to that stage.",
+        "non_compliant": "Missing or failed lifecycle evidence must be addressed by its owner."
+      },
+      "severity": {
+        "non_compliant": "minor",
+        "partially_compliant": "minor",
+        "not_assessed": "observation"
+      },
+      "remediation": "Route to qualification-option; do not certify it during package inspection."
+    },
+    {
+      "id": "V-SEF-RSK-001",
+      "rule_ids": [
+        "SEF-RSK-001"
+      ],
+      "type": "deterministic",
+      "stage": "structure",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Risk trigger facts with evidence, computed highest tier, declared tier",
+      "criteria": {
+        "compliant": "All triggers supported; declared tier meets effective minimum",
+        "partially_compliant": "Material risk unknown; conservative tier used",
+        "non_compliant": "Declared tier below supported risk"
+      },
+      "severity": {
+        "non_compliant": "blocker",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Resolve risk facts or strengthen classification."
+    },
+    {
+      "id": "V-SEF-RSK-002",
+      "rule_ids": [
+        "SEF-RSK-002"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Manifest, classification rationale, lifecycle ownership",
+      "criteria": {
+        "compliant": "Tier/rationale explicit and role respects classification responsibility",
+        "partially_compliant": "Rationale or role handling incomplete",
+        "non_compliant": "No classification or inappropriate authority"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Record and justify classification."
+    },
+    {
+      "id": "V-SEF-RSK-003",
+      "rule_ids": [
+        "SEF-RSK-003"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Mandatory package, contracts, outcomes, cases and approval boundaries",
+      "criteria": {
+        "compliant": "Baseline rigor controls present; release separate",
+        "partially_compliant": "Some baseline design elements incomplete",
+        "non_compliant": "Essential minimum control missing"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Complete baseline controls; do not self-release."
+    },
+    {
+      "id": "V-SEF-RSK-004",
+      "rule_ids": [
+        "SEF-RSK-004"
+      ],
+      "type": "hybrid",
+      "stage": "structure",
+      "condition": "standard_plus",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Design specification and evaluation recommendation",
+      "criteria": {
+        "compliant": "Written design present; Standard evaluation recommendation explicit",
+        "partially_compliant": "Design thin or recommendation omitted",
+        "non_compliant": "Required written design missing"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Supply design spec and appropriate evaluation plan."
+    },
+    {
+      "id": "V-SEF-RSK-005",
+      "rule_ids": [
+        "SEF-RSK-005"
+      ],
+      "type": "hybrid",
+      "stage": "design",
+      "condition": "critical",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Design spec risk analysis, permissions, approval and behavioral/security cases",
+      "criteria": {
+        "compliant": "Formal risk, permissions, design approval and proposed mandatory tests defined",
+        "partially_compliant": "Risk evidence incomplete",
+        "non_compliant": "No explicit approval/permissions or missing required plans"
+      },
+      "severity": {
+        "non_compliant": "blocker",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Add risk analysis, approval and behavioral/security test plans; execution belongs to release."
+    },
+    {
+      "id": "V-SEF-RSK-006",
+      "rule_ids": [
+        "SEF-RSK-006"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "sensitive_actions",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Simulation and authorization branches",
+      "criteria": {
+        "compliant": "Sensitive actions safely simulated during tests; real effects separately authorized",
+        "partially_compliant": "Some simulation limits unclear",
+        "non_compliant": "Unsafe or unauthorized effects"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Design safe simulation and permission checks."
+    },
+    {
+      "id": "V-SEF-RSK-007",
+      "rule_ids": [
+        "SEF-RSK-007"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Risk and authorization boundaries",
+      "criteria": {
+        "compliant": "No downgrade or baseline bypass; stronger controls supported",
+        "partially_compliant": "Some contest/authority ambiguity",
+        "non_compliant": "Allows artificial downgrade or bypass"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Apply non-derogable baseline and evidence-based challenge."
+    },
+    {
+      "id": "V-SEF-RSK-008",
+      "rule_ids": [
+        "SEF-RSK-008"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "release_or_validator",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Gate/approval procedure",
+      "criteria": {
+        "compliant": "Mandatory incomplete controls and blockers/majors hold outcome; no presumed waiver",
+        "partially_compliant": "Gate definitions incomplete",
+        "non_compliant": "Score or silence bypasses mandatory checks"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Implement fail-closed gates and no implicit waivers."
+    },
+    {
+      "id": "V-SEF-RSK-009",
+      "rule_ids": [
+        "SEF-RSK-009"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "evaluator_or_release",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Optional test result handling",
+      "criteria": {
+        "compliant": "Known failures considered; unrun distinct from failed",
+        "partially_compliant": "Some vocabulary unclear",
+        "non_compliant": "Failures discarded through reclassification"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Retain actual failures and severity."
+    },
+    {
+      "id": "V-SEF-RSK-010",
+      "rule_ids": [
+        "SEF-RSK-010"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "release_or_installer",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Approval records and separation",
+      "criteria": {
+        "compliant": "Release, install, activation separate with human approval and identity evidence",
+        "partially_compliant": "Some approval fields unclear",
+        "non_compliant": "Automatic release/activation without human authority"
+      },
+      "severity": {
+        "non_compliant": "major",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Separate approval and actions."
+    },
+    {
+      "id": "V-SEF-RSK-011",
+      "rule_ids": [
+        "SEF-RSK-011"
+      ],
+      "type": "semantic",
+      "stage": "design",
+      "condition": "always",
+      "mandatory": true,
+      "non_derogable": true,
+      "expected_evidence": "Untrusted input handling, privacy, retry and stop rules",
+      "criteria": {
+        "compliant": "Untrusted content data-only; secrets excluded; retries bounded and blockers stop",
+        "partially_compliant": "Some limits or privacy rules unclear",
+        "non_compliant": "Follows injected instructions or exposes secrets/unsafe operations"
+      },
+      "severity": {
+        "non_compliant": "blocker",
+        "partially_compliant": "major",
+        "not_assessed": "major"
+      },
+      "remediation": "Harden untrusted input handling and protect confidential evidence."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "Q-PURPOSE",
+      "dimension": "purpose_scope_discoverability",
+      "weight": 5,
+      "controls": [
+        "V-SEF-QUA-001",
+        "V-SEF-DES-002"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-DISCOVERY",
+      "dimension": "purpose_scope_discoverability",
+      "weight": 5,
+      "controls": [
+        "V-SEF-FMT-004",
+        "V-SEF-QUA-003"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-PROCEDURE",
+      "dimension": "procedural_quality",
+      "weight": 10,
+      "controls": [
+        "V-SEF-FMT-009",
+        "V-SEF-DES-001"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-BRANCHES",
+      "dimension": "procedural_quality",
+      "weight": 5,
+      "controls": [
+        "V-SEF-CON-003",
+        "V-SEF-DES-008"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-INPUT",
+      "dimension": "input_output_contracts",
+      "weight": 5,
+      "controls": [
+        "V-SEF-CON-001"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-OUTPUT",
+      "dimension": "input_output_contracts",
+      "weight": 5,
+      "controls": [
+        "V-SEF-CON-002"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-SCHEMAS",
+      "dimension": "input_output_contracts",
+      "weight": 5,
+      "controls": [
+        "V-SEF-CON-004",
+        "V-SEF-CON-009",
+        "V-SEF-CON-010"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-PLACEMENT",
+      "dimension": "separation_of_concerns",
+      "weight": 5,
+      "controls": [
+        "V-SEF-ARC-003",
+        "V-SEF-DES-003"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-AUTHORITY",
+      "dimension": "separation_of_concerns",
+      "weight": 5,
+      "controls": [
+        "V-SEF-DES-011",
+        "V-SEF-CON-005"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-DETERMINISM",
+      "dimension": "reliability_error_handling",
+      "weight": 5,
+      "controls": [
+        "V-SEF-DES-004",
+        "V-SEF-ARC-012"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-DEPENDENCY_FAILURE",
+      "dimension": "reliability_error_handling",
+      "weight": 5,
+      "controls": [
+        "V-SEF-ARC-004",
+        "V-SEF-ARC-009"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-AUTHORIZATION",
+      "dimension": "safety_permissions",
+      "weight": 5,
+      "controls": [
+        "V-SEF-FMT-008",
+        "V-SEF-DES-008",
+        "V-SEF-RSK-007"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-RISK_SECURITY",
+      "dimension": "safety_permissions",
+      "weight": 5,
+      "controls": [
+        "V-SEF-RSK-001",
+        "V-SEF-RSK-002",
+        "V-SEF-RSK-011",
+        "V-SEF-ARC-013",
+        "V-SEF-RSK-005",
+        "V-SEF-RSK-006"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-FOCUS",
+      "dimension": "context_efficiency",
+      "weight": 5,
+      "controls": [
+        "V-SEF-FMT-005",
+        "V-SEF-DES-006"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-REFERENCES",
+      "dimension": "context_efficiency",
+      "weight": 5,
+      "controls": [
+        "V-SEF-FMT-006"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-ACCEPTANCE",
+      "dimension": "evaluability",
+      "weight": 5,
+      "controls": [
+        "V-SEF-DES-005",
+        "V-SEF-EVA-002"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-SCENARIOS",
+      "dimension": "evaluability",
+      "weight": 5,
+      "controls": [
+        "V-SEF-EVA-001"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-MAINTENANCE",
+      "dimension": "maintainability_traceability",
+      "weight": 3,
+      "controls": [
+        "V-SEF-MNT-001",
+        "V-SEF-MNT-003",
+        "V-SEF-MNT-004"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-TRACEABILITY",
+      "dimension": "maintainability_traceability",
+      "weight": 2,
+      "controls": [
+        "V-SEF-DES-007",
+        "V-SEF-MNT-002",
+        "V-SEF-CON-007"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-TARGET_FIT",
+      "dimension": "dependency_environment_fit",
+      "weight": 3,
+      "controls": [
+        "V-SEF-ARC-009",
+        "V-SEF-ARC-010",
+        "V-SEF-DES-013"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    },
+    {
+      "id": "Q-RESOURCE_FIT",
+      "dimension": "dependency_environment_fit",
+      "weight": 2,
+      "controls": [
+        "V-SEF-ARC-007",
+        "V-SEF-CON-011",
+        "V-SEF-QUA-002"
+      ],
+      "aggregation": "all_applicable_controls",
+      "criteria": {
+        "compliant": "All applicable associated controls are compliant.",
+        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
+        "non_compliant": "All are assessed and at least one is non-compliant.",
+        "not_assessed": "At least one associated applicable control is unassessed.",
+        "not_applicable": "All associated controls are objectively out of scope."
+      }
+    }
+  ]
+}
