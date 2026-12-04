@@ -1,6 +1,6 @@
 # Agent Skills Format
 
-Standards version: 1.0.0 (candidate)
+Standards version: 1.0.0
 
 Source: [Specification](../SPECIFICATION.md), sections 4.1; ADR 003,008. Rule strength is independent of finding severity. See [governance](README.md).
 
@@ -10,7 +10,7 @@ MUST — Conform to the applicable official Agent Skills specification; distingu
 
 ## SEF-FMT-002 — Metadata
 
-MUST — Supply valid YAML frontmatter with a name matching the directory, 1–64 lowercase ASCII letters, digits or hyphens, without leading, trailing or consecutive hyphens; description 1–1024 characters; nonempty Markdown procedure.
+MUST — Supply valid YAML frontmatter with a name matching the directory, 1–64 lowercase ASCII letters, digits or hyphens, without leading, trailing or consecutive hyphens (SEF restricts names to ASCII independently of the external format); description 1–1024 characters; nonempty Markdown procedure.
 
 ## SEF-FMT-003 — Version
 
@@ -36,3 +36,6 @@ MUST — Run official skills-ref validation when available and record actual res
 
 MUST — Never interpret metadata or allowed-tools as authorization. Validate optional external fields against the applicable specification.
 
+## SEF-FMT-009 — Executable procedure
+
+MUST — State scope, prerequisites, ordered actions, applicable resources, branches, success and stopping conditions, missing or conflicting input handling, permission failures and unavailable dependencies; identify relevant resource sections when needed.

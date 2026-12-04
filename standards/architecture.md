@@ -1,8 +1,8 @@
 # Architecture
 
-Standards version: 1.0.0 (candidate)
+Standards version: 1.0.0
 
-Source: [Specification](../SPECIFICATION.md), sections 2,3,4,6,13,14; ADR 002,003,004,007,008. Rule strength is independent of finding severity. See [governance](README.md).
+Source: [Specification](../SPECIFICATION.md), sections 2,3,4,5,6,13,14; ADR 002,003,004,005,007,008. Rule strength is independent of finding severity. See [governance](README.md).
 
 ## SEF-ARC-001 — Package
 
@@ -50,5 +50,8 @@ MUST — Verify integrity and approved source, prerequisites and conflicts; requ
 
 ## SEF-ARC-012 — Scripts
 
-SHOULD — Document invocation, dependency versions, contracts and errors; minimize technical dependencies; do not execute imported code merely to inspect it.
+SHOULD — Document invocation, dependency versions, contracts and errors; minimize technical dependencies.
 
+## SEF-ARC-013 — Safe inspection
+
+MUST NOT — Execute imported code merely to inspect it.

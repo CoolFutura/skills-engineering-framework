@@ -7,11 +7,12 @@
       "title": "Package",
       "text": "Require SKILL.md, manifest.yaml, CHANGELOG.md and INCIDENTS.md; deliver proposed evaluation cases. Create conditional resources only where justified.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -22,11 +23,12 @@
       "title": "External resources",
       "text": "Keep profiles, credentials, mutable runtime data, operational reports, catalog and orchestration external by default; bundle only explicitly approved portable static defaults.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -37,11 +39,12 @@
       "title": "Placement",
       "text": "Keep procedural branches in SKILL.md, decision criteria in references, preferences in profiles, deterministic logic in scripts and interface definitions in contracts.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -52,11 +55,12 @@
       "title": "Dependencies",
       "text": "Declare direct required and optional dependencies and runtime requirements; reject cycles; stop affected operations on missing required dependencies and document contract-preserving degraded modes for optional ones.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -67,11 +71,12 @@
       "title": "Independent roles",
       "text": "Creator authors new candidates; Updater authors changed candidates; Validator and Evaluator are read-only on source. Evaluator may use isolated copies. No direct chaining required; workflows own sequencing.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -82,11 +87,12 @@
       "title": "Migration",
       "text": "Retain Creator V1 independent checks until Validator replacement exists; keep generation self-checks after extraction.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -97,11 +103,12 @@
       "title": "Canonical resources",
       "text": "Bundle exact pinned versions of shared resources automatically at build; avoid divergent copies or mandatory remote runtime lookup.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -112,11 +119,12 @@
       "title": "Storage authority",
       "text": "Keep operational evidence and release records external; derive catalog from authoritative manifests, reports and release records. Isolate confidential evidence and retain required release evidence.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -127,11 +135,12 @@
       "title": "Capability fit",
       "text": "Select available authorized equivalent tools; ask about material cost, security, functionality or permission choices. If unavailable, use declared contract-preserving fallback or report blocker.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -142,11 +151,12 @@
       "title": "Compatibility",
       "text": "Distinguish format, procedural, operational and behavioral portability; report verified, partial, incompatible or untested only with evidence or explicit absence thereof.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -157,11 +167,12 @@
       "title": "Installation",
       "text": "Verify integrity and approved source, prerequisites and conflicts; require explicit installation/update authorization, no silent overwrite or rename; activation separate. Hash alone is not authenticity.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -170,13 +181,30 @@
       "id": "SEF-ARC-012",
       "strength": "SHOULD",
       "title": "Scripts",
-      "text": "Document invocation, dependency versions, contracts and errors; minimize technical dependencies; do not execute imported code merely to inspect it.",
+      "text": "Document invocation, dependency versions, contracts and errors; minimize technical dependencies.",
       "path": "standards/architecture.md",
-      "source_sections": "2,3,4,6,13,14",
+      "source_sections": "2,3,4,5,6,13,14",
       "adrs": [
         "ADR-002",
         "ADR-003",
         "ADR-004",
+        "ADR-005",
+        "ADR-007",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-ARC-013",
+      "strength": "MUST NOT",
+      "title": "Safe inspection",
+      "text": "Execute imported code merely to inspect it.",
+      "path": "standards/architecture.md",
+      "source_sections": "2,3,4,5,6,13,14",
+      "adrs": [
+        "ADR-002",
+        "ADR-003",
+        "ADR-004",
+        "ADR-005",
         "ADR-007",
         "ADR-008"
       ]
@@ -218,7 +246,7 @@
       "id": "SEF-CON-004",
       "strength": "SHOULD",
       "title": "Schemas",
-      "text": "Use central independently versioned JSON Schemas for machine-consumed interfaces; validate JSON and parsed YAML whenever a schema exists; bundle pinned versions.",
+      "text": "Use central independently versioned JSON Schemas for machine-consumed interfaces.",
       "path": "standards/contracts.md",
       "source_sections": "4.2,4.3,11",
       "adrs": [
@@ -274,6 +302,28 @@
       "strength": "MUST",
       "title": "Interfaces",
       "text": "Specify contracts before implementing producers/consumers: manifest, design, candidate handoff, validation report, evaluation spec/report, incident, change request/report, release record and catalog entry. Exact schemas remain phase 03 or relevant consumer phase work.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-CON-010",
+      "strength": "MUST",
+      "title": "Structured validation",
+      "text": "Validate JSON and parsed YAML whenever an applicable schema exists.",
+      "path": "standards/contracts.md",
+      "source_sections": "4.2,4.3,11",
+      "adrs": [
+        "ADR-003"
+      ]
+    },
+    {
+      "id": "SEF-CON-011",
+      "strength": "MUST",
+      "title": "Schema snapshots",
+      "text": "Bundle the exact required schema versions at build time.",
       "path": "standards/contracts.md",
       "source_sections": "4.2,4.3,11",
       "adrs": [
@@ -705,7 +755,7 @@
       "id": "SEF-FMT-002",
       "strength": "MUST",
       "title": "Metadata",
-      "text": "Supply valid YAML frontmatter with a name matching the directory, 1–64 lowercase ASCII letters, digits or hyphens, without leading, trailing or consecutive hyphens; description 1–1024 characters; nonempty Markdown procedure.",
+      "text": "Supply valid YAML frontmatter with a name matching the directory, 1–64 lowercase ASCII letters, digits or hyphens, without leading, trailing or consecutive hyphens (SEF restricts names to ASCII independently of the external format); description 1–1024 characters; nonempty Markdown procedure.",
       "path": "standards/agent-skills-format.md",
       "source_sections": "4.1",
       "adrs": [
@@ -778,6 +828,18 @@
       "strength": "MUST",
       "title": "Permissions",
       "text": "Never interpret metadata or allowed-tools as authorization. Validate optional external fields against the applicable specification.",
+      "path": "standards/agent-skills-format.md",
+      "source_sections": "4.1",
+      "adrs": [
+        "ADR-003",
+        "ADR-008"
+      ]
+    },
+    {
+      "id": "SEF-FMT-009",
+      "strength": "MUST",
+      "title": "Executable procedure",
+      "text": "State scope, prerequisites, ordered actions, applicable resources, branches, success and stopping conditions, missing or conflicting input handling, permission failures and unavailable dependencies; identify relevant resource sections when needed.",
       "path": "standards/agent-skills-format.md",
       "source_sections": "4.1",
       "adrs": [
