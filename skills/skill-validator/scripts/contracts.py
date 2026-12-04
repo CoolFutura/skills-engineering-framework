@@ -1,0 +1,167 @@
+"""Trusted local Draft 2020-12 schemas and strict untrusted data parsing."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import yaml
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+from referencing.exceptions import NoSuchResource
+
+SCHEMA_VERSION = "1.0.0"
+SCHEMA_NAMES = ("common", "package-identity", "skill-manifest", "design-spec",
+                "evaluation-spec", "candidate-handoff", "validation-request",
+                "semantic-review", "validation-report")
+DRAFT = "https://json-schema.org/draft/2020-12/schema"
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False,
+                      allow_nan=False, separators=(",", ":")).encode("utf-8")
+
+
+def pretty(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2,
+                       allow_nan=False) + "\n").encode("utf-8")
+
+
+def pairs(items):
+    result = {}
+    for k, v in items:
+        if not isinstance(k, str) or k in result:
+            raise ValueError("Duplicate or non-string mapping key")
+        result[k] = v
+    return result
+
+
+def reject_constant(_):
+    raise ValueError("Non-finite JSON value")
+
+
+def bounded(value, depth=0, budget=None):
+    if budget is None:
+        budget = [200000]
+    budget[0] -= 1
+    if depth > 64 or budget[0] < 0:
+        raise ValueError("Structured data complexity limit exceeded")
+    if isinstance(value, dict):
+        for k, v in value.items():
+            if not isinstance(k, str):
+                raise ValueError("Non-string mapping key")
+            k.encode("utf-8", "strict")
+            bounded(v, depth + 1, budget)
+    elif isinstance(value, list):
+        for v in value:
+            bounded(v, depth + 1, budget)
+    elif not (value is None or type(value) in (bool, str, int, float)):
+        raise ValueError("Unsupported non-JSON data type")
+    elif isinstance(value, str):
+        value.encode("utf-8", "strict")
+    elif isinstance(value, float):
+        canonical(value)
+    return value
+
+
+def parse_json(raw):
+    return bounded(json.loads(raw.decode("utf-8"), object_pairs_hook=pairs,
+                              parse_constant=reject_constant))
+
+
+class UniqueLoader(yaml.SafeLoader):
+    pass
+
+
+def mapping(loader, node):
+    return pairs(loader.construct_pairs(node, deep=True))
+
+
+UniqueLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
+
+
+def parse_yaml(raw):
+    text = raw.decode("utf-8")
+    count = 0
+    for token in yaml.scan(text):
+        count += 1
+        if count > 200000 or isinstance(token, (yaml.tokens.AliasToken,
+                                                yaml.tokens.AnchorToken,
+                                                yaml.tokens.TagToken)):
+            raise ValueError("Unsupported YAML alias, anchor, tag or complexity")
+    return bounded(yaml.load(text, Loader=UniqueLoader))
+
+
+def parse_data(path, raw):
+    try:
+        return parse_json(raw) if path.endswith(".json") else parse_yaml(raw)
+    except (ValueError, UnicodeError, RecursionError, yaml.YAMLError) as exc:
+        raise ValueError("Invalid or unsupported structured data") from exc
+
+
+def frontmatter(raw):
+    text = raw.decode("utf-8")
+    lines = text.splitlines()
+    if not lines or lines[0] != "---":
+        raise ValueError("Missing frontmatter delimiter")
+    try:
+        end = lines.index("---", 1)
+    except ValueError as exc:
+        raise ValueError("Unclosed frontmatter") from exc
+    data = parse_data("frontmatter.yaml", "\n".join(lines[1:end]).encode("utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("Frontmatter must be a mapping")
+    return data, "\n".join(lines[end + 1:]), end + 1
+
+
+def unavailable(uri):
+    raise NoSuchResource(ref=uri)
+
+
+class Schemas:
+    def __init__(self, root):
+        self.schemas = {}
+        self.raw = {}
+        root = Path(root)
+        registry = Registry(retrieve=unavailable)
+        for name in SCHEMA_NAMES:
+            path = root / name / (SCHEMA_VERSION + ".schema.json")
+            raw = path.read_bytes()
+            data = parse_json(raw)
+            ident = "https://schemas.sef.invalid/" + name + "/" + SCHEMA_VERSION
+            if data.get("$id") != ident or data.get("$schema") != DRAFT:
+                raise ValueError("Unexpected trusted schema identity: " + name)
+            Draft202012Validator.check_schema(data)
+            self.schemas[name], self.raw[name] = data, raw
+            registry = registry.with_resource(ident, Resource.from_contents(data))
+        self.registry = registry
+
+    def errors(self, name, value):
+        validator = Draft202012Validator(self.schemas[name], registry=self.registry)
+        result = []
+        for err in validator.iter_errors(value):
+            path = "/".join(str(v) for v in err.absolute_path)
+            result.append((path or "$") + ": " + str(err.validator))
+            if len(result) == 32:
+                break
+        return result
+
+    def require(self, name, value):
+        errors = self.errors(name, value)
+        if errors:
+            raise ValueError("Invalid " + name + ": " + "; ".join(errors))
+        return value
+
+
+SEMVER = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?")
+
+
+def valid_version(value):
+    if not isinstance(value, str) or len(value) > 128:
+        return False
+    m = SEMVER.fullmatch(value)
+    return bool(m and not any(p.isdigit() and len(p) > 1 and p[0] == "0"
+                              for p in (m[4] or "").split(".")))
