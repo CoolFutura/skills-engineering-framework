@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sef.invalid/semantic-review/1.0.0",
+  "title": "semantic-review",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "package_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "risk": {
+      "type": "object",
+      "properties": {
+        "consequences": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "enum": [
+                "basic",
+                "standard",
+                "critical",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "level",
+            "evidence",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "reversibility": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "enum": [
+                "basic",
+                "standard",
+                "critical",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "level",
+            "evidence",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "external_effects": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "enum": [
+                "basic",
+                "standard",
+                "critical",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "level",
+            "evidence",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "data_sensitivity": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "enum": [
+                "basic",
+                "standard",
+                "critical",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "level",
+            "evidence",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "financial_exposure": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "enum": [
+                "basic",
+                "standard",
+                "critical",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "level",
+            "evidence",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "autonomy": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "enum": [
+                "basic",
+                "standard",
+                "critical",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "level",
+            "evidence",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "consequences",
+        "reversibility",
+        "external_effects",
+        "data_sensitivity",
+        "financial_exposure",
+        "autonomy"
+      ],
+      "additionalProperties": false
+    },
+    "assessments": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^V-SEF-[A-Z]+-[0-9]{3}$"
+      },
+      "additionalProperties": {
+        "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/assessment"
+      },
+      "maxProperties": 101
+    }
+  },
+  "required": [
+    "schema_version",
+    "package_sha256",
+    "request_sha256",
+    "policy_sha256",
+    "reviewer",
+    "risk",
+    "assessments"
+  ],
+  "additionalProperties": false
+}

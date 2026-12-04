@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sef.invalid/design-spec/1.0.0",
+  "title": "design-spec",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 0,
+      "maxItems": 1000
+    },
+    "target_environment": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 1,
+      "maxItems": 1000
+    },
+    "user_decisions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 0,
+      "maxItems": 1000
+    },
+    "procedure": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "architecture": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "inputs": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "outputs": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "risk_rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 0,
+      "maxItems": 1000
+    },
+    "failure_consequences": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 0,
+      "maxItems": 1000
+    },
+    "test_strategy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "design_approval": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "authority": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "decision_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "authority",
+            "decision_ref",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 0,
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "schema_version",
+    "intent",
+    "scope",
+    "exclusions",
+    "target_environment",
+    "requirements",
+    "user_decisions",
+    "procedure",
+    "architecture",
+    "inputs",
+    "outputs",
+    "risk_rationale",
+    "permissions",
+    "failure_consequences",
+    "test_strategy",
+    "design_approval",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

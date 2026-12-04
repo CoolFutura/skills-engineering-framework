@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sef.invalid/candidate-handoff/1.0.0",
+  "title": "candidate-handoff",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "identity": {
+      "$ref": "https://schemas.sef.invalid/package-identity/1.0.0"
+    },
+    "location": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "source_identity": {
+      "anyOf": [
+        {
+          "$ref": "https://schemas.sef.invalid/package-identity/1.0.0"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "design": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evaluation": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/dependency"
+      },
+      "minItems": 0,
+      "maxItems": 1000
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 0,
+      "maxItems": 1000
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 0,
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "schema_version",
+    "identity",
+    "location",
+    "source_identity",
+    "author",
+    "design",
+    "evaluation",
+    "dependencies",
+    "permissions",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

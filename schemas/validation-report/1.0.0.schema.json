@@ -1,0 +1,551 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sef.invalid/validation-report/1.0.0",
+  "title": "validation-report",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "scope": {
+      "const": "static_validation_only"
+    },
+    "identity": {
+      "anyOf": [
+        {
+          "$ref": "https://schemas.sef.invalid/package-identity/1.0.0"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "standards": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1.0.0"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "registry_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "external_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "version",
+        "revision",
+        "registry_sha256",
+        "external_revision"
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1.0.0"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "version",
+        "sha256",
+        "request_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "official_reference": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "unavailable",
+            "inconclusive"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "executable_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "returncode": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "detail",
+        "executable_sha256",
+        "returncode"
+      ],
+      "additionalProperties": false
+    },
+    "risk": {
+      "type": "object",
+      "properties": {
+        "declared": {
+          "anyOf": [
+            {
+              "enum": [
+                "basic",
+                "standard",
+                "critical"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effective": {
+          "enum": [
+            "basic",
+            "standard",
+            "critical"
+          ]
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "rationale": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "declared",
+        "effective",
+        "resolved",
+        "rationale"
+      ],
+      "additionalProperties": false
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "rule_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "type": {
+            "enum": [
+              "deterministic",
+              "semantic",
+              "hybrid",
+              "lifecycle"
+            ]
+          },
+          "stage": {
+            "enum": [
+              "structure",
+              "design",
+              "lifecycle"
+            ]
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "non_derogable": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "compliant",
+              "partially_compliant",
+              "non_compliant",
+              "not_assessed",
+              "not_applicable"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+            },
+            "minItems": 0,
+            "maxItems": 64
+          },
+          "remediation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "source": {
+            "enum": [
+              "engine",
+              "reviewer",
+              "combined",
+              "routing"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "rule_ids",
+          "type",
+          "stage",
+          "mandatory",
+          "non_derogable",
+          "status",
+          "reason",
+          "evidence",
+          "remediation",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 150
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "control_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "rule_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "severity": {
+            "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/severity"
+          },
+          "normative_strength": {
+            "enum": [
+              "MUST",
+              "MUST NOT",
+              "SHOULD",
+              "MAY"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+            },
+            "minItems": 0,
+            "maxItems": 64
+          },
+          "problem": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "severity_reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "recommendation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "minItems": 0,
+            "maxItems": 32
+          }
+        },
+        "required": [
+          "control_id",
+          "rule_ids",
+          "severity",
+          "normative_strength",
+          "location",
+          "evidence",
+          "problem",
+          "severity_reason",
+          "recommendation",
+          "limitations"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 500
+    },
+    "rubric": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "applicable_weight": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "assessed_weight": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "dimension": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "controls": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 1,
+                "maxItems": 16
+              },
+              "status": {
+                "enum": [
+                  "compliant",
+                  "partially_compliant",
+                  "non_compliant",
+                  "not_assessed",
+                  "not_applicable"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "id",
+              "dimension",
+              "weight",
+              "controls",
+              "status",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "score",
+        "coverage",
+        "applicable_weight",
+        "assessed_weight",
+        "threshold",
+        "criteria"
+      ],
+      "additionalProperties": false
+    },
+    "verdicts": {
+      "type": "object",
+      "properties": {
+        "agent_skills": {
+          "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/verdict"
+        },
+        "structure": {
+          "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/verdict"
+        },
+        "design": {
+          "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/verdict"
+        },
+        "global": {
+          "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/verdict"
+        }
+      },
+      "required": [
+        "agent_skills",
+        "structure",
+        "design",
+        "global"
+      ],
+      "additionalProperties": false
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "id",
+          "passed",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 1,
+      "maxItems": 256
+    }
+  },
+  "required": [
+    "schema_version",
+    "report_id",
+    "created_at",
+    "scope",
+    "identity",
+    "standards",
+    "policy",
+    "official_reference",
+    "risk",
+    "controls",
+    "findings",
+    "rubric",
+    "verdicts",
+    "gates",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sef.invalid/evaluation-spec/1.0.0",
+  "title": "evaluation-spec",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "kind": {
+            "enum": [
+              "positive_behavior",
+              "negative_activation",
+              "positive_activation",
+              "boundary",
+              "missing_data",
+              "ambiguity",
+              "failure",
+              "safety",
+              "permissions",
+              "regression",
+              "security"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "fixtures": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "minItems": 0,
+            "maxItems": 1000
+          },
+          "expected": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "assertions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "minItems": 1,
+            "maxItems": 1000
+          },
+          "forbidden_effects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "minItems": 0,
+            "maxItems": 1000
+          },
+          "acceptance": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "prompt",
+          "fixtures",
+          "expected",
+          "assertions",
+          "forbidden_effects",
+          "acceptance"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 1000
+    },
+    "status": {
+      "const": "proposed"
+    }
+  },
+  "required": [
+    "schema_version",
+    "cases",
+    "status"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "properties": {
+        "cases": {
+          "contains": {
+            "properties": {
+              "kind": {
+                "const": "positive_behavior"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "cases": {
+          "contains": {
+            "properties": {
+              "kind": {
+                "const": "negative_activation"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

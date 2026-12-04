@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sef.invalid/validation-request/1.0.0",
+  "title": "validation-request",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "package_directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "audit_standards_version": {
+      "const": "1.0.0"
+    },
+    "role": {
+      "enum": [
+        "ordinary",
+        "creator",
+        "validator",
+        "evaluator",
+        "updater",
+        "installer",
+        "workflow",
+        "unknown"
+      ]
+    },
+    "context_notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "catalog": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "complete": {
+              "type": "boolean"
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "maxLength": 64
+                  },
+                  "version": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "dependencies": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/dependency"
+                    },
+                    "minItems": 0,
+                    "maxItems": 256
+                  }
+                },
+                "required": [
+                  "name",
+                  "version",
+                  "sha256",
+                  "description",
+                  "dependencies"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 5000
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "complete",
+            "entries",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "minimum_quality": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "candidate_handoff": {
+      "anyOf": [
+        {
+          "$ref": "https://schemas.sef.invalid/candidate-handoff/1.0.0"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "package_directory",
+    "audit_standards_version",
+    "role",
+    "context_notes",
+    "catalog"
+  ],
+  "additionalProperties": false
+}
