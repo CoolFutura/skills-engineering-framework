@@ -1,6 +1,6 @@
 # Qualification
 
-Standards version: 1.0.0 (candidate)
+Standards version: 1.0.0
 
 Source: [Specification](../SPECIFICATION.md), sections 2,6.1; ADR 007,009. Rule strength is independent of finding severity. See [governance](README.md).
 

@@ -1,6 +1,6 @@
 # Maintenance
 
-Standards version: 1.0.0 (candidate)
+Standards version: 1.0.0
 
 Source: [Specification](../SPECIFICATION.md), sections 3,8,12,13; ADR 001,002,004,005,007. Rule strength is independent of finding severity. See [governance](README.md).
 

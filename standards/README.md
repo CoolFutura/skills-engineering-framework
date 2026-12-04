@@ -6,7 +6,7 @@ Canonical Markdown rules implement the accepted specification and ADRs. The exte
 
 ## Rule identity and version policy
 
-Each normative rule has one heading `## SEF-DOM-001 — Title` followed by a strength and rule text on one line. Domain prefixes are assigned by the source document. IDs remain stable across moves and editorial changes; do not recycle retired IDs. Record removals/replacements in changelog with old/new IDs. A changed meaning must be reviewed for compatibility; incompatible normative changes require MAJOR, backward-compatible additions MINOR, non-normative clarifications PATCH. The first version is proposed 1.0.0; publication requires separate human authorization.
+Each normative rule has one heading `## SEF-DOM-001 — Title` followed by a strength and rule text on one line. Domain prefixes are assigned by the source document. IDs remain stable across moves and editorial changes; do not recycle retired IDs. Record removals/replacements in changelog with old/new IDs. A changed meaning must be reviewed for compatibility; incompatible normative changes require MAJOR, backward-compatible additions MINOR, non-normative clarifications PATCH. The first version is proposed 1.0.0; publication requires separate human authorization. Before first publication, corrective candidates may retain the proposed version, but their exact source revision and inventory differ and must not be confused. The document version header contains only the version, not publication status. New standards Markdown documents must be explicitly registered in the builder's domain or support-file list.
 
 The generated registry is not authority. It is derived from Markdown, ordered by ID, and checked against canonical files. Do not edit it manually. Source sections and ADR references identify provenance; human semantic review is necessary, not replaced by mechanical checks.
 
@@ -19,9 +19,10 @@ python3 scripts/standards.py generate
 python3 scripts/standards.py check
 python3 -m unittest discover -s tests -p 'test_standards.py'
 python3 scripts/standards.py snapshot --version 1.0.0 --output /tmp/sef-standards-1.0.0
+python3 scripts/standards.py verify-snapshot --root /tmp/sef-standards-1.0.0
 ```
 
-The snapshot contains all canonical standards documents, version and generated registry, with SHA-256 per-file inventory; it excludes working incident/changelog records from runtime resources only at consumer load time (records are retained in snapshot provenance). Build from the approved exact source revision for production; the script creates a local candidate snapshot and does not authorize publication, installation or activation. A consumer pins the exact version and verifies inventory; load only relevant documents. Snapshot destination must not exist. Full package digest and selective embedding are later packaging decisions.
+A snapshot preserves repository-relative paths: standards/, SPECIFICATION.md, docs/ROADMAP.md and docs/adr/. Its root inventory.json contains the standards version and SHA-256 hashes keyed by relative file path. The builder verifies the inventory, registry and local document paths in the isolated snapshot; verify-snapshot repeats these checks without requiring the source repository. Working changelog and incident records are retained as provenance but not loaded during ordinary skill execution. Only the declared standards and provenance files belong to this snapshot format; it is not an entire framework package. Local Markdown link checks cover the simple inline path syntax used here, not heading anchors or remote URLs. Build from the approved exact source revision; record that revision and verify the inventory against trusted release evidence when available. A locally consistent inventory is not evidence of authenticity or release approval. Snapshot destination must not exist. The script creates a candidate snapshot only; full package digest and selective embedding remain separate.
 
 Phase 02 does not implement skill validation, schemas, scoring, adapters, catalog, release workflows or branch protection. Python 3.10+ standard library only.
 

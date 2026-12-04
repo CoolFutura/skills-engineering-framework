@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Status:** Architecture arbitrations complete; documentation baseline merged; phase 02 candidate under review. The standalone Creator V1 exists separately and has not been behaviorally verified.
+**Status:** Architecture arbitrations complete; documentation baseline and phase 02 candidate merged; phase 03 starts after human review and merge of the separate standards-consolidation correction. The standalone Creator V1 exists separately and has not been behaviorally verified.
 
 | Phase | Deliverable | Completion criteria |
 |---|---|---|
@@ -17,6 +17,8 @@
 | 10 | Framework V1 release | End-to-end evidence on representative Basic, Standard and safely simulated Critical cases, policy gates, human approval, documented limitations. |
 
 ## Dependency and review notes
+
+Phase 02 consolidation (prerequisite to phase 03): address snapshot path integrity, normative extraction gaps, provenance and deterministic consistency checks in an isolated corrective PR. Review and merge it before branching the Validator from main. The candidate standards version does not authorize release.
 
 Define schemas before their producers/consumers; build shared primitives as needed rather than delaying prerequisites until later phases. Validator precedes Creator migration and Updater. Evaluation infrastructure follows because runtime testing is more complex. Manual import can provide evidence before automated adapter coverage is complete; mandatory Critical release tests cannot be skipped.
 

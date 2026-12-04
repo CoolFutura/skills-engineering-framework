@@ -1,6 +1,6 @@
 # Contracts
 
-Standards version: 1.0.0 (candidate)
+Standards version: 1.0.0
 
 Source: [Specification](../SPECIFICATION.md), sections 4.2,4.3,11; ADR 003. Rule strength is independent of finding severity. See [governance](README.md).
 
@@ -18,7 +18,7 @@ MUST — Never invent critical values or permissions; ask or stop affected opera
 
 ## SEF-CON-004 — Schemas
 
-SHOULD — Use central independently versioned JSON Schemas for machine-consumed interfaces; validate JSON and parsed YAML whenever a schema exists; bundle pinned versions.
+SHOULD — Use central independently versioned JSON Schemas for machine-consumed interfaces.
 
 ## SEF-CON-005 — Format authority
 
@@ -40,3 +40,10 @@ MUST — Define idempotency, propagation and handoff ownership where relevant; k
 
 MUST — Specify contracts before implementing producers/consumers: manifest, design, candidate handoff, validation report, evaluation spec/report, incident, change request/report, release record and catalog entry. Exact schemas remain phase 03 or relevant consumer phase work.
 
+## SEF-CON-010 — Structured validation
+
+MUST — Validate JSON and parsed YAML whenever an applicable schema exists.
+
+## SEF-CON-011 — Schema snapshots
+
+MUST — Bundle the exact required schema versions at build time.

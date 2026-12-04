@@ -18,7 +18,7 @@ Four independently usable meta-skills are planned: Creator (co-design and genera
 
 ## Status
 
-Architecture baseline merged; shared standards candidate under review. The earlier standalone Creator V1 was delivered separately; it is not included in this documentation-only change. Runtime interoperability, evaluation adapters, release automation and full lifecycle implementation are not yet verified. No install command or production readiness claim is made.
+Architecture baseline and phase-02 shared standards candidate merged; phase-03 implementation depends on review and integration of the separate standards-consolidation correction. The earlier standalone Creator V1 was delivered separately and is not yet integrated into this repository. Runtime interoperability, evaluation adapters, release automation and full lifecycle implementation are not yet verified. No install command or production readiness claim is made.
 
 ## Contributions
 

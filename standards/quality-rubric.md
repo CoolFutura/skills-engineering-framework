@@ -1,6 +1,6 @@
 # Quality Rubric
 
-Standards version: 1.0.0 (candidate)
+Standards version: 1.0.0
 
 Source: [Specification](../SPECIFICATION.md), sections 8,9; ADR 005,009. Rule strength is independent of finding severity. See [governance](README.md).
 
