@@ -109,6 +109,8 @@ def accept_review(review, schemas, inv, request, request_hash, policy_hash, poli
     try:
         info["sha256"] = sha(canonical(review))
         schemas.require("semantic-review", review)
+        if not review["reviewer"].strip() or review["reviewer"].startswith("REPLACE"):
+            raise ValueError("Review template identity not replaced")
         if (inv is None or review["package_sha256"] != inv.sha256
                 or review["request_sha256"] != request_hash or review["policy_sha256"] != policy_hash):
             raise ValueError("Review is not bound to the exact candidate, request and policy.")
@@ -160,6 +162,7 @@ def classify(policy, manifest, review):
     else:
         assessment = outcome(OK, "Declared tier meets highest evidenced trigger.", evidence)
     return (dict(declared=declared, effective=effective, resolved=resolved,
+                 known_minimum=TIERS[max(tier, minimum)],
                  rationale=rationale, triggers=triggers, evidence=evidence[:96]), assessment)
 
 
@@ -195,18 +198,24 @@ def applies(control, info, risk, role):
         else:
             yes = bool(items) or info.get("has_schema_files", False)
         return yes, "Determined by manifest pins and schema inventory."
-    if condition == "standard_plus":
-        return risk["effective"] in ("standard", "critical"), "Effective risk tier."
-    if condition == "critical":
-        return risk["effective"] == "critical", "Effective risk tier."
-    if condition == "sensitive_actions":
+    if condition in ("standard_plus", "critical"):
+        floor = 1 if condition == "standard_plus" else 2
+        if TIERS.index(risk["known_minimum"]) >= floor:
+            return True, "Declared or evidenced risk tier requires control."
         if not risk["resolved"]:
-            return True, "Sensitive effects cannot be excluded; conservative controls."
+            return None, "Risk unresolved: conservative controls required, but applicability not established."
+        return TIERS.index(risk["effective"]) >= floor, "Effective risk tier."
+    if condition == "sensitive_actions":
         t = risk["triggers"]
-        yes = (t["external_effects"] != "none" or t["reversibility"] == "irreversible_or_costly_recovery"
+        yes = (t["external_effects"] not in ("none", "unknown")
+               or t["reversibility"] == "irreversible_or_costly_recovery"
                or t["data_sensitivity"] == "sensitive_personal_secret_or_regulated"
                or t["financial_exposure"] == "material_financial_exposure")
-        return yes, "Determined by supported sensitive-effect triggers."
+        if yes:
+            return True, "Evidenced sensitive-effect trigger."
+        if not risk["resolved"]:
+            return None, "Sensitive effects cannot be excluded; conservative controls required."
+        return False, "No supported sensitive-effect trigger."
     raise ValueError("Unknown applicability condition")
 
 
@@ -299,10 +308,10 @@ def scoring(policy, controls, effective, minimum=None):
         states = [by_id[i]["status"] for i in item["controls"] if by_id[i]["status"] != NA]
         if not states:
             state, reason = NA, "All associated controls explicitly out of scope."
+        elif FAIL in states:
+            state, reason = FAIL, "At least one associated control is noncompliant; known failures are retained."
         elif UNKNOWN in states:
             state, reason = UNKNOWN, "At least one applicable associated control is unassessed."
-        elif FAIL in states:
-            state, reason = FAIL, "At least one associated control is noncompliant."
         elif PART in states:
             state, reason = PART, "All assessed; at least one partially compliant."
         else:
@@ -311,7 +320,7 @@ def scoring(policy, controls, effective, minimum=None):
         if state != NA:
             applicable += weight
             earned += weight * FACTORS[state]
-            if state != UNKNOWN:
+            if UNKNOWN not in states:
                 assessed += weight
         criteria.append(dict(id=item["id"], dimension=item["dimension"], weight=weight,
                              controls=item["controls"], status=state, reason=reason))

@@ -9,6 +9,8 @@ import tempfile
 from urllib.parse import unquote, urlsplit
 
 from contracts import frontmatter, parse_data, valid_version
+from datetime import date
+import unicodedata
 
 OK = "compliant"
 PART = "partially_compliant"
@@ -39,6 +41,7 @@ def reference_result(inv, executable=None):
                   executable_sha256=None, returncode=None)
     if not executable:
         return result
+    # Never execute a reference process for inputs already rejected by the safe parser.
     try:
         tool = Path(executable)
         if not tool.is_absolute():
@@ -82,7 +85,7 @@ def external_metadata(data, name):
     n = data.get("name")
     if (not isinstance(n, str) or not 1 <= len(n) <= 64 or n != name
             or n.startswith("-") or n.endswith("-") or "--" in n
-            or any(not (c == "-" or c.isdigit() or (c.isalpha() and c == c.lower())) for c in n)):
+            or n != n.lower() or any(not (c == "-" or c.isalnum()) for c in n)):
         errors.append("Invalid external name or directory mismatch")
     desc = data.get("description")
     if not isinstance(desc, str) or not desc.strip() or len(desc) > 1024:
@@ -166,6 +169,7 @@ def dependencies(manifest, request, identity):
     entries[root] = manifest
     seen, visiting = set(), set()
     missing, invalid, partial = [], [], []
+    resolved_versions = {}
     stack = [(root, False)]
     steps = 0
     while stack:
@@ -183,6 +187,9 @@ def dependencies(manifest, request, identity):
         if key in seen:
             continue
         visiting.add(key)
+        if key[0] in resolved_versions and resolved_versions[key[0]] != key[1]:
+            invalid.append("Competing transitive versions for a reachable skill")
+        resolved_versions[key[0]] = key[1]
         stack.append((key, True))
         ds = entries[key]["dependencies"]
         keys = [(d["name"], d["version"]) for d in ds]
@@ -223,7 +230,9 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
     except (KeyError, ValueError, UnicodeError, RecursionError):
         pass
     external = external_metadata(data, inv.root.name)
-    official = reference_result(inv, executable)
+    official = reference_result(inv, executable) if not external else dict(
+        status="unavailable", detail="Reference check not run on locally rejected discovery metadata.",
+        executable_sha256=None, returncode=None)
     if external or official["status"] == "failed":
         put("FMT-001", check(False, "; ".join(external) or "Reference validator rejected metadata.", "SKILL.md"))
         agent_verdict = "failed"
@@ -241,6 +250,8 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
     put("FMT-002", check(not external and ascii_ok and bool(body.strip()),
                           "SEF ASCII name, valid frontmatter and nonempty procedure required.", "SKILL.md"))
     put("FMT-008", check(not external, "Local optional field constraints checked; authorization needs semantic review.", "SKILL.md"))
+    if not external and data and data.get("name") != unicodedata.normalize("NFKC", data["name"]):
+        limitations.append("External name normalization differs; local SEF ASCII rule remains separate.")
     if len(body.splitlines()) + offset > 500:
         limitations.append("SKILL.md exceeds 500 lines; review signal only.")
     if official["status"] != "passed":
@@ -257,7 +268,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
             parsed[path] = value
             if path in known and schemas.errors(known[path], value):
                 malformed.append(ev(path, "Does not satisfy the applicable trusted schema."))
-            if path.endswith(".schema.json") and raw not in schemas.raw.values():
+            if isinstance(value, dict) and "$schema" in value and raw not in schemas.raw.values():
                 unsupported.append(ev(path, "Custom schema not trusted for execution; applicability needs review."))
         except (ValueError, RecursionError):
             malformed.append(ev(path, "Invalid or unsupported JSON/YAML."))
@@ -288,9 +299,16 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
     except UnicodeError:
         changelog, incidents = "", ""
     versions = re.findall(r"(?m)^#{1,4}\s+\[?([0-9][0-9A-Za-z.+-]*)\]?\s*(?:[—–-]\s*)?(\d{4}-\d{2}-\d{2})", changelog)
-    put("FMT-003", check(bool(manifest_ok and versions and versions[0][0] == v),
+    def valid_date(value):
+        try:
+            return date.fromisoformat(value).isoformat() == value
+        except ValueError:
+            return False
+    versions_valid = bool(versions and all(valid_version(x) and valid_date(d) for x, d in versions)
+                          and len({x for x, _ in versions}) == len(versions))
+    put("FMT-003", check(bool(manifest_ok and versions_valid and versions[0][0] == v),
                          "Discovery version, manifest and latest dated changelog must agree.", "CHANGELOG.md"))
-    put("MNT-001", check(bool(manifest_ok and versions and versions[0][0] == v
+    put("MNT-001", check(bool(manifest_ok and versions_valid and versions[0][0] == v
                               and versions[-1][0] == "1.0.0" and incidents.strip()),
                          "Initial version 1.0.0, current version record and incident tracker required.", "CHANGELOG.md"))
     required = ("SKILL.md", "manifest.yaml", "CHANGELOG.md", "INCIDENTS.md", "evals/cases.json")
@@ -301,12 +319,15 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
                            [ev("SKILL.md", "Required artifact set present.")]))
     handoff = request.get("candidate_handoff")
     handoff_ok = not handoff or handoff["identity"] == identity
-    put("CON-007", check(bool(observed_name and valid_version(v) and handoff_ok),
+    put("CON-007", check(bool(ascii_ok and observed_name == inv.root.name and valid_version(v) and handoff_ok),
                          "Complete content hash computed; name/version and supplied handoff must match.", "SKILL.md"))
     defects = links(inv)
     put("FMT-006", outcome(FAIL if defects else OK,
                            "Broken/escaping literal Markdown links." if defects else "Literal local Markdown links resolve; dynamic paths and loading strategy need review.",
                            defects or [ev("SKILL.md", "Literal links checked.")]))
+    # A declared $schema on an instance is not itself a schema. Arbitrary schema
+    # resources or instance declarations remain unassessed unless bytes match a
+    # trusted local schema. Never resolve a candidate-provided URI.
     if malformed:
         put("CON-010", outcome(FAIL, "Malformed data or failed trusted schema validation.", malformed))
     elif unsupported:
@@ -329,6 +350,10 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
     shared = manifest["shared_resources"] if manifest else None
     if shared is not None:
         failures, unresolved = [], []
+        schema_paths = {s["path"] for s in shared if s["kind"] == "schema"}
+        undeclared = [p for p in files if p.endswith(".schema.json") and p not in schema_paths]
+        if undeclared:
+            failures.extend(ev(p, "Schema file has no declared exact shared schema pin.") for p in undeclared[:64])
         seen_resources = set()
         for item in shared:
             path = item["path"]
@@ -357,7 +382,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
                       else check(True, "Declared shared standards and schemas match trusted copies.", "manifest.yaml"))
         put("ARC-007", pin_status)
         schema_items = [s for s in shared if s["kind"] == "schema"]
-        if schema_items:
+        if schema_items or undeclared:
             put("CON-011", pin_status)
         else:
             put("CON-011", unknown("No declared shared schemas; applicability determined by inventory and review."))

@@ -205,7 +205,7 @@
         "SEF-FMT-006"
       ],
       "type": "hybrid",
-      "stage": "design",
+      "stage": "structure",
       "condition": "always",
       "mandatory": false,
       "non_derogable": false,
@@ -2421,8 +2421,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2438,8 +2438,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2455,8 +2455,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2472,8 +2472,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2488,8 +2488,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2504,8 +2504,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2522,8 +2522,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2539,8 +2539,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2556,8 +2556,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2573,8 +2573,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2590,8 +2590,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2608,8 +2608,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2629,8 +2629,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2646,8 +2646,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2662,8 +2662,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2679,8 +2679,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2695,8 +2695,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2713,8 +2713,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2731,8 +2731,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2749,8 +2749,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2767,8 +2767,8 @@
       "criteria": {
         "compliant": "All applicable associated controls are compliant.",
         "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "All are assessed and at least one is non-compliant.",
-        "not_assessed": "At least one associated applicable control is unassessed.",
+        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
+        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     }

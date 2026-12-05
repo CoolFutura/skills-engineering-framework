@@ -184,6 +184,13 @@
             "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
           },
           "maxItems": 96
+        },
+        "known_minimum": {
+          "enum": [
+            "basic",
+            "standard",
+            "critical"
+          ]
         }
       },
       "required": [
@@ -192,7 +199,8 @@
         "resolved",
         "rationale",
         "triggers",
-        "evidence"
+        "evidence",
+        "known_minimum"
       ],
       "additionalProperties": false
     },
