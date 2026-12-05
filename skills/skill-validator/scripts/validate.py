@@ -157,10 +157,10 @@ def render(report):
               "|---|---|---|---|"]
     for c in report["controls"]:
         lines.append("| " + " | ".join(escaped(str(c[k])) for k in ("id", "type", "status", "reason")) + " |")
-    lines += ["", "## Rubric criteria", "", "| Criterion | Weight | Result |",
-              "|---|---:|---|"]
+    lines += ["", "## Rubric criteria", "", "| Criterion | Weight | Result | Assessed |",
+              "|---|---:|---|---|"]
     for c in r["criteria"]:
-        lines.append(f"| {escaped(c['id'])} | {c['weight']} | {escaped(c['status'])} |")
+        lines.append(f"| {escaped(c['id'])} | {c['weight']} | {escaped(c['status'])} | {c['assessed']} |")
     lines += ["", "## Limitations", ""] + ["- " + escaped(x) for x in report["limitations"]]
     lines += ["", "JSON is authoritative. This report is not release or installation approval.", ""]
     return "\n".join(lines).encode("utf-8")
@@ -172,7 +172,7 @@ def review_template(report, policy):
     return dict(schema_version="1.0.0", package_sha256=report["identity"]["sha256"],
                 request_sha256=report["policy"]["request_sha256"],
                 policy_sha256=report["policy"]["sha256"],
-                reviewer="REPLACE with independent reviewer identity",
+                reviewer="REPLACE with independent reviewer identity", reviewer_relationship="unknown",
                 risk={k: dict(trigger="unknown", evidence=[], reason="Not assessed.")
                       for k in policy["risk_triggers"]}, assessments={})
 

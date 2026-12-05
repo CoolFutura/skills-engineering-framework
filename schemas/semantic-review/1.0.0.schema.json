@@ -239,6 +239,13 @@
         "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/assessment"
       },
       "maxProperties": 101
+    },
+    "reviewer_relationship": {
+      "enum": [
+        "independent",
+        "author",
+        "unknown"
+      ]
     }
   },
   "required": [
@@ -248,7 +255,8 @@
     "policy_sha256",
     "reviewer",
     "risk",
-    "assessments"
+    "assessments",
+    "reviewer_relationship"
   ],
   "additionalProperties": false
 }

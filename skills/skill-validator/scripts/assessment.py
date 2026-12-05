@@ -103,7 +103,7 @@ def evidence_valid(items, inv, request):
 
 
 def accept_review(review, schemas, inv, request, request_hash, policy_hash, policy):
-    info = dict(status="absent", reviewer=None, sha256=None, detail="No semantic review supplied.")
+    info = dict(status="absent", reviewer=None, relationship=None, sha256=None, detail="No semantic review supplied.")
     if review is None:
         return None, info
     try:
@@ -126,8 +126,8 @@ def accept_review(review, schemas, inv, request, request_hash, policy_hash, poli
             if (fact["trigger"] != "unknown" and not fact["evidence"]
                     or not evidence_valid(fact["evidence"], inv, request)):
                 raise ValueError("Risk trigger requires valid located evidence.")
-        info.update(status="accepted", reviewer=review["reviewer"],
-                    detail="Review contract and evidence locations verified; semantic truth not independently proved.")
+        info.update(status="accepted", reviewer=review["reviewer"], relationship=review["reviewer_relationship"],
+                    detail="Review contract and evidence locations verified; reviewer relationship is asserted, not authenticated; semantic truth not independently proved.")
         return review, info
     except (ValueError, TypeError, KeyError, OverflowError):
         info.update(status="rejected", detail="Review schema, binding, ownership or evidence locations invalid; judgments not used.")
@@ -280,7 +280,8 @@ def findings(policy, rules, controls):
         severity = mapping[c["id"]]["severity"][status]
         # Literal broken references can be required despite FMT-006 being SHOULD.
         # Escaping links and invalid resource targets are structural defects.
-        if c["id"] == "V-SEF-FMT-006" and status == FAIL:
+        if (c["id"] == "V-SEF-FMT-006" and status == FAIL
+                and c["reason"].startswith("Engine: Broken/escaping literal Markdown links.")):
             severity = "major"
         result.append(dict(control_id=c["id"], rule_ids=c["rule_ids"], severity=severity,
                            normative_strength=rule["strength"],
@@ -323,7 +324,8 @@ def scoring(policy, controls, effective, minimum=None):
             if UNKNOWN not in states:
                 assessed += weight
         criteria.append(dict(id=item["id"], dimension=item["dimension"], weight=weight,
-                             controls=item["controls"], status=state, reason=reason))
+                             controls=item["controls"], status=state, reason=reason,
+                             assessed=bool(states) and UNKNOWN not in states))
     score = 100 * earned / applicable if applicable else None
     coverage = Fraction(100 * assessed, applicable) if applicable else None
     threshold = max(Fraction(policy["thresholds"][effective]), Fraction(str(minimum or 0)))
@@ -358,6 +360,9 @@ def verdicts(policy, info, controls, fs, risk, review_info, score_ok, coverage_o
     gate("design", design, "Applicable design controls.")
     gate("risk_resolved", "passed" if risk["resolved"] else "inconclusive", "All material risk dimensions must be evidenced.")
     gate("semantic_review", "passed" if review_info["status"] == "accepted" else "inconclusive", "Bound semantic review required.")
+    gate("review_independence", "passed" if review_info["status"] == "accepted"
+         and review_info.get("relationship") == "independent" else "inconclusive",
+         "Reviewer must declare independence from authorship; declaration is not authenticated.")
     required = [c for c in controls if c["mandatory"] and c["status"] != NA]
     gate("mandatory_coverage", "passed" if all(c["status"] != UNKNOWN for c in required) else "inconclusive",
          "100% of applicable mandatory controls assessed.")

@@ -471,6 +471,9 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 4096
+              },
+              "assessed": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -479,7 +482,8 @@
               "weight",
               "controls",
               "status",
-              "reason"
+              "reason",
+              "assessed"
             ],
             "additionalProperties": false
           },
@@ -600,13 +604,22 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 4096
+        },
+        "relationship": {
+          "enum": [
+            "independent",
+            "author",
+            "unknown",
+            null
+          ]
         }
       },
       "required": [
         "status",
         "reviewer",
         "sha256",
-        "detail"
+        "detail",
+        "relationship"
       ],
       "additionalProperties": false
     }

@@ -128,6 +128,22 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(controls["V-SEF-QUA-004"]["status"], UNKNOWN)
         self.assertNotEqual(report["verdicts"]["global"], "passed")
 
+    def test_author_review_cannot_pass(self):
+        pkg, req, _ = self.candidate()
+        review = self.review_for(req, "basic")
+        review["reviewer_relationship"] = "author"
+        report, _ = run(req, self.resources, review, self.tool)
+        self.assertEqual(report["review"]["status"], "accepted")
+        self.assertEqual(report["rubric"]["score"], 100)
+        self.assertEqual(report["verdicts"]["global"], "inconclusive")
+        self.assertFalse(next(g for g in report["gates"] if g["id"] == "review_independence")["passed"])
+
+    def test_catalog_requires_explicit_scope(self):
+        pkg, req, _ = self.candidate()
+        del req["catalog"]["scope"]
+        with self.assertRaises(ValueError):
+            run(req, self.resources)
+
     def test_unknown_risk_not_false_failure(self):
         pkg, req, _ = self.candidate()
         review = self.review_for(req, "basic")
@@ -200,14 +216,15 @@ class IntegrationTests(unittest.TestCase):
         result, passed, covered = scoring(policy, controls, "basic")
         self.assertEqual(next(c for c in result["criteria"] if c["id"] == "Q-DISCOVERY")["status"], FAIL)
         self.assertEqual(result["coverage"], 95)
+        self.assertFalse(next(c for c in result["criteria"] if c["id"] == "Q-DISCOVERY")["assessed"])
         info = dict(identity={"sha256":"a"*64}, agent_verdict="passed")
         gate_controls = [dict(id="mandatory", stage="design", mandatory=True, status=OK)]
         fs = [dict(control_id="mandatory", severity="blocker", limitations=[])]
         decisions, gates = verdicts(policy, info, gate_controls, fs, {"resolved":True},
-                                    {"status":"accepted"}, True, True)
+                                    {"status":"accepted","relationship":"independent"}, True, True)
         self.assertEqual(decisions["global"], "failed")
         decisions, gates = verdicts(policy, info, gate_controls, [], {"resolved":False},
-                                    {"status":"accepted"}, True, True)
+                                    {"status":"accepted","relationship":"independent"}, True, True)
         self.assertEqual(decisions["global"], "inconclusive")
 
     def test_output_inside_candidate_and_existing_output(self):

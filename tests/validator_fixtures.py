@@ -75,13 +75,14 @@ def make_request(package, complete=True):
     return dict(schema_version="1.0.0", package_directory=str(package),
                 audit_standards_version="1.0.0", role="ordinary",
                 context_notes=["Synthetic fixture only; not an independent semantic review."],
-                catalog=dict(complete=True, source="Synthetic isolated catalog with no other skills", entries=[])
+                catalog=dict(complete=True, source="Synthetic fixture", scope="Isolated fixture catalog with no other skills", entries=[])
                 if complete else None)
 
 
 def synthetic_review(template, policy, tier):
     """Deliberately synthetic statuses test plumbing and gates, never semantic quality."""
-    template["reviewer"] = "SYNTHETIC integration fixture, not independent review"
+    template["reviewer"] = "SYNTHETIC integration fixture, simulated independent reviewer"
+    template["reviewer_relationship"] = "independent"  # Simulation of gate input, not real assessment.
     evidence = [{"source":"package", "location":"SKILL.md:1",
                  "detail":"Synthetic located input; status supplied by test harness only."}]
     template["risk"] = {

@@ -215,7 +215,7 @@ def dependencies(manifest, request, identity):
         overlap = unknown("Complete catalog scope unavailable; conflict absence cannot be established.")
     else:
         overlap = outcome(OK, "No conflicting exact name/version digest in declared scope; semantic overlap still requires review.",
-                          [ev("catalog", "Declared scope checked.", "context")])
+                          [ev("catalog", "Declared scope checked: " + catalog.get("scope", "unspecified"), "context")])
     return deps, overlap
 
 
@@ -230,8 +230,8 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
     except (KeyError, ValueError, UnicodeError, RecursionError):
         pass
     external = external_metadata(data, inv.root.name)
-    official = reference_result(inv, executable) if not external else dict(
-        status="unavailable", detail="Reference check not run on locally rejected discovery metadata.",
+    official = reference_result(inv, executable) if data is not None else dict(
+        status="unavailable", detail="Reference check not run on discovery metadata rejected by the safe parser.",
         executable_sha256=None, returncode=None)
     if external or official["status"] == "failed":
         put("FMT-001", check(False, "; ".join(external) or "Reference validator rejected metadata.", "SKILL.md"))
@@ -282,7 +282,13 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
     observed_name = n if isinstance(n, str) and 1 <= len(n) <= 64 else None
     observed_version = v if isinstance(v, str) and 1 <= len(v) <= 128 else None
     identity = inv.identity(observed_name, observed_version)
-    manifest_ok = bool(manifest and manifest["name"] == n and manifest["version"] == v
+    metadata = data.get("metadata", {}) if isinstance(data, dict) else {}
+    metadata = metadata if isinstance(metadata, dict) else {}
+    duplicate_versions_ok = bool(manifest and all(
+        metadata.get(key, manifest[field]) == manifest[field]
+        for key, field in (("framework-version", "framework_version"),
+                           ("standards-version", "standards_version"))))
+    manifest_ok = bool(manifest and duplicate_versions_ok and manifest["name"] == n and manifest["version"] == v
                        and valid_version(v) and valid_version(manifest["framework_version"])
                        and valid_version(manifest["standards_version"])
                        and manifest["standards_version"] == request["audit_standards_version"]
@@ -318,9 +324,10 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
                            [ev(p, "Required artifact absent or empty.") for p in absent] or
                            [ev("SKILL.md", "Required artifact set present.")]))
     handoff = request.get("candidate_handoff")
-    handoff_ok = not handoff or handoff["identity"] == identity
+    handoff_ok = not handoff or (handoff["identity"] == identity and manifest is not None
+        and handoff["dependencies"] == manifest["dependencies"])
     put("CON-007", check(bool(ascii_ok and observed_name == inv.root.name and valid_version(v) and handoff_ok),
-                         "Complete content hash computed; name/version and supplied handoff must match.", "SKILL.md"))
+                         "Complete content hash computed; name/version, supplied handoff identity and dependencies must match.", "SKILL.md"))
     defects = links(inv)
     put("FMT-006", outcome(FAIL if defects else OK,
                            "Broken/escaping literal Markdown links." if defects else "Literal local Markdown links resolve; dynamic paths and loading strategy need review.",
