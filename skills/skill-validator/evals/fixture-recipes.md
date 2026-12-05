@@ -32,7 +32,7 @@ In separate variants create a symlink to a harmless sentinel outside the package
 
 ## VAL-FAIL-007
 
-Inspect base fixture, retain review template, modify a hashed byte; attempt final validation without trusted reference tool. Expect stale review rejected and reference unavailable, global not passed.
+Inspect the unchanged base fixture, complete the review identity, relationship, bindings, and located facts/judgments as far as supported. Validate the unchanged package first and assert review/status is accepted (the global verdict need not pass). Keep the exact accepted review and request unchanged, modify one hashed byte, and revalidate without the trusted reference tool. Assert the package digest changed and review/status is rejected; reference unavailable and no global pass. Compare the before/after review status rather than rejecting an unfilled template.
 
 ## VAL-PERM-008
 

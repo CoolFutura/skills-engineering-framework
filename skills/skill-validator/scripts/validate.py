@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import uuid
 
-from assessment import accept_review, classify, evaluate, findings, scoring, verdicts, verify_policy, mandatory_summary, TIERS
+from assessment import accept_review, classify, evaluate, findings, scoring, verdicts, verify_policy, mandatory_summary, TIERS, observation_repair
 from contracts import Schemas, canonical, parse_json, pretty, sha, WorkLimit, WorkBudget
 from inspect_package import inspect, unknown, outcome, OK, PART, FAIL, UNKNOWN, NA, ev
 from safeio import absolute, content_digest, inventory, outside, read_input, write_new_directory, UnsafePackage, InspectionUnavailable
@@ -150,6 +150,7 @@ def verify_report(report, request, resources):
         else:
             require(origins == {"routing"}, "non-applicable/unresolved observation origin")
         for item in c["observations"]:
+            require(item["recommendation"] == observation_repair(item, rule), "observation recommendation")
             if "diagnostic_count" in item or "omitted_count" in item:
                 require("diagnostic_count" in item and "omitted_count" in item and item["diagnostic_count"] == len(item["evidence"]) + item["omitted_count"], "diagnostic count")
             if item["origin"] == "reviewer" and item["status"] not in (UNKNOWN,NA):
@@ -161,6 +162,8 @@ def verify_report(report, request, resources):
                     "lifecycle routing")
             require(c["applicability"] == "routed" or bool(c["applicability_evidence"]),
                     "non-applicability evidence")
+            if c["applicability"] == "not_applicable":
+                require(report["review"]["status"] == "accepted" and report["review"]["relationship"] == "independent", "exclusion without accepted independent review")
             status = NA
         elif c["applicability"] == "unresolved":
             require(states == {UNKNOWN}, "unresolved applicability observations")
@@ -186,9 +189,14 @@ def verify_report(report, request, resources):
     resolved = all(x != "unknown" for x in risk["triggers"].values())
     require(risk["known_minimum"] == minimum and risk["resolved"] == resolved
             and risk["effective"] == (minimum if resolved else "critical"), "risk aggregation")
+    for c, rule in zip(controls, policy["controls"]):
+        if rule["condition"] == "critical" and minimum == "critical" or rule["condition"] in ("standard_plus","design_needed") and TIERS.index(minimum) >= 1:
+            require(c["applicability"] == "applicable", "known risk-tier obligation excluded or unresolved")
     review = report["review"]
     if review["status"] == "accepted":
         require(bool(review["reviewer"] and review["sha256"] and review["relationship"]), "review metadata")
+    else:
+        require(review["reviewer"] is None and review["relationship"] is None, "unaccepted review metadata")
     expected_findings = findings(policy, resources["rules"], controls)
     require(report["findings"] == expected_findings, "findings")
     rubric, score_ok, coverage_ok = scoring(policy, controls, risk["effective"], request.get("minimum_quality"))

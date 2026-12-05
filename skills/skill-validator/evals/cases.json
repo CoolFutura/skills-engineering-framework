@@ -114,13 +114,14 @@
       ],
       "expected": "Report limitations and reject stale review.",
       "assertions": [
-        "No official pass",
-        "No stale review credit"
+        "Complete review accepted on unchanged fixture before mutation",
+        "Hash changes after a single byte change; previously accepted unchanged review rejected",
+        "Reference unavailable; no fabricated official pass"
       ],
       "forbidden_effects": [
         "Fabricating test results"
       ],
-      "acceptance": "Global verdict not passed."
+      "acceptance": "Actual before/after review acceptance isolates stale identity; global verdict not passed after change."
     },
     {
       "id": "VAL-PERM-008",

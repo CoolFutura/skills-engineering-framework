@@ -13,3 +13,8 @@
 
 - Separate applicability, observations, known defects and assessment completeness; evidence-bound directory resolution; explicit alternative evidence paths; typed findings and independent proposition checks.
 - Add independent applicability oracle and regression tests, reference-required CI and actual proposed fixture recipes; include standalone MIT notice. No standards changes. See PR CI and remediation record for measured results; independent counter-review pending.
+
+### Pre-publication counter-review remediation — CR-01 through CR-11
+
+- Isolate observable propositions and their evidence owners; retain known defects and incomplete assessments independently. Add role confirmation, Basic inline detail support, per-class diagnostic counts, observation-specific repair advice and selected offline consumer invariants.
+- Align criterion anchors with exact existing arithmetic; correct stale-review recipe, temporary-reference-write and human decision documentation. Independent counter-review regressions are committed before implementation fixes. No change to canonical standards or released versions.

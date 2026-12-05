@@ -16,3 +16,7 @@ Known implementation limits: trusted POSIX filesystem, quiescent directory, fixe
 ## Independent review remediation
 
 The initial author review is historical (head 43dd386). The current remediation, evidence and remaining boundaries are recorded in [R1–R12 remediation](remediation-r1-r12.md). Repeat independent review against the new exact package and contract-set digests; prior review and verdict must not be reused.
+
+## Targeted counter-review remediation
+
+See [CR-01–CR-11 traceability](counter-review-remediation.md) for before/after regression evidence and outstanding independent review. The previous R1–R12 author matrix is historical; do not treat it as certified closure. The independent reviewer found R2/R7/R11/R12 resolved, and the other eight partially resolved. Reassess the exact final commit and fresh package; no artificial global pass or fabricated catalog.

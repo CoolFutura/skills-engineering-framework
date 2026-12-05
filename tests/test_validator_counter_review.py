@@ -13,7 +13,7 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,str(ROOT/"skills/skill-validator/scripts"))
 from validate import load_resources,run,review_template,verify_report
 from safeio import inventory
-from assessment import classify,findings
+from assessment import classify,findings,scoring
 from validator_fixtures import make_candidate,make_request,write_json
 
 BASIC=dict(consequences="low_impact",reversibility="read_only_or_trivially_reversible",
@@ -100,11 +100,12 @@ class CounterReviewTests(unittest.TestCase):
             self.assertFalse(any(x["source"]=="context" and x["location"] not in decisive for x in f["evidence"]))
 
     def test_cr03_critical_propositions_survive_missing_other_artifact(self):
-        for variant in ("approval","permissions","cases"):
+        for variant in ("approval","permissions","risk","cases"):
             pkg,req=self.candidate("critical")
             if variant!="cases":
                 design=json.loads((pkg/"design-spec.json").read_bytes())
-                design["design_approval" if variant=="approval" else "permissions"]=None if variant=="approval" else []
+                field={"approval":"design_approval","permissions":"permissions","risk":"failure_consequences"}[variant]
+                design[field]=None if variant=="approval" else []
                 write_json(pkg/"design-spec.json",design)
                 req["evidence_paths"]["evaluation"]="other.md"
                 expected="design-spec.json"
@@ -213,6 +214,9 @@ class CounterReviewTests(unittest.TestCase):
                         "CON-011":"unresolved","ARC-007":"unresolved","ARC-006":"routed",
                         "ARC-012":"unresolved"})
                     self.assertEqual({k:self.ctl(report,k)["applicability"] for k in expected},expected)
+                    self.assertTrue(all(self.ctl(report,k)["status"]=="not_assessed"
+                                        for k,state in expected.items() if state=="unresolved"))
+                    self.assertEqual(self.ctl(report,"ARC-006")["status"],"not_applicable")
                     self.assertNotEqual(report["verdicts"]["global"],"passed")
 
     def test_cr09_accepted_before_change(self):
@@ -227,8 +231,10 @@ class CounterReviewTests(unittest.TestCase):
 
     def test_cr10_basic_detail_in_procedure(self):
         pkg,req=self.candidate()
+        with (pkg/"SKILL.md").open("a") as f:
+            f.write("\nDesign scope: public synthetic input, read-only processing, bounded summary; stop on absent data.\n")
         r=self.review(req)
-        e=[dict(source="package",location="SKILL.md:8",detail="Stipulated adequate inline detail")]
+        e=[dict(source="package",location="SKILL.md",detail="Stipulated adequate inline design detail")]
         r["applicability"]["V-SEF-RSK-004"]=dict(decision="required",reason="Inline detail needed",evidence=e)
         r["assessments"]["V-SEF-RSK-004"]=dict(status="compliant",reason="Inline detail sufficient",evidence=e)
         report,_=run(req,self.resources,r)
@@ -256,6 +262,97 @@ class CounterReviewTests(unittest.TestCase):
         self.assertIn("required",g["reason"].lower())
         s=report["mandatory_summary"]
         self.assertIn(f'{s["assessed"]}/{s["applicable"]}',g["reason"])
+
+
+    def test_cr04_qualification_does_not_confirm_role_exclusion(self):
+        pkg,req=self.candidate()
+        r=self.review(req)
+        evidence=[dict(source="package",location="SKILL.md",detail="Stipulated ordinary scope")]
+        r["assessments"]["V-SEF-QUA-001"]=dict(status="compliant",reason="Qualified",evidence=evidence)
+        r["applicability"]["V-SEF-ELI-001"]=dict(decision="not_required",reason="No authoring",evidence=evidence)
+        report,_=run(req,self.resources,r)
+        self.assertEqual(self.ctl(report,"ELI-001")["applicability"],"unresolved")
+        before=report["mandatory_summary"]
+        r["role_confirmation"]=dict(role="ordinary",reason="Specific responsibility confirmation",evidence=evidence)
+        report,_=run(req,self.resources,r)
+        self.assertEqual(self.ctl(report,"ELI-001")["applicability"],"not_applicable")
+        self.assertEqual(report["mandatory_summary"]["applicable"],before["applicable"]-1)
+        self.assertEqual(report["mandatory_summary"]["unresolved_applicability"],before["unresolved_applicability"]-1)
+
+    def test_cr05_complete_and_incomplete_partial_oracle(self):
+        p=self.resources["policy"]
+        # Independently expected Q-ACCEPTANCE weight is 5 of 100.
+        controls=[dict(id=c["id"],status="compliant",assessment_complete=True)
+                  for c in p["controls"]]
+        target=next(c for c in controls if c["id"]=="V-SEF-EVA-002")
+        target["status"]="partially_compliant"
+        complete,_,_=scoring(p,controls,"standard")
+        self.assertEqual((complete["score"],complete["coverage"]),(97.5,100))
+        target["assessment_complete"]=False
+        incomplete,_,_=scoring(p,controls,"standard")
+        self.assertEqual((incomplete["score"],incomplete["coverage"]),(95,95))
+        for result,assessed in ((complete,True),(incomplete,False)):
+            c=next(c for c in result["criteria"] if c["id"]=="Q-ACCEPTANCE")
+            self.assertEqual((c["status"],c["assessed"]),("partially_compliant",assessed))
+
+    def test_cr06_matching_handoff_and_digest_mismatch_with_unavailable_metadata(self):
+        pkg,req=self.candidate()
+        initial,_=run(req,self.resources)
+        req["candidate_handoff"]=dict(schema_version="1.0.0",identity=initial["identity"],
+            source_identity=None,location=str(pkg),author="Synthetic author",design=None,
+            evaluation="evals/cases.json",dependencies=[],permissions=[],limitations=[])
+        report,_=run(req,self.resources)
+        self.assertEqual(self.ctl(report,"CON-007")["status"],"compliant")
+        (pkg/"SKILL.md").write_text("---\nname: &n fixture-basic\ndescription: Test\n---\nBody\n")
+        report,_=run(req,self.resources)
+        c=self.ctl(report,"CON-007")
+        self.assertEqual((c["status"],c["assessment_complete"]),("non_compliant",False))
+        fs=[f for f in report["findings"] if f["control_id"]==c["id"]]
+        self.assertTrue(any(f["observation_code"]=="handoff_content_mismatch" and f["location"]=="candidate_handoff" for f in fs))
+        self.assertTrue(any(f["kind"]=="evidence_gap" for f in fs))
+
+    def test_cr07_unscanned_is_distinct_from_omitted_examples(self):
+        pkg,req=self.candidate()
+        (pkg/"A.md").write_text("[a](a.txt)\n[b](b.txt)\n"+"x"*8193+"\n")
+        with (pkg/"SKILL.md").open("a") as f: f.write("\n[outside](../private.txt)\n")
+        with patch("inspect_package.MAX_LINK_EXAMPLES",1):
+            report,_=run(req,self.resources)
+        obs=self.ctl(report,"FMT-006")["observations"]
+        ancillary=next(x for x in obs if x["code"]=="ancillary_reference_missing")
+        self.assertEqual((ancillary["diagnostic_count"],ancillary["omitted_count"]),(2,1))
+        self.assertTrue(any(x["code"]=="escaping_reference" and x["status"]=="non_compliant" for x in obs))
+        self.assertTrue(any(x["code"]=="reference_scan_incomplete" and x["status"]=="not_assessed" for x in obs))
+        self.assertFalse(self.ctl(report,"FMT-006")["assessment_complete"])
+
+    def test_cr08_failed_reports_verify_but_impossible_routing_or_origins_do_not(self):
+        pkg,req=self.candidate()
+        (pkg/"INCIDENTS.md").unlink()
+        report,_=run(req,self.resources)
+        self.assertEqual(report["verdicts"]["global"],"failed")
+        verify_report(report,req,self.resources)
+        for variant in ("always","origin","recommendation"):
+            bad=copy.deepcopy(report)
+            c=self.ctl(bad,"FMT-003")
+            if variant=="always": c["applicability"]="routed"
+            elif variant=="origin": c["observations"][0]["origin"]="reviewer"
+            else: c["observations"][0]["recommendation"]="Unrelated repair."
+            with self.subTest(variant=variant),self.assertRaises(ValueError):
+                verify_report(bad,req,self.resources)
+
+    def test_cr10_unresolved_claimed_location_or_absent_detail(self):
+        pkg,req=self.candidate()
+        req["evidence_paths"]["design"]=str(self.root/"unread.json")
+        r=self.review(req)
+        e=[dict(source="package",location="SKILL.md",detail="Stipulated inline detail")]
+        r["assessments"]["V-SEF-RSK-004"]=dict(status="compliant",reason="Adequate inline detail",evidence=e)
+        report,_=run(req,self.resources,r)
+        c=self.ctl(report,"RSK-004")
+        self.assertEqual((c["applicability"],c["status"]),("applicable","not_assessed"))
+        req["evidence_paths"]["design"]=None
+        r=self.review(req)
+        r["applicability"]["V-SEF-RSK-004"]=dict(decision="required",reason="Detail needed",evidence=e)
+        report,_=run(req,self.resources,r)
+        self.assertEqual(self.ctl(report,"RSK-004")["status"],"not_assessed")
 
 if __name__=="__main__":
     unittest.main()
