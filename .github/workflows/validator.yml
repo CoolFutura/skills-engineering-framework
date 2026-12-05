@@ -20,9 +20,24 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install -r skills/skill-validator/requirements.txt
+      - name: Install pinned upstream reference validator
+        if: matrix.python-version != '3.10'
+        run: |
+          python -m pip install 'skills-ref @ git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref'
+          python -c 'import importlib.metadata as m,json; d=json.loads(m.distribution("skills-ref").read_text("direct_url.json")); assert d["vcs_info"]["commit_id"] == "83021e2be457a9b6679148719c1f6074f0ad975e"; print(d)'
+          echo "SEF_TEST_SKILLS_REF=$(command -v skills-ref)" >> "$GITHUB_ENV"
       - run: python -B scripts/build_validator.py --output "$RUNNER_TEMP/skill-validator"
       - run: python -B -m unittest discover -s tests -p 'test_validator.py' -v
         env:
           SEF_TEST_BUNDLE: ${{ runner.temp }}/skill-validator
+      - run: python -B -m unittest discover -s tests -p 'test_validator_integration.py' -v
+        env:
+          SEF_TEST_BUNDLE: ${{ runner.temp }}/skill-validator
+          SEF_SELF_REPORT: ${{ runner.temp }}/validator-self-inspection
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validator-self-inspection-${{ matrix.python-version }}
+          path: ${{ runner.temp }}/validator-self-inspection
+          if-no-files-found: error
       - run: python -B scripts/build_validator.py --output "$RUNNER_TEMP/rebuild/skill-validator"
       - run: diff -r "$RUNNER_TEMP/skill-validator" "$RUNNER_TEMP/rebuild/skill-validator"

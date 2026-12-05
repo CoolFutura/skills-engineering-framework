@@ -1,0 +1,14 @@
+# Phase 03 acceptance and independent review handoff
+
+Candidate code is not a release. The integration fixtures exercise the actual CLI across Basic, Standard and Critical, positive and negative; synthetic semantic decisions test calculation and gates only and must never be confused with independent model assessment. Python 3.10 uses a synthetic trusted process for CLI wiring because the pinned upstream reference requires >=3.11. CI on 3.11–3.14 installs the exact upstream commit, verifies PEP 610 metadata and tests actual positive/negative reference outcomes. No implicit network access occurs in Validator execution.
+
+The CI also inspects the actual standalone Validator directory, verifies identity/no mutation and selected deterministic checks, and uploads a request, preliminary JSON/Markdown report, inventory and review template. It intentionally does not submit fabricated semantic statuses for the actual Validator. An independent reviewer must inspect the exact built candidate, supply a scoped catalog or disclose its absence, apply each relevant rule using policy and methodology, substantiate risk triggers and record the actual review. If the request context changes, re-run inspection to bind a fresh review template. Do not claim a positive verdict with incomplete catalog or material uncertainty. This author-side inspection does not establish independent design quality.
+
+## Merge review
+- Verify standards and validator CI against the exact head commit.
+- Confirm all 101 normative IDs are accounted for with appropriate applicability, anchors and evidence, not merely counted.
+- Review static verdict gates and scope boundaries, reference provenance and dependency/security behavior.
+- Review the independent semantic evidence or explicitly identify the outstanding review; no self-approved release.
+- Human approval before merge. Behavior test scenarios are proposed only; execution and empirical calibration remain later lifecycle work.
+
+Known implementation limits: trusted POSIX filesystem, quiescent directory, fixed resource caps, no arbitrary candidate-schema execution, literal Markdown references only, scoped caller-supplied catalog, caller-selected trusted reference installation. No universal agent compatibility or authenticity claim. Report sanitization and evidence truth remain reviewer responsibilities.
