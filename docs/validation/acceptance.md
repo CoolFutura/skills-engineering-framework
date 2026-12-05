@@ -12,3 +12,7 @@ The CI also inspects the actual standalone Validator directory, verifies identit
 - Human approval before merge. Behavior test scenarios are proposed only; execution and empirical calibration remain later lifecycle work.
 
 Known implementation limits: trusted POSIX filesystem, quiescent directory, fixed resource caps, no arbitrary candidate-schema execution, literal Markdown references only, scoped caller-supplied catalog, caller-selected trusted reference installation. No universal agent compatibility or authenticity claim. Report sanitization and evidence truth remain reviewer responsibilities.
+
+## Independent review remediation
+
+The initial author review is historical (head 43dd386). The current remediation, evidence and remaining boundaries are recorded in [R1–R12 remediation](remediation-r1-r12.md). Repeat independent review against the new exact package and contract-set digests; prior review and verdict must not be reused.
