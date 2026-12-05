@@ -1,6 +1,6 @@
 # Canonical package identity — sef-package-sha256-v1
 
-Hash a directory's complete regular-file content, independent of archive serialization, traversal order, absolute path, file permissions and modification dates. No implicit exclusions, including hidden files, maintenance, generated files or dot directories. Operational reports must reside outside the package. Empty directories are not files and do not enter this digest; do not rely on them as package requirements.
+Hash a directory's complete regular-file content, independent of archive serialization, traversal order, absolute path, file permissions and modification dates. No implicit exclusions, including hidden files, maintenance, generated files or dot directories. Operational reports must reside outside the package. Empty directories are not files and do not enter this digest; do not rely on them as package requirements. All decision-relevant directory evidence and local reference resolution are restricted to ancestors of hashed files. Adding or removing an ordinary empty directory therefore cannot satisfy a reference or evidence citation.
 
 ## Byte encoding
 

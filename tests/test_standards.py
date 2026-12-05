@@ -14,6 +14,9 @@ class StandardsTests(unittest.TestCase):
         shutil.copytree(standards.ROOT / "standards", self.root / "standards")
         shutil.copytree(standards.ROOT / "docs", self.root / "docs")
         shutil.copyfile(standards.ROOT / "SPECIFICATION.md", self.root / "SPECIFICATION.md")
+        # Only disposable copies are made writable; source may be read-only.
+        for path in self.root.rglob("*"):
+            path.chmod(path.stat().st_mode | (0o700 if path.is_dir() else 0o600))
 
     def tearDown(self):
         self.tmp.cleanup()

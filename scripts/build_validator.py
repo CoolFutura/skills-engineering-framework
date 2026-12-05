@@ -52,6 +52,10 @@ def build(output):
             target = stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(raw)
+        # Standalone redistribution must carry the canonical MIT notice.
+        if (stage / "LICENSE").exists():
+            raise ValueError("LICENSE is generated from the canonical repository notice")
+        (stage / "LICENSE").write_bytes((ROOT / "LICENSE").read_bytes())
         resources = stage / "resources"
         resources.mkdir()
         standards.snapshot(baseline, "1.0.0", resources / "baseline")

@@ -8,3 +8,8 @@
 - Affected files: SKILL.md, manifest.yaml, design-spec.json, references/, scripts/, requirements.txt, evals/cases.json, generated resources/.
 - Incidents: none recorded at initial candidate creation.
 - Test status: see exact PR CI evidence; behavioral cases proposed, not executed. Candidate, not published or independently behaviorally validated.
+
+### Pre-publication remediation — independent review of PR #4
+
+- Separate applicability, observations, known defects and assessment completeness; evidence-bound directory resolution; explicit alternative evidence paths; typed findings and independent proposition checks.
+- Add independent applicability oracle and regression tests, reference-required CI and actual proposed fixture recipes; include standalone MIT notice. No standards changes. See PR CI and remediation record for measured results; independent counter-review pending.

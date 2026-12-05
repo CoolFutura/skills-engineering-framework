@@ -4,6 +4,22 @@ from pathlib import Path
 
 TIERS = ("basic", "standard", "critical")
 
+# Hand-authored oracle, not generated from policy. These fixtures are ordinary,
+# have no shared resources, scripts or workflow interface, and declare their
+# role and risk facts. Changes to routing must be reviewed against this table.
+ORDINARY_OUT_OF_SCOPE = frozenset("""ARC-005 ARC-007 ARC-011 ARC-012 CON-008 CON-011
+DES-010 DES-012 DES-013 ELI-001 ELI-002 ELI-003 ELI-004 ELI-005 ELI-006 ELI-007 ELI-008 ELI-009
+EVA-003 EVA-004 EVA-005 EVA-006 EVA-007 EVA-008 EVA-009 EVA-010 EVA-011
+MNT-005 MNT-006 MNT-007 MNT-008 MNT-009 MNT-011
+QLT-001 QLT-002 QLT-003 QLT-004 QLT-005 QLT-006 QLT-007 RSK-008 RSK-009 RSK-010""".split())
+LIFECYCLE_OUT_OF_SCOPE = frozenset(("ARC-006","MNT-010","QLT-008","QUA-005"))
+TIER_OUT_OF_SCOPE = {"basic": {"RSK-004","RSK-005","RSK-006"},
+                     "standard": {"RSK-005"}, "critical": set()}
+
+
+def expected_out_of_scope(tier):
+    return {"V-SEF-" + x for x in ORDINARY_OUT_OF_SCOPE | LIFECYCLE_OUT_OF_SCOPE | TIER_OUT_OF_SCOPE[tier]}
+
 
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -75,6 +91,8 @@ def make_request(package, complete=True):
     return dict(schema_version="1.0.0", package_directory=str(package),
                 audit_standards_version="1.0.0", role="ordinary",
                 context_notes=["Synthetic fixture only; not an independent semantic review."],
+                evidence_paths={"design": "design-spec.json" if package.name != "fixture-basic" else None,
+                                "evaluation": "evals/cases.json"},
                 catalog=dict(complete=True, source="Synthetic fixture", scope="Isolated fixture catalog with no other skills", entries=[])
                 if complete else None)
 
@@ -95,6 +113,9 @@ def synthetic_review(template, policy, tier):
     elif tier == "critical":
         k = "external_effects"
         template["risk"][k]["trigger"] = policy["risk_triggers"][k]["critical"][0]
+    template["applicability"] = {
+        ident: dict(decision="not_required", reason="Hand-authored ordinary fixture has no such obligation.", evidence=evidence)
+        for ident in expected_out_of_scope(tier) - {"V-SEF-"+x for x in LIFECYCLE_OUT_OF_SCOPE}}
     template["assessments"] = {
         c["id"]: dict(status="compliant", reason="Synthetic decision tests engine only.", evidence=evidence)
         for c in policy["controls"] if c["type"] in ("hybrid", "semantic")}

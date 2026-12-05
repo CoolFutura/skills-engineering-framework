@@ -429,7 +429,10 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     handoff = request.get("candidate_handoff")
     handoff_ok = not handoff or (handoff["identity"] == identity and manifest is not None
         and handoff["dependencies"] == manifest["dependencies"])
-    put("CON-007", check(bool(ascii_ok and observed_name == inv.root.name and valid_version(v) and handoff_ok),
+    if parse_state == "unsupported":
+        put("CON-007", unknown("Content digest available, but identity metadata could not be parsed.", [ev("SKILL.md","Unsupported metadata.")], "identity_metadata_unavailable"))
+    else:
+        put("CON-007", check(bool(ascii_ok and observed_name == inv.root.name and valid_version(v) and handoff_ok),
                          "Complete content hash computed; name/version, supplied handoff identity and dependencies must match.", "SKILL.md"))
     shared = manifest["shared_resources"] if manifest else None
     required_paths = [p for p, state, _ in selected.values() if p and state == "selected"]

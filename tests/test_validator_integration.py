@@ -13,11 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "skills/skill-validator/scripts"))
 from safeio import inventory, UnsafePackage
-from contracts import parse_data, canonical, sha, Schemas
-from inspect_package import dependencies, reference_result, OK, FAIL, UNKNOWN, NA, PART
-from assessment import scoring, findings, verdicts
+from contracts import parse_data, canonical, sha, Schemas, WorkBudget, WorkLimit
+from inspect_package import dependencies, reference_result, outcome, OK, FAIL, UNKNOWN, NA, PART
+from assessment import scoring, findings, verdicts, combine, evidence_valid
 from validate import load_resources, run, render, review_template
-from validator_fixtures import TIERS, make_candidate, make_request, synthetic_review, write_json
+from validator_fixtures import TIERS, make_candidate, make_request, synthetic_review, write_json, expected_out_of_scope
 
 
 class IntegrationTests(unittest.TestCase):
@@ -26,6 +26,8 @@ class IntegrationTests(unittest.TestCase):
         cls.bundle = Path(os.environ["SEF_TEST_BUNDLE"]).resolve()
         cls.resources = load_resources(cls.bundle)
         cls.official = os.environ.get("SEF_TEST_SKILLS_REF")
+        if os.environ.get("SEF_REQUIRE_REAL_REF") == "1" and (not cls.official or not Path(cls.official).is_file() or not os.access(cls.official, os.X_OK)):
+            raise RuntimeError("Real pinned reference required but unavailable; no stub fallback")
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -96,6 +98,8 @@ class IntegrationTests(unittest.TestCase):
                     self.assertEqual(report["review"]["status"], "accepted")
                     self.assertEqual(report["verdicts"]["global"], "failed" if negative else "passed")
                     if not negative:
+                        actual_na = {c["id"] for c in report["controls"] if c["status"] == NA}
+                        self.assertEqual(actual_na, expected_out_of_scope(tier))
                         self.assertEqual(report["rubric"]["score"], 100)
                         self.assertEqual(report["rubric"]["coverage"], 100)
                         self.assertTrue(all(g["passed"] for g in report["gates"]))
@@ -134,7 +138,7 @@ class IntegrationTests(unittest.TestCase):
         review["reviewer_relationship"] = "author"
         report, _ = run(req, self.resources, review, self.tool)
         self.assertEqual(report["review"]["status"], "accepted")
-        self.assertEqual(report["rubric"]["score"], 100)
+        self.assertGreater(report["mandatory_summary"]["unresolved_applicability"], 0)
         self.assertEqual(report["verdicts"]["global"], "inconclusive")
         self.assertFalse(next(g for g in report["gates"] if g["id"] == "review_independence")["passed"])
 
@@ -310,6 +314,213 @@ class IntegrationTests(unittest.TestCase):
         result, _ = dependencies(m, dict(catalog=dict(complete=True, entries=entries)), dict(sha256="b"*64))
         self.assertEqual(result["status"], FAIL)
 
+
+    def by_control(self, report, short):
+        return next(c for c in report["controls"] if c["id"] == "V-SEF-" + short)
+
+    def test_required_undeclared_resource_and_unknown_applicability(self):
+        pkg, req, _ = self.candidate()
+        review = self.review_for(req, "basic")
+        passed, _ = run(req, self.resources, review, self.tool)
+        self.assertEqual(self.by_control(passed, "CON-011")["status"], NA)
+        base = passed["mandatory_summary"]["applicable"]
+        del review["applicability"]["V-SEF-CON-011"]
+        pending, _ = run(req, self.resources, review, self.tool)
+        self.assertEqual(self.by_control(pending, "CON-011")["status"], UNKNOWN)
+        self.assertEqual(pending["mandatory_summary"]["applicable"], base + 1)
+        review["applicability"]["V-SEF-CON-011"] = dict(
+            decision="required", reason="Fixture requires an undeclared schema.",
+            evidence=[dict(source="package",location="SKILL.md:8",detail="Synthetic required interface")])
+        failed, _ = run(req, self.resources, review, self.tool)
+        c = self.by_control(failed, "CON-011")
+        self.assertEqual((c["applicability"],c["status"]), ("applicable",FAIL))
+        self.assertEqual(failed["mandatory_summary"]["applicable"],base+1)
+
+    def test_adverse_review_cannot_be_erased_by_role(self):
+        for role in ("ordinary","workflow"):
+            pkg, req, _ = self.candidate()
+            manifest = json.loads((pkg/"manifest.yaml").read_bytes())
+            manifest["kind"] = role
+            write_json(pkg/"manifest.yaml",manifest)
+            req["role"] = role
+            review = self.review_for(req,"basic")
+            review["assessments"]["V-SEF-CON-008"].update(status=FAIL,
+                reason="Workflow-facing handoff lacks idempotency",remediation="Specify idempotent handoff")
+            # Contradictory negative applicability assertion is retained as
+            # evidence, never used to suppress the adverse result.
+            report,_ = run(req,self.resources,review,self.tool)
+            c = self.by_control(report,"CON-008")
+            self.assertEqual((c["applicability"],c["status"]),("applicable",FAIL))
+            self.assertEqual(report["verdicts"]["global"],"failed")
+
+    def test_sensitive_local_action_requires_simulation_controls(self):
+        pkg, req, _ = self.candidate("standard")
+        review = self.review_for(req,"standard")
+        review["risk"]["consequences"]["trigger"]="low_impact"
+        review["risk"]["reversibility"]["trigger"]="recoverable_write"
+        review["applicability"]["V-SEF-RSK-006"] = dict(decision="not_required",
+            reason="Contradictory synthetic exemption",evidence=[dict(source="package",location="SKILL.md",detail="Fixture")])
+        review["assessments"]["V-SEF-RSK-006"].update(status=FAIL,reason="Unsafe local writes",
+            remediation="Simulate sensitive writes")
+        report,_=run(req,self.resources,review,self.tool)
+        self.assertEqual(self.by_control(report,"RSK-006")["status"],FAIL)
+
+    def test_file_identity_binds_directory_evidence(self):
+        pkg, req, _ = self.candidate()
+        with (pkg/"SKILL.md").open("a",encoding="utf-8") as stream:
+            stream.write("\n[empty](empty)\n")
+        first=inventory(pkg)
+        (pkg/"empty").mkdir()
+        second=inventory(pkg)
+        self.assertEqual(first.sha256,second.sha256)
+        self.assertEqual(first.directories,second.directories)
+        self.assertFalse(evidence_valid([dict(source="package",location="empty",detail="Not bound")],second,req))
+        review=self.review_for(req,"basic")
+        report,_=run(req,self.resources,review,self.tool)
+        self.assertEqual(self.by_control(report,"FMT-006")["status"],FAIL)
+        review["assessments"]["V-SEF-FMT-004"]["evidence"]=[dict(source="package",location="empty",detail="Not bound")]
+        report,_=run(req,self.resources,review,self.tool)
+        self.assertEqual(report["review"]["status"],"rejected")
+
+    def test_hybrid_status_oracle(self):
+        states=(OK,PART,FAIL,UNKNOWN)
+        expected=((OK,PART,FAIL,UNKNOWN),(PART,PART,FAIL,PART),
+                  (FAIL,FAIL,FAIL,FAIL),(UNKNOWN,PART,FAIL,UNKNOWN))
+        for i,x in enumerate(states):
+            for j,y in enumerate(states):
+                result=combine(outcome(x,"Local"),outcome(y,"Semantic"))
+                self.assertEqual(result["status"],expected[i][j])
+                self.assertEqual(result["assessment_complete"],i!=3 and j!=3)
+
+    def test_hybrid_findings_and_incomplete_coverage(self):
+        pkg,req,_=self.candidate()
+        write_json(pkg/"custom.schema.json",{"$schema":"https://json-schema.org/draft/2020-12/schema",
+                   "$ref":"https://invalid.example/schema"})
+        review=self.review_for(req,"basic")
+        review["assessments"]["V-SEF-CON-010"].update(status=PART,reason="Known missing contract detail",
+            evidence=[dict(source="package",location="SKILL.md:8",detail="Specific gap")],remediation="Specify detail")
+        report,_=run(req,self.resources,review,self.tool)
+        c=self.by_control(report,"CON-010")
+        self.assertEqual((c["status"],c["known_defect"],c["assessment_complete"]),(PART,"partial",False))
+        fs=[f for f in report["findings"] if f["control_id"]=="V-SEF-CON-010"]
+        self.assertEqual({f["kind"] for f in fs},{"defect","evidence_gap"})
+        self.assertEqual(next(f for f in fs if f["kind"]=="defect")["location"],"SKILL.md:8")
+        criterion=next(c for c in report["rubric"]["criteria"] if c["id"]=="Q-SCHEMAS")
+        self.assertFalse(criterion["assessed"])
+        self.assertEqual(report["verdicts"]["global"],"failed")
+
+    def test_hybrid_finding_uses_defective_leg(self):
+        pkg,req,_=self.candidate()
+        review=self.review_for(req,"basic")
+        review["assessments"]["V-SEF-EVA-002"].update(status=PART,reason="Assertion incomplete",
+            evidence=[dict(source="package",location="evals/cases.json:6",detail="Incomplete assertion")],
+            remediation="Specify observable expected behavior")
+        report,_=run(req,self.resources,review,self.tool)
+        finding=next(f for f in report["findings"] if f["control_id"]=="V-SEF-EVA-002" and f["kind"]=="defect")
+        self.assertEqual((finding["origin"],finding["location"]),("reviewer","evals/cases.json:6"))
+
+    def test_required_vs_ancillary_reference_severity(self):
+        for name,expected in (("README.md","minor"),("SKILL.md","major")):
+            pkg,req,_=self.candidate()
+            with (pkg/name).open("a",encoding="utf-8") as stream:
+                stream.write("\n[missing](missing.txt)\n")
+            review=self.review_for(req,"basic")
+            report,_=run(req,self.resources,review,self.tool)
+            finding=next(f for f in report["findings"] if f["control_id"]=="V-SEF-FMT-006" and f["kind"]=="defect")
+            self.assertEqual(finding["severity"],expected)
+            self.assertTrue(finding["location"].startswith(name+":"))
+
+    def test_unsupported_format_is_not_proven_external_failure(self):
+        pkg,req,_=self.candidate()
+        path=pkg/"SKILL.md"
+        path.write_text(path.read_text().replace("description: ","description: &desc "),encoding="utf-8")
+        report,_=run(req,self.resources,executable=self.tool)
+        self.assertEqual(report["verdicts"]["agent_skills"],"inconclusive")
+        self.assertEqual(self.by_control(report,"FMT-002")["status"],UNKNOWN)
+
+    def test_version_agreement_independent_of_audit_baseline(self):
+        pkg,req,_=self.candidate()
+        manifest=json.loads((pkg/"manifest.yaml").read_bytes())
+        manifest["standards_version"]="2.0.0"
+        write_json(pkg/"manifest.yaml",manifest)
+        report,_=run(req,self.resources,executable=self.tool)
+        self.assertEqual(self.by_control(report,"FMT-003")["status"],OK)
+        self.assertEqual(self.by_control(report,"CON-006")["status"],UNKNOWN)
+
+    def test_schema_pin_check_independent_of_other_resources(self):
+        pkg,req,_=self.candidate()
+        manifest=json.loads((pkg/"manifest.yaml").read_bytes())
+        p="contracts/common.schema.json"
+        (pkg/"contracts").mkdir()
+        (pkg/p).write_bytes(self.resources["schemas"].raw["common"])
+        manifest["shared_resources"]=[dict(kind="schema",name="common",version="1.0.0",path=p),
+                                     dict(kind="script",name="missing",version="1.0.0",path="missing.py")]
+        write_json(pkg/"manifest.yaml",manifest)
+        review=self.review_for(req,"basic")
+        report,_=run(req,self.resources,review,self.tool)
+        self.assertEqual(self.by_control(report,"ARC-007")["status"],FAIL)
+        self.assertEqual(self.by_control(report,"CON-011")["status"],OK)
+
+    def test_alternative_evidence_and_external_refusal(self):
+        pkg,req,_=self.candidate("standard")
+        (pkg/"docs").mkdir()
+        (pkg/"design-spec.json").rename(pkg/"docs/design.yaml")
+        (pkg/"evals/cases.json").rename(pkg/"docs/cases.json")
+        req["evidence_paths"]={"design":"docs/design.yaml","evaluation":"docs/cases.json"}
+        review=self.review_for(req,"standard")
+        report,_=run(req,self.resources,review,self.tool)
+        self.assertEqual(self.by_control(report,"RSK-004")["status"],OK)
+        self.assertEqual(self.by_control(report,"EVA-002")["status"],OK)
+        req["evidence_paths"]["design"]=str(self.root/"private.json")
+        review=self.review_for(req,"standard")
+        report,_=run(req,self.resources,review,self.tool)
+        self.assertEqual(self.by_control(report,"RSK-004")["status"],UNKNOWN)
+        self.assertNotEqual(report["verdicts"]["global"],"passed")
+        pkg,req,_=self.candidate()
+        review=self.review_for(req,"basic")
+        review["applicability"]["V-SEF-RSK-004"]["decision"]="required"
+        report,_=run(req,self.resources,review,self.tool)
+        self.assertEqual(self.by_control(report,"RSK-004")["status"],FAIL)
+
+    def test_relative_request_never_reaches_inventory(self):
+        pkg,req,path=self.candidate()
+        req["package_directory"]="fixture-basic"
+        with patch("validate.inventory",side_effect=AssertionError("must not read")):
+            with self.assertRaises(ValueError):
+                run(req,self.resources)
+        write_json(path,req)
+        output=path.parent/"rejected"
+        self.assertEqual(self.cli("inspect",path,output).returncode,2)
+        self.assertFalse(output.exists())
+
+    def test_budget_exhaustion_and_cached_line_index(self):
+        pkg,req,_=self.candidate()
+        inv=inventory(pkg)
+        b=WorkBudget(units=10000,byte_limit=10000)
+        cache={}
+        evidence=[dict(source="package",location="SKILL.md:1",detail="Fixture")]
+        self.assertTrue(evidence_valid(evidence,inv,req,cache,b))
+        remaining=b.byte_limit
+        self.assertTrue(evidence_valid(evidence*10,inv,req,cache,b))
+        self.assertEqual(b.byte_limit,remaining)
+        with self.assertRaises(WorkLimit):
+            parse_data("data.json",b'{"x":123}',WorkBudget(units=0,byte_limit=0))
+        with patch("safeio.MAX_FILE",1):
+            report,_=run(req,self.resources)
+        self.assertEqual(self.by_control(report,"CON-007")["status"],UNKNOWN)
+        self.assertEqual(report["verdicts"]["global"],"inconclusive")
+
+    def test_catalog_defect_localized_to_context(self):
+        pkg,req,_=self.candidate()
+        entry=dict(name="other",version="1.0.0",sha256="a"*64,description="Other",dependencies=[])
+        req["catalog"]["entries"]=[entry,entry]
+        review=self.review_for(req,"basic")
+        report,_=run(req,self.resources,review,self.tool)
+        c=self.by_control(report,"QUA-004")
+        self.assertEqual(c["status"],UNKNOWN)
+        gap=next(f for f in report["findings"] if f["control_id"]==c["id"] and f["kind"]=="evidence_gap")
+        self.assertEqual((gap["location"],gap["evidence"][0]["source"]),("catalog","context"))
+
     def test_self_inspection(self):
         """Only deterministic evidence; no synthetic semantic review of actual Validator."""
         request = dict(schema_version="1.0.0", package_directory=str(self.bundle),
@@ -328,8 +539,14 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(report["review"]["status"], "absent")
         self.assertNotEqual(report["verdicts"]["global"], "passed")
         by_id = {c["id"]:c for c in report["controls"]}
-        for ident in ("FMT-002","FMT-003","CON-006","CON-007","MNT-001"):
+        for ident in ("FMT-002","FMT-003","CON-006","CON-007"):
             self.assertEqual(by_id["V-SEF-"+ident]["status"], OK, by_id["V-SEF-"+ident])
+        self.assertEqual(by_id["V-SEF-MNT-001"]["status"], UNKNOWN)
+        self.assertEqual(by_id["V-SEF-MNT-001"]["observations"][0]["status"], OK)
+        self.assertEqual(by_id["V-SEF-QUA-004"]["status"], UNKNOWN)
+        self.assertEqual(report["verdicts"]["global"], "inconclusive")
+        self.assertFalse(any(f["kind"] == "defect" for f in report["findings"]), report["findings"])
+        self.assertEqual((self.bundle / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
         destination = os.environ.get("SEF_SELF_REPORT")
         if destination:
             import shutil
