@@ -80,6 +80,12 @@
       "name": "validation-report",
       "version": "1.0.0",
       "path": "resources/schemas/validation-report/1.0.0.schema.json"
+    },
+    {
+      "kind": "schema",
+      "name": "inspection",
+      "version": "1.0.0",
+      "path": "resources/schemas/inspection/1.0.0.schema.json"
     }
   ]
 }

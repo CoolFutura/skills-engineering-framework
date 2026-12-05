@@ -86,6 +86,8 @@ def evidence_valid(items, inv, request, line_cache=None, budget=None):
                 count = line_cache[path]
                 start = int(match[2])
                 end = int(match[3] or match[2])
+            except WorkLimit:
+                raise
             except (ValueError, UnicodeError):
                 return False
             if not 1 <= start <= end <= count:
@@ -112,7 +114,7 @@ def evidence_valid(items, inv, request, line_cache=None, budget=None):
     return True
 
 
-def accept_review(review, schemas, inv, request, request_hash, policy_hash, policy):
+def accept_review(review, schemas, inv, request, request_hash, policy_hash, policy, budget=None):
     info = dict(status="absent", reviewer=None, relationship=None, sha256=None, detail="No semantic review supplied.")
     if review is None:
         return None, info
@@ -122,7 +124,8 @@ def accept_review(review, schemas, inv, request, request_hash, policy_hash, poli
         if not review["reviewer"].strip() or review["reviewer"].startswith("REPLACE"):
             raise ValueError("Review template identity not replaced")
         if (inv is None or review["package_sha256"] != inv.sha256
-                or review["request_sha256"] != request_hash or review["policy_sha256"] != policy_hash):
+                or review["request_sha256"] != request_hash or review["policy_sha256"] != policy_hash
+                or review["contract_set_sha256"] != schemas.set_sha256):
             raise ValueError("Review is not bound to the exact candidate, request and policy.")
         known = {c["id"] for c in policy["controls"] if c["type"] in ("hybrid", "semantic")}
         if not set(review["assessments"]) <= known:
@@ -130,7 +133,7 @@ def accept_review(review, schemas, inv, request, request_hash, policy_hash, poli
         condition_ids = {c["id"] for c in policy["controls"] if c["condition"] != "always" and c["type"] != "lifecycle"}
         if not set(review["applicability"]) <= condition_ids:
             raise ValueError("Unknown or nonconditional applicability control.")
-        cache, budget = {}, WorkBudget()
+        cache, budget = {}, budget or WorkBudget()
         for fact in review["applicability"].values():
             if not evidence_valid(fact["evidence"], inv, request, cache, budget):
                 raise ValueError("Applicability evidence not bound.")
@@ -146,6 +149,9 @@ def accept_review(review, schemas, inv, request, request_hash, policy_hash, poli
         info.update(status="accepted", reviewer=review["reviewer"], relationship=review["reviewer_relationship"],
                     detail="Review contract and evidence locations verified; reviewer relationship is asserted, not authenticated; semantic truth not independently proved.")
         return review, info
+    except WorkLimit:
+        info.update(status="rejected", detail="Aggregate evidence work budget exhausted; judgments not assessed.")
+        return None, info
     except (ValueError, TypeError, KeyError, OverflowError):
         info.update(status="rejected", detail="Review schema, binding, ownership or evidence locations invalid; judgments not used.")
         return None, info
@@ -286,6 +292,10 @@ def observation(value, origin):
         reason=value["reason"][:4096], evidence=value["evidence"][:64])
 
 
+def leg_observations(value, origin):
+    return [observation(item, origin) for item in value.get("parts", [value])]
+
+
 def evaluate(policy, info, risk, risk_result, request, review):
     role, consistent = role_of(info.get("manifest"), request)
     decisions = dict(info.get("checks", {}))
@@ -300,7 +310,7 @@ def evaluate(policy, info, risk, risk_result, request, review):
         if not consistent and ident == "V-SEF-QUA-001":
             local = unknown("Requested role conflicts with manifest role; clarify context.",
                             [ev("role", "Conflicting request role.", "context")], "invalid_context")
-            result, source, obs = local, "engine", [observation(local, "engine")]
+            result, source, obs = local, "engine", leg_observations(local, "engine")
         elif app in ("routed", "not_applicable"):
             result, source = outcome(NA, why, app_evidence), "routing"
             obs = [observation(result, "routing")]
@@ -308,20 +318,20 @@ def evaluate(policy, info, risk, risk_result, request, review):
             result, source = unknown(why, app_evidence, "applicability_unresolved"), "routing"
             obs = [observation(result, "routing")]
         elif c["type"] == "deterministic":
-            result, source, obs = local, "engine", [observation(local, "engine")]
+            result, source, obs = local, "engine", leg_observations(local, "engine")
             if ident == "V-SEF-RSK-001" and not risk["resolved"] and local["status"] in (FAIL, PART):
                 obs.append(observation(unknown("Other material risk triggers remain unresolved.",
                                                code="risk_unresolved"), "engine"))
         elif c["type"] == "semantic":
-            result, source, obs = sem, "reviewer", [observation(sem, "reviewer")]
+            result, source, obs = sem, "reviewer", leg_observations(sem, "reviewer")
         elif c["type"] == "hybrid":
             # Once evidence establishes a resource obligation, an explicit
             # empty declaration is a known missing pin, not a waived check.
             if local.get("code") == "no_resource_declaration":
                 local = outcome(FAIL, "Applicable shared resource obligation has no declared pin.",
                                 local["evidence"], "missing_resource_pin")
-            result, source, obs = combine(local, sem), "combined", [
-                observation(local, "engine"), observation(sem, "reviewer")]
+            result, source = combine(local, sem), "combined"
+            obs = leg_observations(local, "engine") + leg_observations(sem, "reviewer")
         else:
             raise ValueError("Lifecycle control was not routed")
         complete = all(x["status"] != UNKNOWN for x in obs)
@@ -397,10 +407,10 @@ def scoring(policy, controls, effective, minimum=None):
             state, reason = NA, "All associated controls explicitly out of scope."
         elif FAIL in states:
             state, reason = FAIL, "At least one associated control is noncompliant; known failures are retained."
-        elif UNKNOWN in states:
-            state, reason = UNKNOWN, "At least one applicable associated control is unassessed."
         elif PART in states:
             state, reason = PART, "At least one known partial defect."
+        elif UNKNOWN in states:
+            state, reason = UNKNOWN, "At least one applicable associated control is unassessed."
         else:
             state, reason = OK, "All applicable associated controls compliant."
         weight = item["weight"]

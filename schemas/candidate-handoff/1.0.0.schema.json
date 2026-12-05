@@ -21,8 +21,7 @@
               "maxLength": 64
             },
             "version": {
-              "type": "string",
-              "minLength": 1,
+              "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/semver",
               "maxLength": 128
             }
           }
@@ -50,8 +49,7 @@
                   "maxLength": 64
                 },
                 "version": {
-                  "type": "string",
-                  "minLength": 1,
+                  "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/semver",
                   "maxLength": 128
                 }
               }

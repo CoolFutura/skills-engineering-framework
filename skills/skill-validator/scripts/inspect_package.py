@@ -166,7 +166,7 @@ def links(inv, required_paths=(), budget=None):
     return defects[:64]
 
 
-def dependencies(manifest, request, identity):
+def dependencies(manifest, request, identity, budget=None):
     """Walk exact-version graph from the root; optional absence is distinct."""
     if not manifest:
         return unknown("Validated dependency declarations unavailable."), unknown("Package identity/declarations unavailable.")
@@ -187,6 +187,8 @@ def dependencies(manifest, request, identity):
     steps = 0
     while stack:
         steps += 1
+        if budget:
+            budget.charge()
         if steps > 100000:
             return unknown("Dependency traversal budget exceeded."), unknown("Catalog graph incomplete.")
         key, leaving = stack.pop()
@@ -209,6 +211,8 @@ def dependencies(manifest, request, identity):
         if len(set(keys)) != len(keys) or len({k[0] for k in keys}) != len(keys):
             invalid.append("Duplicate or competing direct dependency declarations")
         for d in reversed(ds):
+            if budget:
+                budget.charge()
             child = (d["name"], d["version"])
             if child in entries:
                 stack.append((child, False))
@@ -322,6 +326,12 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
                 "design": choice("design", "design-spec.json"),
                 "evaluation": choice("evaluation", "evals/cases.json")}
     kinds = {"manifest": "skill-manifest", "design": "design-spec", "evaluation": "evaluation-spec"}
+    # One file cannot silently be interpreted under only the last of two
+    # distinct selected contracts.
+    selections = [p for p,state,_ in selected.values() if p and state == "selected"]
+    for key,(path,state,evidence) in list(selected.items()):
+        if path and selections.count(path) > 1 and key != "manifest":
+            selected[key] = (None,"conflict",ev("evidence_paths/" + key,"Conflicting contract selection.","context"))
     known = {p: kinds[k] for k,(p,state,_) in selected.items() if p and state == "selected"}
     parsed, invalid_paths, unsupported_paths = {}, set(), set()
     malformed, unsupported = [], []
@@ -332,7 +342,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
             value = parse_data(path, raw, budget)
             if path in known:
                 parsed[path] = value
-                if isinstance(value, dict) and value.get("schema_version") not in (None, "1.0.0"):
+                if isinstance(value, dict) and value.get("schema_version") not in (None, schemas.versions[known[path]]):
                     unsupported_paths.add(path)
                     unsupported.append(ev(path, "Unsupported contract version; no migration assumed."))
                 elif schemas.errors(known[path], value):
@@ -384,6 +394,8 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
                        and all(valid_version(d["version"]) for d in manifest["shared_resources"]))
     if manifest_art["status"] != OK:
         put("CON-006", manifest_art)
+    elif parse_state == "unsupported":
+        put("CON-006", unknown("Manifest parsed, but discovery metadata agreement cannot be established.", [ev("SKILL.md", "Unsupported safe metadata representation.")], "metadata_agreement_unavailable"))
     elif not manifest_ok:
         put("CON-006", check(False, "Manifest version syntax or duplicated discovery metadata inconsistent.", "manifest.yaml", "manifest_metadata_mismatch"))
     elif manifest["standards_version"] != request["audit_standards_version"]:
@@ -440,18 +452,23 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     try:
         defects = links(inv, required_paths, budget)
         if defects:
-            material = [d for d in defects if d["code"] != "ancillary_reference_missing"]
-            first = (material or defects)[0]
-            put("FMT-006", outcome(FAIL, "Unresolved or unsafe literal Markdown references.",
-                                   [d["evidence"] for d in (material or defects)][:64], first["code"]))
-            if material and len(material) != len(defects):
-                limitations.append("Additional ancillary unresolved references exist; see inventory and semantic review.")
+            grouped = {}
+            for item in defects:
+                grouped.setdefault(item["code"], []).append(item["evidence"])
+            result = outcome(FAIL, "Unresolved or unsafe literal Markdown references.",
+                             [d["evidence"] for d in defects], "reference_defects")
+            result["parts"] = [outcome(FAIL, "Unresolved or unsafe literal Markdown reference.",
+                                       values, code) for code, values in grouped.items()]
+            put("FMT-006", result)
         else:
             put("FMT-006", check(True, "Literal local Markdown links resolve; dynamic paths and loading strategy need review.", "SKILL.md"))
     except WorkLimit:
         put("FMT-006", unknown("Reference scanning aggregate budget exhausted.", code="work_budget_exhausted"))
     if malformed:
-        put("CON-010", outcome(FAIL, "Malformed data or failed trusted schema validation.", malformed, "invalid_structured_data"))
+        result = outcome(FAIL, "Malformed data or failed trusted schema validation.", malformed, "invalid_structured_data")
+        if unsupported:
+            result["parts"] = [dict(result), unknown("Other structured evidence remains unassessed.", unsupported, "unsupported_structured_data")]
+        put("CON-010", result)
     elif unsupported:
         put("CON-010", unknown("Some structured data or schema validation not supported by trusted local contracts.", unsupported, "unsupported_structured_data"))
     else:
@@ -464,7 +481,11 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     else:
         for key in ("EVA-001", "EVA-002"):
             put(key, cases_art)
-    deps, overlap = dependencies(manifest, request, identity)
+    try:
+        deps, overlap = dependencies(manifest, request, identity, budget)
+    except WorkLimit:
+        deps = unknown("Dependency graph work budget exhausted.", code="work_budget_exhausted")
+        overlap = unknown("Catalog inspection incomplete.", code="work_budget_exhausted")
     put("ARC-004", deps)
     put("QUA-004", overlap)
     if not request.get("catalog") or not request["catalog"]["complete"]:
@@ -487,7 +508,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
                 bad.append(ev("manifest.yaml", "Declared shared resource not present: " + path))
                 continue
             if item["kind"] == "schema":
-                if item["name"] not in schemas.raw or item["version"] != "1.0.0":
+                if item["name"] not in schemas.raw or item["version"] != schemas.versions.get(item["name"]):
                     pending.append(ev(path, "Unsupported shared schema version/name."))
                 elif files.get(path) != schemas.raw[item["name"]]:
                     bad.append(ev(path, "Shared schema differs from trusted exact version."))
@@ -503,7 +524,10 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
                 pending.append(ev(path, "No trusted version inventory for this shared resource type."))
         def pins(bad, pending, count, label):
             if bad:
-                return outcome(FAIL, label + " integrity/identity mismatch.", bad, "resource_pin_mismatch")
+                result = outcome(FAIL, label + " integrity/identity mismatch.", bad, "resource_pin_mismatch")
+                if pending:
+                    result["parts"] = [dict(result), unknown(label + " includes unresolved pins.", pending, "resource_pin_unverified")]
+                return result
             if pending:
                 return unknown(label + " pins lack trusted version evidence.", pending, "resource_pin_unverified")
             if not count:
@@ -518,7 +542,9 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     put("RSK-004", design_art)
     if design_art["status"] != OK or cases_art["status"] != OK:
         candidates = [x for x in (design_art, cases_art) if x["status"] != OK]
-        put("RSK-005", next((x for x in candidates if x["status"] == FAIL), candidates[0]))
+        result = dict(next((x for x in candidates if x["status"] == FAIL), candidates[0]))
+        result["parts"] = candidates
+        put("RSK-005", result)
     else:
         critical = bool(design["failure_consequences"] and design["permissions"]
                         and design["design_approval"]

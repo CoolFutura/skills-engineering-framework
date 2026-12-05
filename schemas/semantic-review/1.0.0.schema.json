@@ -304,6 +304,10 @@
         ]
       },
       "maxProperties": 101
+    },
+    "contract_set_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     }
   },
   "required": [
@@ -315,7 +319,8 @@
     "risk",
     "assessments",
     "reviewer_relationship",
-    "applicability"
+    "applicability",
+    "contract_set_sha256"
   ],
   "additionalProperties": false
 }

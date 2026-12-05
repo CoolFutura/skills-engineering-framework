@@ -61,13 +61,14 @@ def build(output):
         standards.snapshot(baseline, "1.0.0", resources / "baseline")
         schemas = Schemas(ROOT / "schemas")
         for name, raw in schemas.raw.items():
-            target = resources / "schemas" / name / "1.0.0.schema.json"
+            target = resources / "schemas" / name / (schemas.versions[name] + ".schema.json")
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(raw)
         bundle = dict(schema_version="1.0.0", standards_revision=PIN,
                       snapshot_sha256=inventory(resources / "baseline").sha256,
                       schemas_sha256=inventory(resources / "schemas").sha256,
-                      policy_sha256=sha(policy_raw))
+                      policy_sha256=sha(policy_raw), schema_pins=schemas.pins,
+                      contract_set_sha256=schemas.set_sha256)
         (resources / "bundle.json").write_bytes(pretty(bundle))
         schemas.require("skill-manifest", json.loads((stage / "manifest.yaml").read_bytes()))
         schemas.require("design-spec", json.loads((stage / "design-spec.json").read_bytes()))

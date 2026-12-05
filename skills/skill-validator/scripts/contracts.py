@@ -8,10 +8,14 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 from referencing.exceptions import NoSuchResource
 
-SCHEMA_VERSION = "1.0.0"
-SCHEMA_NAMES = ("common", "package-identity", "skill-manifest", "design-spec",
-                "evaluation-spec", "candidate-handoff", "validation-request",
-                "semantic-review", "validation-report")
+# Independent pins: changing one contract does not select a new version
+# of the other contracts. All current candidates are initially 1.0.0.
+SCHEMA_VERSIONS = {
+    "common": "1.0.0", "package-identity": "1.0.0", "skill-manifest": "1.0.0",
+    "design-spec": "1.0.0", "evaluation-spec": "1.0.0",
+    "candidate-handoff": "1.0.0", "validation-request": "1.0.0",
+    "semantic-review": "1.0.0", "validation-report": "1.0.0", "inspection": "1.0.0",
+}
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
 
 
@@ -62,10 +66,12 @@ def reject_constant(_):
     raise ValueError("Non-finite JSON value")
 
 
-def bounded(value, depth=0, budget=None):
+def bounded(value, depth=0, budget=None, work=None):
     if budget is None:
         budget = [200000]
     budget[0] -= 1
+    if work:
+        work.charge()
     if depth > 64 or budget[0] < 0:
         raise WorkLimit("Structured data complexity limit exceeded")
     if isinstance(value, dict):
@@ -73,10 +79,10 @@ def bounded(value, depth=0, budget=None):
             if not isinstance(k, str):
                 raise ValueError("Non-string mapping key")
             k.encode("utf-8", "strict")
-            bounded(v, depth + 1, budget)
+            bounded(v, depth + 1, budget, work)
     elif isinstance(value, list):
         for v in value:
-            bounded(v, depth + 1, budget)
+            bounded(v, depth + 1, budget, work)
     elif not (value is None or type(value) in (bool, str, int, float)):
         raise UnsupportedData("Unsupported non-JSON data type")
     elif isinstance(value, str):
@@ -90,7 +96,7 @@ def parse_json(raw, budget=None):
     if budget:
         budget.charge(max(1, len(raw) // 32), len(raw))
     return bounded(json.loads(raw.decode("utf-8"), object_pairs_hook=pairs,
-                              parse_constant=reject_constant))
+                              parse_constant=reject_constant), work=budget)
 
 
 class UniqueLoader(yaml.SafeLoader):
@@ -118,7 +124,7 @@ def parse_yaml(raw, budget=None):
             raise WorkLimit("YAML token limit exceeded")
         if isinstance(token, (yaml.tokens.AliasToken, yaml.tokens.AnchorToken, yaml.tokens.TagToken)):
             raise UnsupportedData("Unsupported YAML alias, anchor or explicit tag")
-    return bounded(yaml.load(text, Loader=UniqueLoader))
+    return bounded(yaml.load(text, Loader=UniqueLoader), work=budget)
 
 
 def parse_data(path, raw, budget=None):
@@ -152,22 +158,27 @@ def unavailable(uri):
 
 
 class Schemas:
-    def __init__(self, root):
+    def __init__(self, root, versions=None):
         self.schemas = {}
         self.raw = {}
+        self.versions = dict(SCHEMA_VERSIONS if versions is None else versions)
+        if set(self.versions) != set(SCHEMA_VERSIONS):
+            raise ValueError("Incomplete trusted schema pin set")
         root = Path(root)
         registry = Registry(retrieve=unavailable)
-        for name in SCHEMA_NAMES:
-            path = root / name / (SCHEMA_VERSION + ".schema.json")
+        for name, version in self.versions.items():
+            path = root / name / (version + ".schema.json")
             raw = path.read_bytes()
             data = parse_json(raw)
-            ident = "https://schemas.sef.invalid/" + name + "/" + SCHEMA_VERSION
+            ident = "https://schemas.sef.invalid/" + name + "/" + version
             if data.get("$id") != ident or data.get("$schema") != DRAFT:
                 raise ValueError("Unexpected trusted schema identity: " + name)
             Draft202012Validator.check_schema(data)
             self.schemas[name], self.raw[name] = data, raw
             registry = registry.with_resource(ident, Resource.from_contents(data))
         self.registry = registry
+        self.pins = {name: dict(version=self.versions[name], sha256=sha(raw)) for name, raw in self.raw.items()}
+        self.set_sha256 = sha(canonical(self.pins))
 
     def errors(self, name, value):
         validator = Draft202012Validator(self.schemas[name], registry=self.registry)

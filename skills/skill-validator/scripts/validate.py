@@ -12,7 +12,7 @@ import re
 import uuid
 
 from assessment import accept_review, classify, evaluate, findings, scoring, verdicts, verify_policy, mandatory_summary
-from contracts import Schemas, canonical, parse_json, pretty, sha, WorkLimit
+from contracts import Schemas, canonical, parse_json, pretty, sha, WorkLimit, WorkBudget
 from inspect_package import inspect, unknown, outcome, FAIL, ev
 from safeio import absolute, content_digest, inventory, outside, read_input, write_new_directory, UnsafePackage, InspectionUnavailable
 
@@ -44,6 +44,8 @@ def load_resources(root=SKILL):
     registry = parse_json(registry_raw)
     rules = verify_policy(policy, registry)
     schemas = Schemas(resources / "schemas")
+    if provenance.get("schema_pins") != schemas.pins or provenance.get("contract_set_sha256") != schemas.set_sha256:
+        raise ValueError("Bundled contract pin mismatch")
     if len(schema_inv.files) != len(schemas.raw):
         raise ValueError("Unexpected bundled schema files")
     return dict(schemas=schemas, policy=policy, rules=rules, snapshot=snapshot,
@@ -62,14 +64,16 @@ def inspect_error(failed):
                 has_scripts=None, has_schema_files=False)
 
 
-def run(request, resources, review=None, executable=None):
+def run(request, resources, review=None, executable=None, budget=None):
     schemas, policy = resources["schemas"], resources["policy"]
     schemas.require("validation-request", request)
+    absolute(request["package_directory"])  # Reject traversal/invalid paths before any observation.
+    budget = budget or WorkBudget()
     request_hash = sha(canonical(request))
     inv = None
     try:
         inv = inventory(request["package_directory"])
-        info = inspect(inv, schemas, request, resources["snapshot"], executable)
+        info = inspect(inv, schemas, request, resources["snapshot"], executable, budget)
         again = inventory(request["package_directory"])
         if again.sha256 != inv.sha256 or again.directories != inv.directories:
             inv, info = None, inspect_error(False)
@@ -80,7 +84,7 @@ def run(request, resources, review=None, executable=None):
     except OSError:
         inv, info = None, inspect_error(False)
     accepted, review_info = accept_review(review, schemas, inv, request, request_hash,
-                                          resources["policy_hash"], policy)
+                                          resources["policy_hash"], policy, budget)
     risk, risk_check = classify(policy, info["manifest"], accepted)
     controls = evaluate(policy, info, risk, risk_check, request, accepted)
     fs = findings(policy, resources["rules"], controls)
@@ -106,6 +110,7 @@ def run(request, resources, review=None, executable=None):
                   policy=dict(version=policy["version"], sha256=resources["policy_hash"],
                               request_sha256=request_hash), official_reference=info["official"],
                   review=review_info, risk=risk, controls=controls, findings=fs,
+                  schemas=schemas.pins, contract_set_sha256=schemas.set_sha256,
                   rubric=rubric, mandatory_summary=mandatory_summary(controls), verdicts=decisions, gates=gates, limitations=limits)
     schemas.require("validation-report", report)
     return report, inv
@@ -131,6 +136,7 @@ def render(report):
              "SHA-256: " + (ident["sha256"] if ident else "unavailable"),
              "Standards revision: " + report["standards"]["revision"],
              "Policy digest: " + report["policy"]["sha256"],
+             "Contract set digest: " + report["contract_set_sha256"],
              "Request digest: " + report["policy"]["request_sha256"],
              "Semantic review: " + escaped(report["review"]["status"]),
              "Reference validation: " + escaped(report["official_reference"]["status"]), "",
@@ -177,7 +183,7 @@ def review_template(report, policy):
         return None
     return dict(schema_version="1.0.0", package_sha256=report["identity"]["sha256"],
                 request_sha256=report["policy"]["request_sha256"],
-                policy_sha256=report["policy"]["sha256"],
+                policy_sha256=report["policy"]["sha256"], contract_set_sha256=report["contract_set_sha256"],
                 reviewer="REPLACE with independent reviewer identity", reviewer_relationship="unknown",
                 risk={k: dict(trigger="unknown", evidence=[], reason="Not assessed.")
                       for k in policy["risk_triggers"]}, assessments={}, applicability={})
@@ -193,7 +199,8 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         resources = load_resources()
-        request = resources["schemas"].require("validation-request", parse_json(read_input(args.request)))
+        budget = WorkBudget()
+        request = resources["schemas"].require("validation-request", parse_json(read_input(args.request), budget))
         package = absolute(request["package_directory"])
         output = outside(args.output, package)
         # Reject aliases even when the candidate itself has an unsafe symlink.
@@ -205,19 +212,24 @@ def main(argv=None):
             outside(args.review.resolve(), package.resolve(strict=False))
         if args.command == "inspect" and args.review:
             raise ValueError("inspect does not accept a semantic review")
-        review = parse_json(read_input(args.review)) if args.review else None
-        report, inv = run(request, resources, review, args.skills_ref)
+        review = parse_json(read_input(args.review), budget) if args.review else None
+        report, inv = run(request, resources, review, args.skills_ref, budget)
         files = {"validation-report.json": pretty(report), "validation-report.md": render(report)}
         if args.command == "inspect":
             template = review_template(report, resources["policy"])
             if template:
                 files["review-template.json"] = pretty(template)
-                files["inspection.json"] = pretty(dict(
-                    package_sha256=inv.sha256,
+                inspection = dict(schema_version="1.0.0", package_sha256=inv.sha256,
+                    request_sha256=report["policy"]["request_sha256"], policy_sha256=report["policy"]["sha256"],
+                    contract_set_sha256=report["contract_set_sha256"],
                     inventory=[dict(path=k, sha256=sha(v), bytes=len(v))
                                for k, v in sorted(inv.files.items())],
                     review_controls=[c["id"] for c in resources["policy"]["controls"]
-                                     if c["type"] in ("semantic", "hybrid")]))
+                                     if c["type"] in ("semantic", "hybrid")],
+                    applicability_controls=[c["id"] for c in resources["policy"]["controls"]
+                                            if c["condition"] != "always" and c["type"] != "lifecycle"])
+                resources["schemas"].require("inspection", inspection)
+                files["inspection.json"] = pretty(inspection)
         if inv is not None:
             last = inventory(package)
             if last.sha256 != inv.sha256 or last.directories != inv.directories:

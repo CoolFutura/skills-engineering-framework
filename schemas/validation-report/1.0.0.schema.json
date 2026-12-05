@@ -781,6 +781,33 @@
         "unresolved_applicability"
       ],
       "additionalProperties": false
+    },
+    "schemas": {
+      "type": "object",
+      "minProperties": 10,
+      "maxProperties": 10,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "version",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "contract_set_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     }
   },
   "required": [
@@ -800,7 +827,9 @@
     "gates",
     "limitations",
     "review",
-    "mandatory_summary"
+    "mandatory_summary",
+    "schemas",
+    "contract_set_sha256"
   ],
   "additionalProperties": false
 }
