@@ -48,7 +48,10 @@ def reference_result(inv, executable=None):
             raise ValueError("Reference tool is not a trusted external executable")
         result["executable_sha256"] = hashlib.sha256(tool.read_bytes()).hexdigest()
         # Copy only discovery metadata. No candidate code or environment is loaded.
-        with tempfile.TemporaryDirectory(prefix="sef-reference-") as temp:
+        temp_root = Path("/tmp").resolve(strict=True)
+        if temp_root.is_relative_to(inv.root.resolve()):
+            raise ValueError("Temporary directory is inside inspected package")
+        with tempfile.TemporaryDirectory(prefix="sef-reference-", dir=temp_root) as temp:
             target = Path(temp) / inv.root.name
             target.mkdir()
             if "SKILL.md" in inv.files:
@@ -62,7 +65,7 @@ def reference_result(inv, executable=None):
         result["returncode"] = proc.returncode
         result["status"] = "passed" if proc.returncode == 0 else (
             "failed" if proc.returncode == 1 else "inconclusive")
-        result["detail"] = "Reference validator executed on isolated discovery metadata; exit code recorded."
+        result["detail"] = "Caller-selected trusted reference validator executed on isolated discovery metadata; exit code and executable digest recorded. Source revision must be verified by caller."
     except (OSError, ValueError, subprocess.TimeoutExpired):
         result["status"] = "inconclusive"
         result["detail"] = "Trusted reference invocation could not be completed."
@@ -225,7 +228,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None):
         put("FMT-001", check(False, "; ".join(external) or "Reference validator rejected metadata.", "SKILL.md"))
         agent_verdict = "failed"
     elif official["status"] != "passed":
-        put("FMT-001", outcome(PART, "Local external-format subset passed; official check unavailable or inconclusive.",
+        put("FMT-001", outcome(UNKNOWN, "Local external-format subset passed; official check unavailable or inconclusive.",
                                [ev("SKILL.md", "Local field checks passed.")]))
         agent_verdict = "inconclusive"
     else:

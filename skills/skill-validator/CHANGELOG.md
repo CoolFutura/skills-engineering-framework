@@ -1,0 +1,10 @@
+# Skill Validator changelog
+
+## [1.0.0] — 2026-12-05
+
+### Added
+- Independent hybrid static validation; procedure, manifest, contracts, policy, safe inventory, deterministic checks, scoring, reporting and generated pinned resources.
+- Rationale: implement Phase 03, P03-01 through P03-06, without authoring or release responsibilities.
+- Affected files: SKILL.md, manifest.yaml, design-spec.json, references/, scripts/, requirements.txt, evals/cases.json, generated resources/.
+- Incidents: none recorded at initial candidate creation.
+- Test status: see exact PR CI evidence; behavioral cases proposed, not executed. Candidate, not published or independently behaviorally validated.

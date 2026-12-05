@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "name": "skill-validator",
+  "version": "1.0.0",
+  "framework_version": "1.0.0",
+  "standards_version": "1.0.0",
+  "criticality": "standard",
+  "kind": "validator",
+  "dependencies": [],
+  "runtime": {
+    "capabilities": [
+      "Authorized read-only file inspection",
+      "Authorized local deterministic execution",
+      "Evidence-based independent semantic review",
+      "External report writing"
+    ],
+    "requirements": [
+      "Python >=3.10 with POSIX descriptor traversal",
+      "Pinned requirements.txt environment",
+      "Optional trusted skills-ref from pinned external revision (Python >=3.11)"
+    ]
+  },
+  "shared_resources": [
+    {
+      "kind": "standards",
+      "name": "sef-standards",
+      "version": "1.0.0",
+      "path": "resources/baseline"
+    },
+    {
+      "kind": "schema",
+      "name": "common",
+      "version": "1.0.0",
+      "path": "resources/schemas/common/1.0.0.schema.json"
+    },
+    {
+      "kind": "schema",
+      "name": "package-identity",
+      "version": "1.0.0",
+      "path": "resources/schemas/package-identity/1.0.0.schema.json"
+    },
+    {
+      "kind": "schema",
+      "name": "skill-manifest",
+      "version": "1.0.0",
+      "path": "resources/schemas/skill-manifest/1.0.0.schema.json"
+    },
+    {
+      "kind": "schema",
+      "name": "design-spec",
+      "version": "1.0.0",
+      "path": "resources/schemas/design-spec/1.0.0.schema.json"
+    },
+    {
+      "kind": "schema",
+      "name": "evaluation-spec",
+      "version": "1.0.0",
+      "path": "resources/schemas/evaluation-spec/1.0.0.schema.json"
+    },
+    {
+      "kind": "schema",
+      "name": "candidate-handoff",
+      "version": "1.0.0",
+      "path": "resources/schemas/candidate-handoff/1.0.0.schema.json"
+    },
+    {
+      "kind": "schema",
+      "name": "validation-request",
+      "version": "1.0.0",
+      "path": "resources/schemas/validation-request/1.0.0.schema.json"
+    },
+    {
+      "kind": "schema",
+      "name": "semantic-review",
+      "version": "1.0.0",
+      "path": "resources/schemas/semantic-review/1.0.0.schema.json"
+    },
+    {
+      "kind": "schema",
+      "name": "validation-report",
+      "version": "1.0.0",
+      "path": "resources/schemas/validation-report/1.0.0.schema.json"
+    }
+  ]
+}

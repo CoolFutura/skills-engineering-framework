@@ -343,7 +343,7 @@ def verdicts(policy, info, controls, fs, risk, review_info, score_ok, coverage_o
     def gate(ident, status, reason):
         gates.append(dict(id=ident, passed=status == "passed", status=status, reason=reason))
     agent = info["agent_verdict"]
-    gate("safe_identity", "passed" if info.get("identity") else "inconclusive", "Complete safe package identity required.")
+    gate("safe_identity", "passed" if info.get("identity") else info.get("identity_failure", "inconclusive"), "Complete safe package identity required.")
     gate("agent_skills", agent, "External reference and local format result; not certification.")
     gate("structure", structure, "Applicable structural controls.")
     gate("design", design, "Applicable design controls.")

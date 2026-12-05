@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "intent": "Inspect existing AI skill packages with reproducible evidence-linked static assessments.",
+  "scope": "Read-only local directory inventory, trusted deterministic checks and independent semantic review; scoped catalog context.",
+  "exclusions": [
+    "Candidate authoring or mutation",
+    "Behavioral execution",
+    "Installation, activation, release approval",
+    "Network schema resolution"
+  ],
+  "target_environment": "Agent-neutral procedure; trusted Python >=3.10 on supported POSIX filesystem; pinned dependencies and optional trusted reference tool.",
+  "requirements": [
+    "Complete content identity; no exclusions",
+    "101 rule applicability entries",
+    "Exact 0/0.5/1 scoring and 90% coverage; fail closed",
+    "Separate Agent Skills, SEF structure, design and global verdicts",
+    "Authoritative JSON and derived Markdown",
+    "Autonomous pinned resource bundle"
+  ],
+  "user_decisions": [
+    "P03-01 separate consolidation",
+    "P03-02 strict identity",
+    "P03-03 fixed credit",
+    "P03-04 90% coverage",
+    "P03-05 risk triggers",
+    "P03-06 scoped incomplete context"
+  ],
+  "procedure": "Inspect, gather evidence, review semantic controls and risk triggers, finalize after reinspection, report actual outcomes and limitations.",
+  "architecture": "SKILL.md procedure; policy and methodology references; deterministic Python scripts; independently versioned central schemas and built snapshots; operational reports external.",
+  "inputs": "Validation request and optional semantic review bound to candidate/request/policy; optional trusted reference executable; catalog may be null.",
+  "outputs": "Schema-valid JSON and derived Markdown outside the package; preliminary inventory and review template; explicit failed/inconclusive outcomes.",
+  "risk_rationale": "Standard for bounded review of variable business artifacts and local report writes; no external communication, production writes, release authorization or sensitive-data processing is intended. Sensitive candidate context requires reassessment and explicit safeguards.",
+  "permissions": [
+    "Read exact authorized package and context only",
+    "Execute only trusted local validator and explicitly authorized reference tool",
+    "Write new external output directory only"
+  ],
+  "failure_consequences": [
+    "Incorrect static pass can mislead downstream decision makers; fail closed and require independent human review.",
+    "Unsafe inspection could expose data; reject unsupported paths, avoid execution and sanitize summaries.",
+    "Missing dependencies or context must remain unresolved rather than inventing results."
+  ],
+  "test_strategy": "Deterministic unit/integration/security tests in CI. Proposed independent behavioral and negative activation cases; Standard behavioral evaluation strongly recommended before release.",
+  "design_approval": null,
+  "limitations": [
+    "Candidate status, no release approval.",
+    "No behavioral results or universal compatibility claim.",
+    "Custom schema and dynamic link support limited; incomplete catalog blocks positive conformity."
+  ]
+}
