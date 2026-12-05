@@ -16,7 +16,11 @@ MAX_PATH = 1024
 
 
 class UnsafePackage(ValueError):
-    """No complete safe identity can be asserted."""
+    """Prohibited input or path under the supported package profile."""
+
+
+class InspectionUnavailable(UnsafePackage):
+    """Observation refused, unsupported, resource-bounded or unstable; not proof of a defect."""
 
 
 def component(name):
@@ -44,7 +48,7 @@ def directory_flags():
             or os.open not in os.supports_dir_fd
             or os.scandir not in os.supports_fd
             or os.stat not in os.supports_dir_fd):
-        raise UnsafePackage("Required safe directory traversal unavailable")
+        raise InspectionUnavailable("Required safe directory traversal unavailable")
     return os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 
 
@@ -73,10 +77,12 @@ def read_regular(parent_fd, name, limit, expected=None):
     fd = os.open(name, flags, dir_fd=parent_fd)
     try:
         before = os.fstat(fd)
-        if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
-                or before.st_size > limit
-                or (expected is not None and stamp(before) != stamp(expected))):
-            raise UnsafePackage("Unsupported or changed regular file")
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            raise UnsafePackage("Prohibited nonregular or multiply-linked file")
+        if before.st_size > limit:
+            raise InspectionUnavailable("File exceeds byte limit")
+        if expected is not None and stamp(before) != stamp(expected):
+            raise InspectionUnavailable("File changed before observation")
         chunks = []
         size = 0
         while True:
@@ -85,10 +91,10 @@ def read_regular(parent_fd, name, limit, expected=None):
                 break
             size += len(chunk)
             if size > limit:
-                raise UnsafePackage("File exceeds byte limit")
+                raise InspectionUnavailable("File exceeds byte limit")
             chunks.append(chunk)
         if size != before.st_size or stamp(before) != stamp(os.fstat(fd)):
-            raise UnsafePackage("File changed during inspection")
+            raise InspectionUnavailable("File changed during inspection")
         return b"".join(chunks)
     finally:
         os.close(fd)
@@ -130,7 +136,7 @@ def inventory(path):
     def visit(fd, prefix, depth):
         nonlocal total, entries
         if depth > MAX_DEPTH:
-            raise UnsafePackage("Package depth limit exceeded")
+            raise InspectionUnavailable("Package depth limit exceeded")
         before = os.fstat(fd)
         with os.scandir(fd) as items:
             for item in items:
@@ -138,47 +144,51 @@ def inventory(path):
                 rel = prefix + name
                 entries += 1
                 if entries > MAX_ENTRIES or len(rel.encode("utf-8")) > MAX_PATH:
-                    raise UnsafePackage("Package entry/path limit exceeded")
+                    raise InspectionUnavailable("Package entry/path limit exceeded")
                 folded = unicodedata.normalize("NFC", rel.casefold())
                 if folded in seen:
                     raise UnsafePackage("Case-fold path collision")
                 seen.add(folded)
                 s = os.stat(name, dir_fd=fd, follow_symlinks=False)
                 if s.st_dev != dev:
-                    raise UnsafePackage("Mount crossing")
+                    raise InspectionUnavailable("Mount crossing")
                 if stat.S_ISDIR(s.st_mode):
                     child = os.open(name, directory_flags(), dir_fd=fd)
                     try:
                         if stamp(s) != stamp(os.fstat(child)):
-                            raise UnsafePackage("Directory changed during open")
+                            raise InspectionUnavailable("Directory changed during open")
                         directories.add(rel)
                         visit(child, rel + "/", depth + 1)
                     finally:
                         os.close(child)
                 elif stat.S_ISREG(s.st_mode):
                     if len(files) >= MAX_FILES:
-                        raise UnsafePackage("File count limit exceeded")
+                        raise InspectionUnavailable("File count limit exceeded")
                     raw = read_regular(fd, name, min(MAX_FILE, MAX_TOTAL - total), s)
                     total += len(raw)
                     files[rel] = raw
                 else:
                     raise UnsafePackage("Symlink or special entry rejected")
                 if stamp(s) != stamp(os.stat(name, dir_fd=fd, follow_symlinks=False)):
-                    raise UnsafePackage("Entry changed during inspection")
+                    raise InspectionUnavailable("Entry changed during inspection")
         if stamp(before) != stamp(os.fstat(fd)):
-            raise UnsafePackage("Directory changed during inspection")
+            raise InspectionUnavailable("Directory changed during inspection")
 
     try:
         visit(root_fd, "", 0)
         other = open_directory(root)
         try:
             if stamp(os.fstat(root_fd)) != stamp(os.fstat(other)):
-                raise UnsafePackage("Root changed during inspection")
+                raise InspectionUnavailable("Root changed during inspection")
         finally:
             os.close(other)
     finally:
         os.close(root_fd)
-    return Inventory(root, files, directories, content_digest(files), total)
+    # Directory evidence must be derived solely from hashed files. Empty
+    # directories are inspected for safety but do not change decision evidence.
+    bound_dirs = {"/".join(parts[:i]) for path in files
+                  for parts in [path.split("/")] for i in range(1, len(parts))}
+    return Inventory(root, files, bound_dirs, content_digest(files), total)
 
 
 def read_input(path, limit=MAX_FILE):

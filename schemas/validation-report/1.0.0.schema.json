@@ -279,6 +279,82 @@
               "combined",
               "routing"
             ]
+          },
+          "assessment_complete": {
+            "type": "boolean"
+          },
+          "known_defect": {
+            "enum": [
+              "none",
+              "partial",
+              "full"
+            ]
+          },
+          "applicability": {
+            "enum": [
+              "applicable",
+              "not_applicable",
+              "unresolved",
+              "routed"
+            ]
+          },
+          "applicability_evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+            },
+            "maxItems": 64
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "enum": [
+                    "engine",
+                    "reviewer",
+                    "routing"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "compliant",
+                    "partially_compliant",
+                    "non_compliant",
+                    "not_assessed",
+                    "not_applicable"
+                  ]
+                },
+                "code": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "maxLength": 100
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+                  },
+                  "maxItems": 64
+                }
+              },
+              "required": [
+                "origin",
+                "status",
+                "code",
+                "reason",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 8
           }
         },
         "required": [
@@ -292,7 +368,12 @@
           "reason",
           "evidence",
           "remediation",
-          "source"
+          "source",
+          "assessment_complete",
+          "known_defect",
+          "applicability",
+          "applicability_evidence",
+          "observations"
         ],
         "additionalProperties": false
       },
@@ -367,6 +448,24 @@
             },
             "minItems": 0,
             "maxItems": 32
+          },
+          "kind": {
+            "enum": [
+              "defect",
+              "evidence_gap"
+            ]
+          },
+          "observation_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "origin": {
+            "enum": [
+              "engine",
+              "reviewer",
+              "routing"
+            ]
           }
         },
         "required": [
@@ -379,7 +478,10 @@
           "problem",
           "severity_reason",
           "recommendation",
-          "limitations"
+          "limitations",
+          "kind",
+          "observation_code",
+          "origin"
         ],
         "additionalProperties": false
       },
@@ -557,7 +659,32 @@
           "reason",
           "status"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "passed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "passed": {
+                  "const": true
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "passed": {
+                  "const": false
+                }
+              }
+            }
+          }
+        ]
       },
       "minItems": 1,
       "maxItems": 32
@@ -622,6 +749,38 @@
         "relationship"
       ],
       "additionalProperties": false
+    },
+    "mandatory_summary": {
+      "type": "object",
+      "properties": {
+        "applicable": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 150
+        },
+        "assessed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 150
+        },
+        "compliant": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 150
+        },
+        "unresolved_applicability": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 150
+        }
+      },
+      "required": [
+        "applicable",
+        "assessed",
+        "compliant",
+        "unresolved_applicability"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -640,7 +799,8 @@
     "verdicts",
     "gates",
     "limitations",
-    "review"
+    "review",
+    "mandatory_summary"
   ],
   "additionalProperties": false
 }

@@ -15,6 +15,26 @@ SCHEMA_NAMES = ("common", "package-identity", "skill-manifest", "design-spec",
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
 
 
+class UnsupportedData(ValueError):
+    """A safe local parser cannot interpret this representation."""
+
+
+class WorkLimit(UnsupportedData):
+    """Aggregate work budget exhausted; do not label the input defective."""
+
+
+class WorkBudget:
+    # Conservative supervised-operation caps, not a wall-clock guarantee.
+    def __init__(self, units=4_000_000, byte_limit=96 * 1024 * 1024):
+        self.units, self.byte_limit = units, byte_limit
+
+    def charge(self, units=1, bytes_=0):
+        self.units -= units
+        self.byte_limit -= bytes_
+        if self.units < 0 or self.byte_limit < 0:
+            raise WorkLimit("Aggregate inspection work budget exhausted")
+
+
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
@@ -47,7 +67,7 @@ def bounded(value, depth=0, budget=None):
         budget = [200000]
     budget[0] -= 1
     if depth > 64 or budget[0] < 0:
-        raise ValueError("Structured data complexity limit exceeded")
+        raise WorkLimit("Structured data complexity limit exceeded")
     if isinstance(value, dict):
         for k, v in value.items():
             if not isinstance(k, str):
@@ -58,7 +78,7 @@ def bounded(value, depth=0, budget=None):
         for v in value:
             bounded(v, depth + 1, budget)
     elif not (value is None or type(value) in (bool, str, int, float)):
-        raise ValueError("Unsupported non-JSON data type")
+        raise UnsupportedData("Unsupported non-JSON data type")
     elif isinstance(value, str):
         value.encode("utf-8", "strict")
     elif isinstance(value, float):
@@ -66,7 +86,9 @@ def bounded(value, depth=0, budget=None):
     return value
 
 
-def parse_json(raw):
+def parse_json(raw, budget=None):
+    if budget:
+        budget.charge(max(1, len(raw) // 32), len(raw))
     return bounded(json.loads(raw.decode("utf-8"), object_pairs_hook=pairs,
                               parse_constant=reject_constant))
 
@@ -83,26 +105,34 @@ UniqueLoader.add_constructor(
     yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
 
 
-def parse_yaml(raw):
+def parse_yaml(raw, budget=None):
+    if budget:
+        budget.charge(max(1, len(raw) // 16), len(raw))
     text = raw.decode("utf-8")
     count = 0
     for token in yaml.scan(text):
         count += 1
-        if count > 200000 or isinstance(token, (yaml.tokens.AliasToken,
-                                                yaml.tokens.AnchorToken,
-                                                yaml.tokens.TagToken)):
-            raise ValueError("Unsupported YAML alias, anchor, tag or complexity")
+        if budget:
+            budget.charge()
+        if count > 200000:
+            raise WorkLimit("YAML token limit exceeded")
+        if isinstance(token, (yaml.tokens.AliasToken, yaml.tokens.AnchorToken, yaml.tokens.TagToken)):
+            raise UnsupportedData("Unsupported YAML alias, anchor or explicit tag")
     return bounded(yaml.load(text, Loader=UniqueLoader))
 
 
-def parse_data(path, raw):
+def parse_data(path, raw, budget=None):
     try:
-        return parse_json(raw) if path.endswith(".json") else parse_yaml(raw)
-    except (ValueError, UnicodeError, RecursionError, yaml.YAMLError) as exc:
-        raise ValueError("Invalid or unsupported structured data") from exc
+        return parse_json(raw, budget) if path.endswith(".json") else parse_yaml(raw, budget)
+    except UnsupportedData:
+        raise
+    except RecursionError as exc:
+        raise WorkLimit("Parser depth limit exceeded") from exc
+    except (ValueError, UnicodeError, yaml.YAMLError) as exc:
+        raise ValueError("Invalid structured data") from exc
 
 
-def frontmatter(raw):
+def frontmatter(raw, budget=None):
     text = raw.decode("utf-8")
     lines = text.splitlines()
     if not lines or lines[0] != "---":
@@ -111,7 +141,7 @@ def frontmatter(raw):
         end = lines.index("---", 1)
     except ValueError as exc:
         raise ValueError("Unclosed frontmatter") from exc
-    data = parse_data("frontmatter.yaml", "\n".join(lines[1:end]).encode("utf-8"))
+    data = parse_data("frontmatter.yaml", "\n".join(lines[1:end]).encode("utf-8"), budget)
     if not isinstance(data, dict):
         raise ValueError("Frontmatter must be a mapping")
     return data, "\n".join(lines[end + 1:]), end + 1
