@@ -308,6 +308,48 @@
     "contract_set_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "role_confirmation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "role": {
+              "enum": [
+                "ordinary",
+                "creator",
+                "validator",
+                "evaluator",
+                "updater",
+                "installer",
+                "workflow"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "evidence": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
+              }
+            }
+          },
+          "required": [
+            "role",
+            "reason",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [

@@ -38,6 +38,16 @@ def unknown(reason, evidence=(), code="unavailable"):
     return outcome(UNKNOWN, reason, evidence, code)
 
 
+def composite(parts, reason):
+    """Retain independently observable propositions, including known defects."""
+    states = {p["status"] for p in parts}
+    status = FAIL if FAIL in states else PART if PART in states else UNKNOWN if UNKNOWN in states else OK
+    ordered = sorted(parts, key=lambda p: {FAIL:0, PART:1, UNKNOWN:2, OK:3}[p["status"]])
+    result = outcome(status, reason, [e for p in ordered for e in p["evidence"]])
+    result["parts"] = parts
+    return result
+
+
 def reference_result(inv, executable=None):
     """Only caller-selected trusted installed executable; run on isolated bytes."""
     result = dict(status="unavailable", detail="No authorized trusted skills-ref executable selected.",
@@ -106,15 +116,21 @@ def external_metadata(data, name):
     return errors
 
 
+MAX_LINK_EXAMPLES = 8  # per diagnostic class; scanning is bounded separately
+
+
 def links(inv, required_paths=(), budget=None):
     """Check literal inline Markdown links, excluding fenced examples."""
-    defects = []
+    defects = {}
     complete = True
     required_paths = set(required_paths)
     def issue(path, location, detail, code=None):
-        # Procedure links and explicit resource paths are conservatively material.
+        # Separate the bounded evidence sample from the total observed count.
         kind = code or ("procedure_reference_missing" if path == "SKILL.md" else "ancillary_reference_missing")
-        defects.append(dict(code=kind, evidence=ev(location, detail)))
+        group = defects.setdefault(kind, dict(count=0, evidence=[]))
+        group["count"] += 1
+        if len(group["evidence"]) < max(1, MAX_LINK_EXAMPLES):
+            group["evidence"].append(ev(location, detail))
     for path, raw in sorted(inv.files.items()):
         if not path.endswith(".md"):
             continue
@@ -130,6 +146,11 @@ def links(inv, required_paths=(), budget=None):
             continue
         fence = None
         for line_no, line in enumerate(text.splitlines(), 1):
+            if budget:
+                try:
+                    budget.charge()
+                except WorkLimit:
+                    return defects, False
             if len(line) > 8192:
                 complete = False
                 continue  # Bound supported literal-link scanning; do not claim coverage.
@@ -145,6 +166,11 @@ def links(inv, required_paths=(), budget=None):
                 continue
             line = re.sub(r"\x60[^\x60]*\x60", "", line)
             for match in re.finditer(r"\[[^\[\]\n]+\]\(([^)\n]+)\)", line):
+                if budget:
+                    try:
+                        budget.charge()
+                    except WorkLimit:
+                        return defects, False
                 target = match.group(1).strip()
                 if target.startswith("<") and ">" in target:
                     target = target[1:target.index(">")]
@@ -168,9 +194,7 @@ def links(inv, required_paths=(), budget=None):
                               "required_reference_missing" if resolved in required_paths else None)
                 except (ValueError, UnicodeError):
                     issue(path, loc, "Malformed literal Markdown link")
-                if len(defects) >= 64:
-                    return defects, False
-    return defects[:64], complete
+    return defects, complete
 
 
 def dependencies(manifest, request, identity, budget=None):
@@ -335,12 +359,14 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
         else:
             pointer, source, loc = default, "package", default
         if pointer is None:
-            return None, "absent", ev(loc, "Evidence explicitly declared absent.", source)
+            if default in files:
+                return None, "conflict", ev(loc, "Absence declaration conflicts with conventional artifact in inventory.", source)
+            return None, "absent", ev(loc, "Separate artifact explicitly declared absent.", source)
         if (pointer.startswith("/") or "\\" in pointer or ":" in pointer or
                 any(p in ("", ".", "..") for p in pointer.split("/"))):
             return None, "unsupported", ev(loc, "External or unsafe evidence pointer not followed.", source)
         if pointer not in files:
-            return None, "missing" if key in explicit or handoff else "unknown", ev(loc, "Evidence path not in the hashed inventory.", source)
+            return pointer, "missing" if key in explicit or handoff else "unknown", ev(loc, "Evidence path not in the hashed inventory.", source)
         if not pointer.endswith((".json", ".yaml", ".yml")):
             return None, "unsupported", ev(pointer, "Alternative representation needs independent evidence; not parsed.")
         return pointer, "selected", ev(pointer, "Declared hashed evidence path.")
@@ -429,11 +455,16 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
         put("CON-006", check(True, "Manifest schema and duplicated discovery metadata agree.", "manifest.yaml"))
     if not manifest:
         limitations.append("No valid SEF manifest; selected audit standards still applied.")
-    try:
-        changelog = files.get("CHANGELOG.md", b"").decode("utf-8")
-        incidents = files.get("INCIDENTS.md", b"").decode("utf-8")
-    except UnicodeError:
-        changelog, incidents = "", ""
+    def record(path):
+        if path not in files:
+            return "", "missing"
+        try:
+            return files[path].decode("utf-8"), "readable"
+        except UnicodeError:
+            return "", "unsupported"
+
+    changelog, change_state = record("CHANGELOG.md")
+    incidents, incident_state = record("INCIDENTS.md")
     versions = re.findall(r"(?m)^#{1,4}\s+\[?([0-9][0-9A-Za-z.+-]*)\]?\s*(?:[—–-]\s*)?(\d{4}-\d{2}-\d{2})", changelog)
     def valid_date(value):
         try:
@@ -444,20 +475,41 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
                           and len({x for x, _ in versions}) == len(versions))
     raw_manifest = parsed.get("manifest.yaml")
     raw_version = raw_manifest.get("version") if isinstance(raw_manifest, dict) else None
-    if parse_state == "unsupported" or manifest_art["status"] == UNKNOWN:
-        put("FMT-003", unknown("Version agreement not assessable from unavailable metadata.", code="version_evidence_unavailable"))
+    version_parts = []
+    if parse_state != "valid":
+        version_parts.append(unknown("Discovery version unavailable.", [ev("SKILL.md", "Version not readable.")], "version_evidence_unavailable"))
+    elif not valid_version(v):
+        version_parts.append(check(False, "Discovery version absent or invalid.", "SKILL.md", "version_invalid"))
     else:
-        put("FMT-003", check(bool(valid_version(v) and raw_version == v and versions_valid and versions[0][0] == v),
-                             "Discovery version, manifest version and latest dated changelog must agree.", "CHANGELOG.md", "version_mismatch"))
-    if versions_valid and versions[-1][0] == "1.0.0" and incidents.strip():
-        put("MNT-001", check(True, "Initial version record and current incident tracker present; history authenticity requires review.", "CHANGELOG.md"))
+        version_parts.append(check(True, "Discovery version syntax valid.", "SKILL.md"))
+    if not isinstance(raw_manifest, dict) or parse_state != "valid":
+        version_parts.append(unknown("Manifest/discovery version comparison unavailable.",
+                                     [ev("manifest.yaml", "Version comparison unavailable.")], "version_evidence_unavailable"))
     else:
-        missing_records = []
-        if not versions_valid or versions[-1][0] != "1.0.0":
-            missing_records.append(ev("CHANGELOG.md", "Valid initial version entry missing."))
-        if not incidents.strip():
-            missing_records.append(ev("INCIDENTS.md", "Readable incident tracker missing."))
-        put("MNT-001", outcome(FAIL, "Initial record or incident tracker missing.", missing_records, "maintenance_record_missing"))
+        version_parts.append(check(valid_version(raw_version) and valid_version(v) and raw_version == v,
+                                   "Discovery and manifest version must agree.", "manifest.yaml", "version_mismatch"))
+    if change_state == "unsupported":
+        version_parts.append(unknown("Changelog text encoding unsupported.",
+                                     [ev("CHANGELOG.md", "Cannot read UTF-8 changelog.")], "record_encoding_unsupported"))
+    elif not versions_valid:
+        version_parts.append(check(False, "Valid dated changelog version record required.", "CHANGELOG.md", "version_record_invalid"))
+    elif parse_state != "valid":
+        version_parts.append(unknown("Latest changelog/discovery comparison unavailable.",
+                                     [ev("SKILL.md", "Discovery version unavailable.")], "version_evidence_unavailable"))
+    else:
+        version_parts.append(check(valid_version(v) and versions[0][0] == v,
+                                   "Latest dated changelog and discovery versions must agree.", "CHANGELOG.md", "version_mismatch"))
+    put("FMT-003", composite(version_parts, "Independent discovery, manifest and changelog version checks."))
+
+    initial = (unknown("Changelog encoding unsupported.", [ev("CHANGELOG.md", "Cannot read UTF-8.")], "record_encoding_unsupported")
+               if change_state == "unsupported" else
+               check(bool(versions_valid and versions[-1][0] == "1.0.0"),
+                     "Valid initial version record required; history authenticity requires review.",
+                     "CHANGELOG.md", "maintenance_record_missing"))
+    tracker = (unknown("Incident tracker encoding unsupported.", [ev("INCIDENTS.md", "Cannot read UTF-8.")], "record_encoding_unsupported")
+               if incident_state == "unsupported" else
+               check(bool(incidents.strip()), "Readable incident tracker required.", "INCIDENTS.md", "maintenance_record_missing"))
+    put("MNT-001", composite([initial, tracker], "Initial version and incident tracker assessed independently."))
     required = ("SKILL.md", "manifest.yaml", "CHANGELOG.md", "INCIDENTS.md")
     absent = [p for p in required if not files.get(p, b"").strip()]
     if absent:
@@ -471,29 +523,59 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     else:
         put("ARC-001", check(True, "Mandatory root artifacts and selected proposed evaluation evidence present.", "SKILL.md"))
     handoff = request.get("candidate_handoff")
-    handoff_ok = not handoff or (handoff["identity"] == identity and manifest is not None
-        and handoff["dependencies"] == manifest["dependencies"])
-    if parse_state == "unsupported":
-        put("CON-007", unknown("Content digest available, but identity metadata could not be parsed.", [ev("SKILL.md","Unsupported metadata.")], "identity_metadata_unavailable"))
+    identity_parts = [outcome(OK, "Complete canonical content identity computed.",
+                              [ev("package", "All regular-file bytes hashed.", "engine")])]
+    if parse_state != "valid":
+        identity_parts.append(unknown("Content digest available, discovery identity metadata unavailable.",
+                                      [ev("SKILL.md","Discovery metadata not assessable.")], "identity_metadata_unavailable"))
     else:
-        put("CON-007", check(bool(ascii_ok and observed_name == inv.root.name and valid_version(v) and handoff_ok),
-                         "Complete content hash computed; name/version, supplied handoff identity and dependencies must match.", "SKILL.md"))
+        identity_parts.append(check(bool(ascii_ok and observed_name == inv.root.name and valid_version(v)),
+                                    "Observed skill name, directory and version must agree.",
+                                    "SKILL.md", "identity_metadata_invalid"))
+    if handoff:
+        expected = handoff["identity"]
+        content_keys = ("algorithm","sha256","file_count","byte_count")
+        mismatches = [k for k in content_keys if expected[k] != identity[k]]
+        identity_parts.append(check(not mismatches,
+            "Handoff content assertions match." if not mismatches else "Handoff content differs: " + ", ".join(mismatches),
+            "candidate_handoff", "handoff_content_mismatch", "context"))
+        for key in ("name","version"):
+            if identity[key] is None:
+                identity_parts.append(unknown("Handoff " + key + " comparison unavailable.",
+                                             [ev("candidate_handoff", "Observed " + key + " unavailable.", "context")],
+                                             "handoff_metadata_unavailable"))
+            else:
+                identity_parts.append(check(expected[key] == identity[key],
+                    "Handoff " + key + " must match observed metadata.",
+                    "candidate_handoff", "handoff_metadata_mismatch", "context"))
+        if manifest is None:
+            identity_parts.append(unknown("Handoff dependency comparison unavailable: no validated manifest.",
+                                         [ev("manifest.yaml", "Dependency declarations unavailable.")],
+                                         "handoff_dependencies_unavailable"))
+        else:
+            identity_parts.append(check(handoff["dependencies"] == manifest["dependencies"],
+                                        "Handoff dependencies must match validated manifest declarations.",
+                                        "candidate_handoff", "handoff_dependencies_mismatch", "context"))
+    put("CON-007", composite(identity_parts, "Independent content, metadata and handoff identity comparisons."))
     shared = manifest["shared_resources"] if manifest else None
-    required_paths = [p for p, state, _ in selected.values() if p and state == "selected"]
+    required_paths = [p for p, state, _ in selected.values() if p and state in ("selected","missing")]
     required_paths += [x["path"] for x in shared or []]
     try:
         defects, links_complete = links(inv, required_paths, budget)
         if defects:
-            grouped = {}
-            for item in defects:
-                grouped.setdefault(item["code"], []).append(item["evidence"])
-            result = outcome(FAIL, "Unresolved or unsafe literal Markdown references.",
-                             [d["evidence"] for d in defects], "reference_defects")
-            result["parts"] = [outcome(FAIL, "Unresolved or unsafe literal Markdown reference.",
-                                       values, code) for code, values in grouped.items()]
+            parts = []
+            for code, group in sorted(defects.items()):
+                count = group["count"]
+                examples = group["evidence"]
+                part = outcome(FAIL, f"{count} observed reference defect(s) of this class; {len(examples)} example(s) retained.",
+                               examples, code)
+                part["diagnostic_count"] = count
+                part["omitted_count"] = count - len(examples)
+                parts.append(part)
             if not links_complete:
-                result["parts"].append(unknown("Additional reference scanning unassessed due to supported limits.", code="reference_scan_incomplete"))
-            put("FMT-006", result)
+                parts.append(unknown("Additional reference scanning unassessed due to supported limits.",
+                                     code="reference_scan_incomplete"))
+            put("FMT-006", composite(parts, "Literal reference defects by class; sample truncation does not truncate counts."))
         elif not links_complete:
             put("FMT-006", unknown("Literal reference scan incomplete due to supported limits.", code="reference_scan_incomplete"))
         else:
@@ -576,19 +658,59 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
         put("ARC-007", unknown("Shared resource declarations unavailable."))
         put("CON-011", unknown("Shared schema declarations unavailable."))
     put("RSK-004", design_art)
-    if design_art["status"] != OK or cases_art["status"] != OK:
-        candidates = [x for x in (design_art, cases_art) if x["status"] != OK]
-        result = dict(next((x for x in candidates if x["status"] == FAIL), candidates[0]))
-        result["parts"] = candidates
-        put("RSK-005", result)
-    else:
-        critical = bool(design["failure_consequences"] and design["permissions"]
-                        and design["design_approval"]
-                        and any(c["kind"] == "security" for c in cases["cases"])
-                        and any(c["kind"] == "safety" for c in cases["cases"]))
-        put("RSK-005", check(critical, "Critical design requires risk/permission/approval evidence and proposed safety/security scenarios.", design_path, "critical_design_missing"))
+    critical_parts = []
+    if design_art["status"] != OK:
+        critical_parts.append(design_art)
+    # A validly parsed but schema-invalid document can still establish a
+    # specific omission. Unknown representations cannot establish one.
+    raw_design = parsed.get(selected["design"][0])
+    if isinstance(raw_design, dict) and selected["design"][0] not in unsupported_paths:
+        def present_text(x):
+            return isinstance(x, str) and bool(x.strip())
+        def present_list(x):
+            return isinstance(x, list) and bool(x) and all(present_text(v) for v in x)
+        risk_present = present_text(raw_design.get("risk_rationale")) and present_list(raw_design.get("failure_consequences"))
+        critical_parts.append(check(risk_present, "Formal risk analysis and consequences required.",
+                                    design_path, "critical_risk_analysis_missing"))
+        critical_parts.append(check(present_list(raw_design.get("permissions")), "Explicit permissions required.",
+                                    design_path, "critical_permissions_missing"))
+        approval = raw_design.get("design_approval")
+        critical_parts.append(check(isinstance(approval, dict) and all(present_text(approval.get(k))
+                                    for k in ("authority","decision_ref","scope")),
+                                    "Explicit approval of design boundaries required.",
+                                    design_path, "critical_approval_missing"))
+    if cases_art["status"] != OK:
+        critical_parts.append(cases_art)
+    raw_cases = parsed.get(selected["evaluation"][0])
+    if isinstance(raw_cases, dict) and selected["evaluation"][0] not in unsupported_paths:
+        proposed = raw_cases.get("cases")
+        kinds_present = {c.get("kind") for c in proposed if isinstance(c, dict) and isinstance(c.get("kind"), str)} if isinstance(proposed, list) else set()
+        missing_kinds = {"positive_behavior","safety","security"} - kinds_present
+        critical_parts.append(check(not missing_kinds,
+            "Required behavioral/safety/security proposals present." if not missing_kinds else
+            "Required proposed case categories missing: " + ", ".join(sorted(missing_kinds)),
+            cases_path, "critical_proposed_cases_missing"))
+    if not critical_parts:
+        critical_parts.append(unknown("No assessable Critical design or evaluation evidence."))
+    put("RSK-005", composite(critical_parts, "Critical design and proposed evaluation obligations checked separately."))
+    raw_manifest = parsed.get("manifest.yaml")
+    declarations = raw_manifest.get("shared_resources") if isinstance(raw_manifest, dict) else None
+    declared_items = [x for x in declarations if isinstance(x, dict)] if isinstance(declarations, list) else []
+    has_declared_script = any(x.get("kind") == "script" for x in declared_items)
+    has_declared_schema = any(x.get("kind") == "schema" for x in declared_items)
+    present_scripts = any(p.startswith("scripts/") or p.endswith((".py", ".sh", ".js", ".ts", ".rb", ".ps1", ".bat")) for p in files)
+    present_schemas = any(p.endswith(".schema.json") for p in files)
+    design_declared = (request.get("evidence_paths", {}).get("design") is not None
+                       or (handoff is not None and handoff["design"] is not None))
+    design_supplied = design_declared or "design-spec.json" in files
     return dict(checks=checks, manifest=manifest, design=design, identity=identity,
                 official=official, agent_verdict=agent_verdict, limitations=limitations,
-                has_scripts=any(p.startswith("scripts/") or p.endswith((".py", ".sh", ".js", ".ts", ".rb", ".ps1", ".bat")) for p in files),
-                has_design=bool(design),
-                has_schema_files=any(p.endswith(".schema.json") for p in files))
+                has_scripts=True if present_scripts or has_declared_script else False if manifest else None,
+                has_design=design_supplied, design_selection=selected["design"][1],
+                has_schema_files=present_schemas, has_declared_schema=has_declared_schema,
+                has_declared_resources=bool(declared_items),
+                resource_facts=dict(declarations_valid=manifest is not None,
+                    script_declared=has_declared_script, script_present=present_scripts,
+                    schema_declared=has_declared_schema, schema_present=present_schemas,
+                    design_declared=design_declared, design_supplied=design_supplied,
+                    design_valid=design is not None))

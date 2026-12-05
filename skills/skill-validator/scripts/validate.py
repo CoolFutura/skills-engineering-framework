@@ -117,7 +117,7 @@ def run(request, resources, review=None, executable=None, budget=None):
 
 
 def verify_report(report, request, resources):
-    """Offline internal consistency check, not authenticity or evidence verification."""
+    """Verify selected offline bindings and producer-summary invariants; not unattended admission."""
     schemas, policy = resources["schemas"], resources["policy"]
     schemas.require("validation-request", request)
     schemas.require("validation-report", report)
@@ -138,6 +138,22 @@ def verify_report(report, request, resources):
         require(all(c[k] == rule[k] for k in ("rule_ids","type","stage","mandatory","non_derogable")),
                 "control metadata")
         states = {x["status"] for x in c["observations"]}
+        origins = {x["origin"] for x in c["observations"]}
+        if rule["condition"] == "always":
+            require(c["applicability"] == "applicable", "always-applicable control routed/excluded")
+        if rule["type"] == "lifecycle":
+            require(c["applicability"] == "routed", "lifecycle routing required")
+        if c["applicability"] == "applicable":
+            expected_origins = {"engine"} if rule["type"] == "deterministic" else {"reviewer"} if rule["type"] == "semantic" else {"engine","reviewer"}
+            role_conflict = c["id"] == "V-SEF-QUA-001" and origins == {"engine"} and states == {UNKNOWN} and all(o["code"] == "invalid_context" for o in c["observations"])
+            require(origins == expected_origins or role_conflict, "required observation origins")
+        else:
+            require(origins == {"routing"}, "non-applicable/unresolved observation origin")
+        for item in c["observations"]:
+            if "diagnostic_count" in item or "omitted_count" in item:
+                require("diagnostic_count" in item and "omitted_count" in item and item["diagnostic_count"] == len(item["evidence"]) + item["omitted_count"], "diagnostic count")
+            if item["origin"] == "reviewer" and item["status"] not in (UNKNOWN,NA):
+                require(report["review"]["status"] == "accepted", "reviewer observation without accepted review")
         known = "full" if FAIL in states else "partial" if PART in states else "none"
         if c["applicability"] in ("routed", "not_applicable"):
             require(states == {NA}, "excluded control observations")
@@ -179,6 +195,16 @@ def verify_report(report, request, resources):
     require(report["rubric"] == rubric, "rubric arithmetic")
     require(report["mandatory_summary"] == mandatory_summary(controls), "mandatory counts")
     format_status = by_id["V-SEF-FMT-001"]["status"]
+    official = report["official_reference"]
+    if official["status"] in ("passed","failed"):
+        require(official["returncode"] == (0 if official["status"] == "passed" else 1) and official["executable_sha256"] is not None, "official reference exit status")
+        require(report["identity"] is not None, "reference result without safe identity")
+    elif official["status"] == "unavailable":
+        require(official["returncode"] is None and official["executable_sha256"] is None, "unavailable reference metadata")
+    else:
+        require(official["returncode"] not in (0,1), "inconclusive reference exit status")
+    require(format_status != OK or official["status"] == "passed", "format pass without reference pass")
+    require(official["status"] != "failed" or format_status == FAIL, "reference failure not retained")
     agent = "passed" if format_status == OK else "failed" if format_status == FAIL else "inconclusive"
     identity_failure = "failed" if by_id["V-SEF-CON-007"]["status"] == FAIL else "inconclusive"
     info = dict(identity=report["identity"], agent_verdict=agent, identity_failure=identity_failure)
@@ -257,7 +283,7 @@ def review_template(report, policy):
                 policy_sha256=report["policy"]["sha256"], contract_set_sha256=report["contract_set_sha256"],
                 reviewer="REPLACE with independent reviewer identity", reviewer_relationship="unknown",
                 risk={k: dict(trigger="unknown", evidence=[], reason="Not assessed.")
-                      for k in policy["risk_triggers"]}, assessments={}, applicability={})
+                      for k in policy["risk_triggers"]}, assessments={}, applicability={}, role_confirmation=None)
 
 
 def main(argv=None):
@@ -278,7 +304,7 @@ def main(argv=None):
             if args.report is None or args.output or args.review or args.skills_ref:
                 raise ValueError("verify-report requires --request and --report only")
             verify_report(parse_json(read_input(args.report), budget), request, resources)
-            print("Report internally consistent; authenticity and evidence truth not verified.")
+            print("Selected bindings and arithmetic/observation invariants verified from supplied records; no freshness, authenticity or unattended admission assurance.")
             return 0
         if args.output is None or args.report is not None:
             raise ValueError("inspect/validate require --output, not --report")

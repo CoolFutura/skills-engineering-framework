@@ -479,8 +479,9 @@ class IntegrationTests(unittest.TestCase):
         pkg,req,_=self.candidate()
         review=self.review_for(req,"basic")
         review["applicability"]["V-SEF-RSK-004"]["decision"]="required"
+        review["assessments"]["V-SEF-RSK-004"] = dict(status=UNKNOWN, reason="Adequacy of inline detail not established", evidence=[])
         report,_=run(req,self.resources,review,self.tool)
-        self.assertEqual(self.by_control(report,"RSK-004")["status"],FAIL)
+        self.assertEqual(self.by_control(report,"RSK-004")["status"],UNKNOWN)
 
     def test_relative_request_never_reaches_inventory(self):
         pkg,req,path=self.candidate()

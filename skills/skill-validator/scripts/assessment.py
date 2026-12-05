@@ -134,6 +134,9 @@ def accept_review(review, schemas, inv, request, request_hash, policy_hash, poli
         if not set(review["applicability"]) <= condition_ids:
             raise ValueError("Unknown or nonconditional applicability control.")
         cache, budget = {}, budget or WorkBudget()
+        role_fact = review.get("role_confirmation")
+        if role_fact and not evidence_valid(role_fact["evidence"], inv, request, cache, budget):
+            raise ValueError("Role confirmation evidence not bound.")
         for fact in review["applicability"].values():
             if not evidence_valid(fact["evidence"], inv, request, cache, budget):
                 raise ValueError("Applicability evidence not bound.")
@@ -163,6 +166,7 @@ def classify(policy, manifest, review):
     minimum = 0
     resolved = True
     rationale, evidence, triggers = [], [], {}
+    supported = []
     for dimension, options in policy["risk_triggers"].items():
         fact = review["risk"].get(dimension) if review else None
         trigger = fact["trigger"] if fact else "unknown"
@@ -175,11 +179,20 @@ def classify(policy, manifest, review):
             minimum = max(minimum, level)
             rationale.append(dimension + ": " + trigger + " — " + fact["reason"][:1800])
             evidence.extend(fact["evidence"])
+            supported.append((dimension, level, fact))
     effective = TIERS[max(tier, minimum) if resolved else 2]
     if declared is None:
         assessment = unknown("No validated declared risk tier.")
     elif tier < minimum:
-        assessment = outcome(FAIL, "Declared tier is below a supported risk trigger.", evidence or [ev("manifest.yaml", "Declared tier too low.")])
+        decisive = [(dimension, fact) for dimension, level, fact in supported if level == minimum]
+        primary = [ev("manifest.yaml", "Declared tier " + declared + " is below " + TIERS[minimum] + ".")]
+        # Keep at least one source for every tied decisive dimension before
+        # adding further examples; unrelated lower-tier facts are not defect evidence.
+        decisive_evidence = primary + [fact["evidence"][0] for _,fact in decisive]
+        decisive_evidence += [e for _,fact in decisive for e in fact["evidence"][1:]]
+        assessment = outcome(FAIL, "Declared tier " + declared + " is below " + TIERS[minimum] +
+                             " triggered by " + ", ".join(d for d,_ in decisive) + ".",
+                             decisive_evidence, "underdeclared_risk")
     elif not resolved:
         assessment = unknown("Material risk triggers unresolved; Critical controls applied.")
     else:
@@ -217,7 +230,8 @@ def applicability_signal(control, info, risk, role):
     if condition in ("has_shared_resources", "has_shared_schemas"):
         manifest = info.get("manifest")
         if manifest is None:
-            return True if info.get("has_schema_files") else None, "Resource declarations unavailable."
+            return True if (info.get("has_schema_files") or info.get("has_declared_schema")
+                            or condition == "has_shared_resources" and info.get("has_declared_resources")) else None, "Resource declarations unavailable; positive inventory/declaration signals retained."
         items = manifest["shared_resources"]
         yes = (any(x["kind"] == "schema" for x in items) if condition == "has_shared_schemas"
                else bool(items)) or info.get("has_schema_files", False)
@@ -226,10 +240,10 @@ def applicability_signal(control, info, risk, role):
         floor = 2 if condition == "critical" else 1
         if TIERS.index(risk["known_minimum"]) >= floor:
             return True, "Declared or evidenced risk tier requires control."
+        if condition == "design_needed" and info.get("has_design"):
+            return True, "Design evidence declared or supplied independently of validity."
         if not risk["resolved"]:
             return None, "Risk unresolved: conservative controls required, applicability not established."
-        if condition == "design_needed" and info.get("has_design"):
-            return True, "Design evidence supplied; evaluate its quality."
         return False, "Resolved lower tier; review any additional design need."
     if condition == "sensitive_actions":
         t = risk["triggers"]
@@ -268,9 +282,11 @@ def applies(control, info, risk, role, review=None):
         return "unresolved", reason, evidence
     # Negative applicability must be explicitly evidenced and agree with all
     # available signals. Only a declared independent review may exclude.
-    role_confirmed = review.get("assessments", {}).get("V-SEF-QUA-001", {}).get("status") == OK
+    role_fact = review.get("role_confirmation") or {}
+    role_confirmed = (role_fact.get("role") == role and role is not None and bool(role_fact.get("evidence")))
+    role_sensitive = control["condition"] in ROLE_CONDITIONS or control["condition"] == "workflow_interface"
     if (fact.get("decision") == "not_required" and evidence and
-            review.get("reviewer_relationship") == "independent" and role_confirmed):
+            review.get("reviewer_relationship") == "independent" and (not role_sensitive or role_confirmed)):
         return "not_applicable", "Independent scoped evidence supports no obligation: " + fact["reason"], evidence
     return "unresolved", reason + " No supported non-applicability decision.", evidence
 
@@ -286,10 +302,14 @@ def combine(local, semantic):
 
 
 def observation(value, origin):
-    return dict(origin=origin, status=value["status"], code=value.get("code") or (
+    result = dict(origin=origin, status=value["status"], code=value.get("code") or (
         "semantic_defect" if value["status"] in (FAIL, PART) else
         "semantic_unassessed" if value["status"] == UNKNOWN else "semantic_verified"),
         reason=value["reason"][:4096], evidence=value["evidence"][:64])
+    for key in ("diagnostic_count","omitted_count","remediation"):
+        if key in value:
+            result[key] = value[key]
+    return result
 
 
 def leg_observations(value, origin):
@@ -298,6 +318,9 @@ def leg_observations(value, origin):
 
 def evaluate(policy, info, risk, risk_result, request, review):
     role, consistent = role_of(info.get("manifest"), request)
+    confirmed = ((review or {}).get("role_confirmation") or {}).get("role")
+    if confirmed and role and confirmed != role:
+        consistent = False
     decisions = dict(info.get("checks", {}))
     decisions["V-SEF-RSK-001"] = risk_result
     results = []
@@ -327,6 +350,12 @@ def evaluate(policy, info, risk, risk_result, request, review):
         elif c["type"] == "hybrid":
             # Once evidence establishes a resource obligation, an explicit
             # empty declaration is a known missing pin, not a waived check.
+            if ident == "V-SEF-RSK-004" and risk["resolved"] and risk["effective"] == "basic" and not info.get("has_design"):
+                located = [e for e in sem["evidence"] if e["source"] == "package"]
+                if assessment and sem["status"] != UNKNOWN and located:
+                    local = outcome(OK, "Basic requires adequate detail, not a separate typed document; located inline evidence will be judged semantically.", located, "basic_inline_evidence")
+                else:
+                    local = unknown("Basic design detail requires located independent assessment; separate document absence is not a defect.", code="basic_detail_unassessed")
             if local.get("code") == "no_resource_declaration":
                 local = outcome(FAIL, "Applicable shared resource obligation has no declared pin.",
                                 local["evidence"], "missing_resource_pin")
@@ -337,6 +366,8 @@ def evaluate(policy, info, risk, risk_result, request, review):
         complete = all(x["status"] != UNKNOWN for x in obs)
         defect = "full" if any(x["status"] == FAIL for x in obs) else (
             "partial" if any(x["status"] == PART for x in obs) else "none")
+        for item in obs:
+            item["recommendation"] = observation_repair(item, c)
         results.append(dict(id=ident, rule_ids=c["rule_ids"], type=c["type"], stage=c["stage"],
                             mandatory=c["mandatory"], non_derogable=c["non_derogable"],
                             status=result["status"], reason=result["reason"][:4096],
@@ -345,6 +376,46 @@ def evaluate(policy, info, risk, risk_result, request, review):
                             source=source, applicability=app, applicability_evidence=app_evidence[:64],
                             assessment_complete=complete, known_defect=defect, observations=obs))
     return results
+
+
+REPAIR_BY_CODE = {
+    "dependency_incomplete": "Supply authorized catalog/dependency availability evidence and rerun the affected graph checks.",
+    "invalid_context": "Correct or clarify the caller-provided context before repeating the assessment.",
+    "applicability_unresolved": "Establish the actual need and scope with located independent evidence.",
+    "record_encoding_unsupported": "Provide a supported readable representation of the indicated record; do not edit unrelated records.",
+    "handoff_dependencies_unavailable": "Provide validated manifest dependency evidence; do not assume the handoff mismatches.",
+    "handoff_metadata_unavailable": "Provide readable discovery identity metadata and repeat this comparison.",
+    "handoff_content_mismatch": "Regenerate the handoff for the exact intended candidate or select the correct candidate.",
+    "handoff_metadata_mismatch": "Reconcile the asserted handoff field with the observed candidate metadata.",
+    "handoff_dependencies_mismatch": "Reconcile handoff dependencies with the actual manifest.",
+    "underdeclared_risk": "Raise the declared tier to the supported minimum, or substantiate a narrower risk with evidence.",
+    "risk_unresolved": "Resolve the remaining material risk dimensions with located evidence.",
+    "critical_risk_analysis_missing": "Complete the formal risk analysis and failure consequences in the selected design evidence.",
+    "critical_permissions_missing": "Specify explicit permissions in the selected design evidence.",
+    "critical_approval_missing": "Obtain and record explicit design-boundary approval; do not invent approval.",
+    "critical_proposed_cases_missing": "Add the missing proposed case categories to the selected evaluation evidence.",
+    "basic_detail_unassessed": "Locate sufficient Basic design detail in the procedure or another hashed document; review adequacy.",
+    "reference_scan_incomplete": "Repeat reference inspection under supported scan limits; do not discard observed defects.",
+    "reference_unavailable": "Provide a trusted supported pinned reference executable or retain an inconclusive format verdict.",
+    "missing_required_file": "Provide the indicated required artifact in the next candidate.",
+    "missing_required_evidence": "Supply the required evidence at an authorized hashed location.",
+    "evidence_location_unresolved": "Clarify the evidence path or representation; do not follow external content.",
+    "version_record_invalid": "Provide a valid dated version record in the changelog.",
+    "maintenance_record_missing": "Provide the indicated initial record or incident tracker; do not invent history.",
+}
+
+
+def observation_repair(obs, config):
+    if obs["status"] in (OK, NA):
+        return "No correction required for this observation."
+    if obs["origin"] == "reviewer" and obs["status"] in (FAIL, PART) and obs.get("remediation"):
+        return obs["remediation"]
+    if obs["code"] in REPAIR_BY_CODE:
+        return REPAIR_BY_CODE[obs["code"]]
+    if obs["status"] == UNKNOWN:
+        return ("Complete independent review of this control with located evidence." if obs["origin"] == "reviewer"
+                else "Supply or recover evidence for this unassessed proposition and repeat the check.")
+    return config["remediation"]
 
 
 def findings(policy, rules, controls):
@@ -368,7 +439,7 @@ def findings(policy, rules, controls):
                                normative_strength=rule["strength"],
                                location=evidence[0]["location"] if evidence else "unavailable",
                                evidence=evidence, problem=obs["reason"], severity_reason=severity_reason,
-                               recommendation=c["remediation"], kind=kind, origin=obs["origin"],
+                               recommendation=obs.get("recommendation") or observation_repair(obs, config), kind=kind, origin=obs["origin"],
                                observation_code=obs["code"], limitations=(
                                    ["Missing evidence; this is not proof of noncompliance."] if kind == "evidence_gap"
                                    else ["Other observation(s) remain unassessed."] if not c["assessment_complete"] else [])))
@@ -467,11 +538,12 @@ def verdicts(policy, info, controls, fs, risk, review_info, score_ok, coverage_o
          and review_info.get("relationship") == "independent" else "inconclusive",
          "Reviewer must declare independence from authorship; declaration is not authenticated.")
     required = [c for c in controls if c["mandatory"] and c["status"] != NA]
+    summary = mandatory_summary(controls)
     gate("mandatory_coverage", "passed" if all(is_complete(c) for c in required) else "inconclusive",
-         "100% of applicable mandatory controls assessed.")
+         f"Required: 100% of applicable mandatory controls assessed. Observed: {summary['assessed']}/{summary['applicable']}.")
     gate("mandatory_compliance", "failed" if any(c["status"] in (FAIL, PART) for c in required)
          else "inconclusive" if any(not is_complete(c) for c in required) else "passed",
-         "Every applicable mandatory control fully compliant.")
+         f"Required: every applicable mandatory control fully compliant. Observed: {summary['compliant']}/{summary['applicable']}.")
     bad = [f for f in fs if f["severity"] in ("blocker", "major")]
     gate("findings", "failed" if any(defect_finding(f) for f in bad)
          else "inconclusive" if bad else "passed", "No unresolved Blocker or Major; no waivers.")

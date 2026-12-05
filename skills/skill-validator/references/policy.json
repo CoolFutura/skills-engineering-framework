@@ -2249,9 +2249,9 @@
       "non_derogable": true,
       "expected_evidence": "Design specification and evaluation recommendation",
       "criteria": {
-        "compliant": "Written design present; Standard evaluation recommendation explicit",
-        "partially_compliant": "Design thin or recommendation omitted",
-        "non_compliant": "Required written design missing"
+        "compliant": "Adequate Basic detail as needed, or written Standard/Critical design specification; Standard behavioral evaluation recommendation explicit.",
+        "partially_compliant": "Known design detail or recommendation deficient.",
+        "non_compliant": "Required written design missing for Standard/Critical, or independently established inadequate Basic detail."
       },
       "severity": {
         "non_compliant": "major",
@@ -2433,10 +2433,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2450,10 +2450,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2467,10 +2467,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2484,10 +2484,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2500,10 +2500,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2516,10 +2516,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2534,10 +2534,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2551,10 +2551,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2568,10 +2568,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2585,10 +2585,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2602,10 +2602,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2620,10 +2620,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2641,10 +2641,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2658,10 +2658,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2674,10 +2674,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2691,10 +2691,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2707,10 +2707,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2725,10 +2725,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2743,10 +2743,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2761,10 +2761,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     },
@@ -2779,10 +2779,10 @@
       ],
       "aggregation": "all_applicable_controls",
       "criteria": {
-        "compliant": "All applicable associated controls are compliant.",
-        "partially_compliant": "All are assessed, none non-compliant, and at least one is partially compliant.",
-        "non_compliant": "At least one applicable associated control is non-compliant, including when other controls remain unassessed. Coverage requires every applicable associated control assessed.",
-        "not_assessed": "No known noncompliance and at least one applicable associated control is unassessed.",
+        "compliant": "All applicable associated controls are compliant and completely assessed. Full credit and assessed coverage.",
+        "partially_compliant": "At least one known partial defect and no known full noncompliance. Complete assessment earns 0.5 credit and coverage; incomplete assessment earns zero credit and no coverage.",
+        "non_compliant": "At least one known full defect, including when other observations are unassessed. Zero credit; assessed coverage only when all applicable observations are complete.",
+        "not_assessed": "No known partial or full defect, and at least one applicable observation is unassessed. Zero credit and no coverage.",
         "not_applicable": "All associated controls are objectively out of scope."
       }
     }

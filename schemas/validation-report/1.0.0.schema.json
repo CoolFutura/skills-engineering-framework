@@ -342,6 +342,24 @@
                     "$ref": "https://schemas.sef.invalid/common/1.0.0#/$defs/evidence"
                   },
                   "maxItems": 64
+                },
+                "recommendation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "remediation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "diagnostic_count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "omitted_count": {
+                  "type": "integer",
+                  "minimum": 0
                 }
               },
               "required": [
@@ -349,7 +367,8 @@
                 "status",
                 "code",
                 "reason",
-                "evidence"
+                "evidence",
+                "recommendation"
               ],
               "additionalProperties": false
             },

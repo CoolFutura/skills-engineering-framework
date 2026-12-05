@@ -113,6 +113,7 @@ def synthetic_review(template, policy, tier):
     elif tier == "critical":
         k = "external_effects"
         template["risk"][k]["trigger"] = policy["risk_triggers"][k]["critical"][0]
+    template["role_confirmation"] = dict(role="ordinary", reason="Stipulated ordinary fixture responsibilities", evidence=evidence)
     template["applicability"] = {
         ident: dict(decision="not_required", reason="Hand-authored ordinary fixture has no such obligation.", evidence=evidence)
         for ident in expected_out_of_scope(tier) - {"V-SEF-"+x for x in LIFECYCLE_OUT_OF_SCOPE}}
