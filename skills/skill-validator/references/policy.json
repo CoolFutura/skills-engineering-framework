@@ -97,7 +97,7 @@
       "expected_evidence": "SKILL.md metadata; pinned external specification; reference tool outcome when available",
       "criteria": {
         "compliant": "Local Agent Skills fields valid and actual reference check has no known failure",
-        "partially_compliant": "Local subset valid but external check unavailable; disclose separately",
+        "partially_compliant": "Only a known partial format defect; unavailable external verification is not_assessed, not a partial defect.",
         "non_compliant": "Malformed or incompatible mandatory external fields"
       },
       "severity": {
@@ -220,7 +220,21 @@
         "partially_compliant": "minor",
         "not_assessed": "observation"
       },
-      "remediation": "Repair local paths and identify relevant sections."
+      "remediation": "Repair local paths and identify relevant sections.",
+      "severity_overrides": {
+        "escaping_reference": {
+          "severity": "major",
+          "reason": "Escaping path violates package isolation."
+        },
+        "required_reference_missing": {
+          "severity": "major",
+          "reason": "Explicitly declared evidence or resource path unavailable."
+        },
+        "procedure_reference_missing": {
+          "severity": "major",
+          "reason": "Unresolved direct procedure reference may prevent execution; treat as material pending review."
+        }
+      }
     },
     {
       "id": "V-SEF-FMT-007",
@@ -758,7 +772,7 @@
       ],
       "type": "semantic",
       "stage": "design",
-      "condition": "workflow",
+      "condition": "workflow_interface",
       "mandatory": true,
       "non_derogable": true,
       "expected_evidence": "Handoff contracts and failure propagation",
@@ -1607,12 +1621,12 @@
       "rule_ids": [
         "SEF-MNT-001"
       ],
-      "type": "deterministic",
+      "type": "hybrid",
       "stage": "structure",
       "condition": "always",
       "mandatory": true,
       "non_derogable": true,
-      "expected_evidence": "Manifest, changelog, incident tracker",
+      "expected_evidence": "Dated initial 1.0.0 record and present tracker; independent evidence of initial state and no invented history.",
       "criteria": {
         "compliant": "Initial 1.0.0 recorded; versions consistent and no fabricated history claimed",
         "partially_compliant": "Some initial records missing",
@@ -2167,7 +2181,7 @@
       "expected_evidence": "Risk trigger facts with evidence, computed highest tier, declared tier",
       "criteria": {
         "compliant": "All triggers supported; declared tier meets effective minimum",
-        "partially_compliant": "Material risk unknown; conservative tier used",
+        "partially_compliant": "Known partial classification defect; unresolved risk is not_assessed with conservative controls.",
         "non_compliant": "Declared tier below supported risk"
       },
       "severity": {
@@ -2230,7 +2244,7 @@
       ],
       "type": "hybrid",
       "stage": "structure",
-      "condition": "standard_plus",
+      "condition": "design_needed",
       "mandatory": true,
       "non_derogable": true,
       "expected_evidence": "Design specification and evaluation recommendation",

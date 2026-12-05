@@ -14,7 +14,7 @@ import uuid
 from assessment import accept_review, classify, evaluate, findings, scoring, verdicts, verify_policy
 from contracts import Schemas, canonical, parse_json, pretty, sha
 from inspect_package import inspect, unknown, outcome, FAIL, ev
-from safeio import absolute, content_digest, inventory, outside, read_input, write_new_directory, UnsafePackage
+from safeio import absolute, content_digest, inventory, outside, read_input, write_new_directory, UnsafePackage, InspectionUnavailable
 
 SKILL = Path(__file__).resolve().parent.parent
 PIN = "ec59739607e6044f452817ce110ab8ac8c9a5653"
@@ -73,6 +73,8 @@ def run(request, resources, review=None, executable=None):
         again = inventory(request["package_directory"])
         if again.sha256 != inv.sha256 or again.directories != inv.directories:
             inv, info = None, inspect_error(False)
+    except InspectionUnavailable:
+        inv, info = None, inspect_error(False)
     except UnsafePackage:
         inv, info = None, inspect_error(True)
     except OSError:
