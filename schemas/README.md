@@ -23,3 +23,7 @@ A request explicitly selects the audit baseline and carries a scoped catalog, or
 The report is authoritative JSON, with separate Agent Skills, SEF structural, design and global static verdicts. Markdown is derived from JSON. A positive static verdict is not a behavioral result or release approval. No waiver policy is implemented. No raw confidential evidence belongs in the report. Report identities and schema versions must be checked by future consumers.
 
 Only contracts needed for Phase 03 are defined. Evaluation execution/result, update, incident records, release decisions and the generated catalog's full contract remain their respective phase work.
+
+## Candidate refinements after independent review
+
+Inspection exchange is now centrally versioned. Each schema has a separate trusted pin; the bundle/report carry versions and byte digests. Semantic reviews additionally bind the trusted contract-set digest. Candidate handoff requires non-null skill name and valid version. A report consumer can run the offline verify-report command with the original request to recompute internal consistency (observations, findings, rubric, mandatory counts and gates). This does not establish provenance, authenticity, or the truth of source evidence. Further lifecycle-specific consumer contracts and trusted provenance remain required before automatic release workflow ingestion.

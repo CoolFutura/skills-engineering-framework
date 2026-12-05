@@ -16,7 +16,7 @@ from safeio import inventory, UnsafePackage
 from contracts import parse_data, canonical, sha, Schemas, WorkBudget, WorkLimit
 from inspect_package import dependencies, reference_result, outcome, OK, FAIL, UNKNOWN, NA, PART
 from assessment import scoring, findings, verdicts, combine, evidence_valid
-from validate import load_resources, run, render, review_template
+from validate import load_resources, run, render, review_template, verify_report
 from validator_fixtures import TIERS, make_candidate, make_request, synthetic_review, write_json, expected_out_of_scope
 
 
@@ -161,7 +161,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_semantic_review_invalid_evidence_and_identity(self):
         pkg, req, _ = self.candidate()
-        for change in ("path", "line", "context", "owner", "placeholder", "policy", "request", "package", "na"):
+        for change in ("path", "line", "context", "owner", "placeholder", "policy", "request", "package", "contract_set", "na"):
             with self.subTest(change=change):
                 review = self.review_for(req, "basic")
                 a = review["assessments"]["V-SEF-FMT-004"]
@@ -175,7 +175,7 @@ class IntegrationTests(unittest.TestCase):
                     review["assessments"]["V-SEF-CON-007"] = a
                 elif change == "placeholder":
                     review["reviewer"] = "REPLACE with independent reviewer identity"
-                elif change in ("policy", "request", "package"):
+                elif change in ("policy", "request", "package", "contract_set"):
                     review[change + "_sha256"] = "0" * 64
                 else:
                     a["status"] = NA
@@ -521,6 +521,77 @@ class IntegrationTests(unittest.TestCase):
         gap=next(f for f in report["findings"] if f["control_id"]==c["id"] and f["kind"]=="evidence_gap")
         self.assertEqual((gap["location"],gap["evidence"][0]["source"]),("catalog","context"))
 
+
+    def test_consumer_rejects_inconsistent_report_and_incomplete_handoff(self):
+        pkg,req,path=self.candidate()
+        review=self.review_for(req,"basic")
+        report,_=run(req,self.resources,review,self.tool)
+        verify_report(report,req,self.resources)
+        for field in ("gate","verdict","coverage","mandatory","observation","contract"):
+            bad=copy.deepcopy(report)
+            if field=="gate":
+                bad["gates"][0]["passed"]=False
+            elif field=="verdict":
+                bad["verdicts"]["global"]="failed"
+            elif field=="coverage":
+                bad["rubric"]["coverage"]=0
+            elif field=="mandatory":
+                bad["mandatory_summary"]["assessed"]=0
+            elif field=="observation":
+                bad["controls"][0]["assessment_complete"]=False
+            else:
+                bad["contract_set_sha256"]="0"*64
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                verify_report(bad,req,self.resources)
+        handoff=dict(schema_version="1.0.0",identity=dict(report["identity"],version=None),
+                     source_identity=None,location=str(pkg),author="Fixture",
+                     design=None,evaluation="evals/cases.json",dependencies=[],permissions=[],limitations=[])
+        self.assertTrue(self.resources["schemas"].errors("candidate-handoff",handoff))
+        report_path=path.parent/"report.json"
+        write_json(report_path,report)
+        command=[sys.executable,"-I","-B",str(self.bundle/"scripts/validate.py"),
+                 "verify-report","--request",str(path),"--report",str(report_path)]
+        proc=subprocess.run(command,cwd=self.root,capture_output=True,text=True,timeout=60)
+        self.assertEqual(proc.returncode,0,proc.stderr)
+
+    def test_single_schema_can_be_pinned_independently(self):
+        import shutil
+        root=self.root/"schema-copy"
+        shutil.copytree(self.bundle/"resources/schemas",root)
+        original=self.resources["schemas"]
+        versions=dict(original.versions,inspection="1.1.0")
+        document=json.loads(original.raw["inspection"])
+        document["$id"]="https://schemas.sef.invalid/inspection/1.1.0"
+        document["properties"]["schema_version"]["const"]="1.1.0"
+        write_json(root/"inspection/1.1.0.schema.json",document)
+        updated=Schemas(root,versions=versions)
+        self.assertNotEqual(updated.set_sha256,original.set_sha256)
+        self.assertEqual(updated.pins["skill-manifest"],original.pins["skill-manifest"])
+        self.assertEqual(updated.versions["inspection"],"1.1.0")
+
+    def test_ambiguous_evidence_contract_does_not_crash(self):
+        pkg,req,_=self.candidate("standard")
+        req["evidence_paths"]["design"]="evals/cases.json"
+        review=self.review_for(req,"standard")
+        report,_=run(req,self.resources,review,self.tool)
+        self.assertEqual(self.by_control(report,"RSK-004")["status"],UNKNOWN)
+        self.assertEqual(self.by_control(report,"EVA-002")["status"],UNKNOWN)
+
+    def test_transitive_dependency_defect_points_to_context(self):
+        pkg,req,_=self.candidate()
+        manifest=json.loads((pkg/"manifest.yaml").read_bytes())
+        def dep(name):
+            return dict(name=name,version="1.0.0",required=True,reason="Fixture")
+        manifest["dependencies"]=[dep("other")]
+        write_json(pkg/"manifest.yaml",manifest)
+        req["catalog"]["entries"]=[dict(name="other",version="1.0.0",sha256="a"*64,
+                  description="Fixture",dependencies=[dep("missing")])]
+        review=self.review_for(req,"basic")
+        report,_=run(req,self.resources,review,self.tool)
+        fs=[f for f in report["findings"] if f["control_id"]=="V-SEF-ARC-004" and f["kind"]=="defect"]
+        self.assertEqual(fs[0]["location"],"catalog/entries/0")
+        self.assertEqual(fs[0]["evidence"][0]["source"],"context")
+
     def test_self_inspection(self):
         """Only deterministic evidence; no synthetic semantic review of actual Validator."""
         request = dict(schema_version="1.0.0", package_directory=str(self.bundle),
@@ -534,6 +605,9 @@ class IntegrationTests(unittest.TestCase):
         proc = self.cli("inspect", path, out, tool=bool(self.official))
         self.assertEqual(proc.returncode, 0, proc.stderr)
         report = self.report(out)
+        inspection=json.loads((out/"inspection.json").read_bytes())
+        self.resources["schemas"].require("inspection",inspection)
+        self.assertEqual(inspection["contract_set_sha256"],report["contract_set_sha256"])
         self.assertEqual(report["identity"]["sha256"], before)
         self.assertEqual(inventory(self.bundle).sha256, before)
         self.assertEqual(report["review"]["status"], "absent")

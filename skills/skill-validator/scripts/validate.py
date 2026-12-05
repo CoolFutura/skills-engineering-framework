@@ -11,9 +11,9 @@ from pathlib import Path
 import re
 import uuid
 
-from assessment import accept_review, classify, evaluate, findings, scoring, verdicts, verify_policy, mandatory_summary
+from assessment import accept_review, classify, evaluate, findings, scoring, verdicts, verify_policy, mandatory_summary, TIERS
 from contracts import Schemas, canonical, parse_json, pretty, sha, WorkLimit, WorkBudget
-from inspect_package import inspect, unknown, outcome, FAIL, ev
+from inspect_package import inspect, unknown, outcome, OK, PART, FAIL, UNKNOWN, NA, ev
 from safeio import absolute, content_digest, inventory, outside, read_input, write_new_directory, UnsafePackage, InspectionUnavailable
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -112,8 +112,79 @@ def run(request, resources, review=None, executable=None, budget=None):
                   review=review_info, risk=risk, controls=controls, findings=fs,
                   schemas=schemas.pins, contract_set_sha256=schemas.set_sha256,
                   rubric=rubric, mandatory_summary=mandatory_summary(controls), verdicts=decisions, gates=gates, limitations=limits)
-    schemas.require("validation-report", report)
+    verify_report(report, request, resources)
     return report, inv
+
+
+def verify_report(report, request, resources):
+    """Offline internal consistency check, not authenticity or evidence verification."""
+    schemas, policy = resources["schemas"], resources["policy"]
+    schemas.require("validation-request", request)
+    schemas.require("validation-report", report)
+    def require(condition, message):
+        if not condition:
+            raise ValueError("Inconsistent report: " + message)
+    require(report["schemas"] == schemas.pins and report["contract_set_sha256"] == schemas.set_sha256,
+            "contract pin set")
+    require(report["policy"] == dict(version=policy["version"], sha256=resources["policy_hash"],
+                                      request_sha256=sha(canonical(request))), "policy or request binding")
+    require(report["standards"] == dict(version=policy["standards_version"], revision=PIN,
+              registry_sha256=resources["registry_hash"], snapshot_sha256=resources["snapshot_hash"],
+              external_revision=EXTERNAL_PIN), "standards binding")
+    controls = report["controls"]
+    require([c["id"] for c in controls] == [c["id"] for c in policy["controls"]],
+            "control identity/order")
+    for c, rule in zip(controls, policy["controls"]):
+        require(all(c[k] == rule[k] for k in ("rule_ids","type","stage","mandatory","non_derogable")),
+                "control metadata")
+        states = {x["status"] for x in c["observations"]}
+        known = "full" if FAIL in states else "partial" if PART in states else "none"
+        if c["applicability"] in ("routed", "not_applicable"):
+            require(states == {NA}, "excluded control observations")
+            require((c["applicability"] == "routed") == (rule["type"] == "lifecycle"),
+                    "lifecycle routing")
+            require(c["applicability"] == "routed" or bool(c["applicability_evidence"]),
+                    "non-applicability evidence")
+            status = NA
+        elif c["applicability"] == "unresolved":
+            require(states == {UNKNOWN}, "unresolved applicability observations")
+            status = UNKNOWN
+        else:
+            require(NA not in states, "applicable control with excluded observation")
+            status = FAIL if FAIL in states else PART if PART in states else UNKNOWN if UNKNOWN in states else OK
+        require(c["status"] == status and c["known_defect"] == known
+                and c["assessment_complete"] == (UNKNOWN not in states), "observation aggregate")
+    by_id = {c["id"]: c for c in controls}
+    risk = report["risk"]
+    require(set(risk["triggers"]) == set(policy["risk_triggers"]), "risk dimensions")
+    levels = []
+    for dimension, trigger in risk["triggers"].items():
+        if trigger == "unknown":
+            continue
+        options = policy["risk_triggers"][dimension]
+        level = next((TIERS.index(t) for t, values in options.items() if trigger in values), None)
+        require(level is not None, "risk trigger")
+        levels.append(level)
+    floor = TIERS.index(risk["declared"]) if risk["declared"] in TIERS else 0
+    minimum = TIERS[max([floor] + levels)]
+    resolved = all(x != "unknown" for x in risk["triggers"].values())
+    require(risk["known_minimum"] == minimum and risk["resolved"] == resolved
+            and risk["effective"] == (minimum if resolved else "critical"), "risk aggregation")
+    review = report["review"]
+    if review["status"] == "accepted":
+        require(bool(review["reviewer"] and review["sha256"] and review["relationship"]), "review metadata")
+    expected_findings = findings(policy, resources["rules"], controls)
+    require(report["findings"] == expected_findings, "findings")
+    rubric, score_ok, coverage_ok = scoring(policy, controls, risk["effective"], request.get("minimum_quality"))
+    require(report["rubric"] == rubric, "rubric arithmetic")
+    require(report["mandatory_summary"] == mandatory_summary(controls), "mandatory counts")
+    format_status = by_id["V-SEF-FMT-001"]["status"]
+    agent = "passed" if format_status == OK else "failed" if format_status == FAIL else "inconclusive"
+    identity_failure = "failed" if by_id["V-SEF-CON-007"]["status"] == FAIL else "inconclusive"
+    info = dict(identity=report["identity"], agent_verdict=agent, identity_failure=identity_failure)
+    decisions, gates = verdicts(policy, info, controls, expected_findings, risk, review, score_ok, coverage_ok)
+    require(report["verdicts"] == decisions and report["gates"] == gates, "gate or verdict aggregation")
+    return report
 
 
 def escaped(value):
@@ -191,10 +262,11 @@ def review_template(report, policy):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("command", choices=["inspect", "validate"])
+    p.add_argument("command", choices=["inspect", "validate", "verify-report"])
     p.add_argument("--request", required=True, type=Path)
     p.add_argument("--review", type=Path)
-    p.add_argument("--output", required=True, type=Path, help="new directory, outside candidate")
+    p.add_argument("--output", type=Path, help="new directory, outside candidate (inspect/validate)")
+    p.add_argument("--report", type=Path, help="existing JSON report (verify-report only)")
     p.add_argument("--skills-ref", help="absolute path to trusted installed pinned reference tool")
     args = p.parse_args(argv)
     try:
@@ -202,6 +274,14 @@ def main(argv=None):
         budget = WorkBudget()
         request = resources["schemas"].require("validation-request", parse_json(read_input(args.request), budget))
         package = absolute(request["package_directory"])
+        if args.command == "verify-report":
+            if args.report is None or args.output or args.review or args.skills_ref:
+                raise ValueError("verify-report requires --request and --report only")
+            verify_report(parse_json(read_input(args.report), budget), request, resources)
+            print("Report internally consistent; authenticity and evidence truth not verified.")
+            return 0
+        if args.output is None or args.report is not None:
+            raise ValueError("inspect/validate require --output, not --report")
         output = outside(args.output, package)
         # Reject aliases even when the candidate itself has an unsafe symlink.
         outside(output.resolve(strict=False), package.resolve(strict=False))

@@ -109,6 +109,7 @@ def external_metadata(data, name):
 def links(inv, required_paths=(), budget=None):
     """Check literal inline Markdown links, excluding fenced examples."""
     defects = []
+    complete = True
     required_paths = set(required_paths)
     def issue(path, location, detail, code=None):
         # Procedure links and explicit resource paths are conservatively material.
@@ -118,7 +119,10 @@ def links(inv, required_paths=(), budget=None):
         if not path.endswith(".md"):
             continue
         if budget:
-            budget.charge(max(1, len(raw)//16), len(raw))
+            try:
+                budget.charge(max(1, len(raw)//16), len(raw))
+            except WorkLimit:
+                return defects, False
         try:
             text = raw.decode("utf-8")
         except UnicodeError:
@@ -126,6 +130,9 @@ def links(inv, required_paths=(), budget=None):
             continue
         fence = None
         for line_no, line in enumerate(text.splitlines(), 1):
+            if len(line) > 8192:
+                complete = False
+                continue  # Bound supported literal-link scanning; do not claim coverage.
             marker = re.match(r"^\s*(\x60{3,}|~{3,})", line)
             if marker:
                 mark = marker[1]
@@ -137,7 +144,7 @@ def links(inv, required_paths=(), budget=None):
             if fence:
                 continue
             line = re.sub(r"\x60[^\x60]*\x60", "", line)
-            for match in re.finditer(r"\[[^\]\n]+\]\(([^)\n]+)\)", line):
+            for match in re.finditer(r"\[[^\[\]\n]+\]\(([^)\n]+)\)", line):
                 target = match.group(1).strip()
                 if target.startswith("<") and ">" in target:
                     target = target[1:target.index(">")]
@@ -162,8 +169,8 @@ def links(inv, required_paths=(), budget=None):
                 except (ValueError, UnicodeError):
                     issue(path, loc, "Malformed literal Markdown link")
                 if len(defects) >= 64:
-                    return defects
-    return defects[:64]
+                    return defects, False
+    return defects[:64], complete
 
 
 def dependencies(manifest, request, identity, budget=None):
@@ -179,51 +186,68 @@ def dependencies(manifest, request, identity, budget=None):
                 unknown("Ambiguous catalog identity.", [ev("catalog", "Duplicate entries.", "context")], "invalid_context"))
     root = (manifest["name"], manifest["version"])
     collision = root in entries and entries[root]["sha256"] != identity["sha256"]
+    owners = {(e["name"], e["version"]): ("catalog/entries/" + str(n), "context")
+              for n, e in enumerate(catalog["entries"] if catalog else [])}
+    owners[root] = ("manifest.yaml", "package")
+    def edge(key, detail):
+        location, source = owners[key]
+        return ev(location, detail, source)
     entries[root] = manifest
     seen, visiting = set(), set()
     missing, invalid, partial = [], [], []
     resolved_versions = {}
-    stack = [(root, False)]
+    stack = [(root, False, root)]
     steps = 0
     while stack:
         steps += 1
-        if budget:
-            budget.charge()
+        try:
+            if budget:
+                budget.charge()
+        except WorkLimit:
+            partial.append(ev("catalog" if catalog else "manifest.yaml", "Dependency graph work budget exhausted.", "context" if catalog else "package"))
+            break
         if steps > 100000:
-            return unknown("Dependency traversal budget exceeded."), unknown("Catalog graph incomplete.")
-        key, leaving = stack.pop()
+            partial.append(ev("catalog" if catalog else "manifest.yaml", "Dependency traversal cap exceeded.", "context" if catalog else "package"))
+            break
+        key, leaving, via = stack.pop()
         if leaving:
             visiting.discard(key)
             seen.add(key)
             continue
         if key in visiting:
-            invalid.append("Reachable dependency cycle")
+            invalid.append(edge(via, "Reachable dependency cycle"))
             continue
         if key in seen:
             continue
         visiting.add(key)
         if key[0] in resolved_versions and resolved_versions[key[0]] != key[1]:
-            invalid.append("Competing transitive versions for a reachable skill")
+            invalid.append(edge(via, "Competing transitive versions for a reachable skill"))
         resolved_versions[key[0]] = key[1]
-        stack.append((key, True))
+        stack.append((key, True, via))
         ds = entries[key]["dependencies"]
         keys = [(d["name"], d["version"]) for d in ds]
         if len(set(keys)) != len(keys) or len({k[0] for k in keys}) != len(keys):
-            invalid.append("Duplicate or competing direct dependency declarations")
+            invalid.append(edge(key, "Duplicate or competing direct dependency declarations"))
+        if budget:
+            try:
+                budget.charge(len(ds))
+            except WorkLimit:
+                partial.append(edge(key, "Dependency edge budget exhausted."))
+                break
         for d in reversed(ds):
-            if budget:
-                budget.charge()
             child = (d["name"], d["version"])
             if child in entries:
-                stack.append((child, False))
+                stack.append((child, False, key))
             elif d["required"]:
-                (missing if complete else partial).append("Required dependency unresolved")
+                (missing if complete else partial).append(edge(key, "Required dependency unresolved"))
             elif not complete:
-                partial.append("Optional dependency availability unknown")
+                partial.append(edge(key, "Optional dependency availability unknown"))
     if invalid or missing:
-        deps = check(False, "; ".join(sorted(set(invalid + missing))), "manifest.yaml")
+        deps = outcome(FAIL, "Known reachable dependency defects.", invalid + missing, "dependency_defect")
+        if partial:
+            deps["parts"] = [dict(deps), unknown("Other reachable dependency evidence incomplete.", partial, "dependency_incomplete")]
     elif partial:
-        deps = unknown("Incomplete catalog prevents complete reachable dependency resolution.")
+        deps = unknown("Incomplete catalog or work budget prevents complete reachable dependency resolution.", partial, "dependency_incomplete")
     else:
         deps = check(True, "All declared reachable edges resolve or optional absence has a declared fallback; no reachable cycle in scope.", "manifest.yaml")
     if collision:
@@ -428,12 +452,20 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     if versions_valid and versions[-1][0] == "1.0.0" and incidents.strip():
         put("MNT-001", check(True, "Initial version record and current incident tracker present; history authenticity requires review.", "CHANGELOG.md"))
     else:
-        put("MNT-001", check(False, "Initial 1.0.0 record and readable incident tracker required.", "CHANGELOG.md", "maintenance_record_missing"))
+        missing_records = []
+        if not versions_valid or versions[-1][0] != "1.0.0":
+            missing_records.append(ev("CHANGELOG.md", "Valid initial version entry missing."))
+        if not incidents.strip():
+            missing_records.append(ev("INCIDENTS.md", "Readable incident tracker missing."))
+        put("MNT-001", outcome(FAIL, "Initial record or incident tracker missing.", missing_records, "maintenance_record_missing"))
     required = ("SKILL.md", "manifest.yaml", "CHANGELOG.md", "INCIDENTS.md")
     absent = [p for p in required if not files.get(p, b"").strip()]
     if absent:
-        put("ARC-001", outcome(FAIL, "Missing or empty mandatory root artifacts.",
-                               [ev(p, "Required artifact absent or empty.") for p in absent], "missing_required_file"))
+        result = outcome(FAIL, "Missing or empty mandatory root artifacts.",
+                         [ev(p, "Required artifact absent or empty.") for p in absent], "missing_required_file")
+        if cases_art["status"] != OK:
+            result["parts"] = [dict(result), cases_art]
+        put("ARC-001", result)
     elif cases_art["status"] != OK:
         put("ARC-001", cases_art)
     else:
@@ -450,7 +482,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     required_paths = [p for p, state, _ in selected.values() if p and state == "selected"]
     required_paths += [x["path"] for x in shared or []]
     try:
-        defects = links(inv, required_paths, budget)
+        defects, links_complete = links(inv, required_paths, budget)
         if defects:
             grouped = {}
             for item in defects:
@@ -459,7 +491,11 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
                              [d["evidence"] for d in defects], "reference_defects")
             result["parts"] = [outcome(FAIL, "Unresolved or unsafe literal Markdown reference.",
                                        values, code) for code, values in grouped.items()]
+            if not links_complete:
+                result["parts"].append(unknown("Additional reference scanning unassessed due to supported limits.", code="reference_scan_incomplete"))
             put("FMT-006", result)
+        elif not links_complete:
+            put("FMT-006", unknown("Literal reference scan incomplete due to supported limits.", code="reference_scan_incomplete"))
         else:
             put("FMT-006", check(True, "Literal local Markdown links resolve; dynamic paths and loading strategy need review.", "SKILL.md"))
     except WorkLimit:
