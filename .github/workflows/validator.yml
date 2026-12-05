@@ -36,6 +36,9 @@ jobs:
         env:
           SEF_TEST_BUNDLE: ${{ runner.temp }}/skill-validator
           SEF_SELF_REPORT: ${{ runner.temp }}/validator-self-inspection
+      - run: python -B -m unittest discover -s tests -p 'test_validator_counter_review.py' -v
+        env:
+          SEF_TEST_BUNDLE: ${{ runner.temp }}/skill-validator
       - uses: actions/upload-artifact@v4
         with:
           name: validator-self-inspection-${{ matrix.python-version }}
