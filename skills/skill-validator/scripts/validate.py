@@ -11,8 +11,8 @@ from pathlib import Path
 import re
 import uuid
 
-from assessment import accept_review, classify, evaluate, findings, scoring, verdicts, verify_policy
-from contracts import Schemas, canonical, parse_json, pretty, sha
+from assessment import accept_review, classify, evaluate, findings, scoring, verdicts, verify_policy, mandatory_summary
+from contracts import Schemas, canonical, parse_json, pretty, sha, WorkLimit
 from inspect_package import inspect, unknown, outcome, FAIL, ev
 from safeio import absolute, content_digest, inventory, outside, read_input, write_new_directory, UnsafePackage, InspectionUnavailable
 
@@ -73,7 +73,7 @@ def run(request, resources, review=None, executable=None):
         again = inventory(request["package_directory"])
         if again.sha256 != inv.sha256 or again.directories != inv.directories:
             inv, info = None, inspect_error(False)
-    except InspectionUnavailable:
+    except (InspectionUnavailable, WorkLimit):
         inv, info = None, inspect_error(False)
     except UnsafePackage:
         inv, info = None, inspect_error(True)
@@ -106,7 +106,7 @@ def run(request, resources, review=None, executable=None):
                   policy=dict(version=policy["version"], sha256=resources["policy_hash"],
                               request_sha256=request_hash), official_reference=info["official"],
                   review=review_info, risk=risk, controls=controls, findings=fs,
-                  rubric=rubric, verdicts=decisions, gates=gates, limitations=limits)
+                  rubric=rubric, mandatory_summary=mandatory_summary(controls), verdicts=decisions, gates=gates, limitations=limits)
     schemas.require("validation-report", report)
     return report, inv
 
@@ -140,7 +140,10 @@ def render(report):
               "- Effective risk: " + report["risk"]["effective"],
               "- Score: " + number(r["score"]) + " / 100 (threshold " + number(r["threshold"]) + ")",
               "- Coverage: " + number(r["coverage"]) + "%",
-              f"- Assessed weight: {r['assessed_weight']} / {r['applicable_weight']}", "", "## Gates", ""]
+              f"- Assessed weight: {r['assessed_weight']} / {r['applicable_weight']}",
+              f"- Mandatory controls assessed: {report['mandatory_summary']['assessed']} / {report['mandatory_summary']['applicable']}",
+              f"- Mandatory controls compliant: {report['mandatory_summary']['compliant']} / {report['mandatory_summary']['applicable']}",
+              f"- Mandatory unresolved applicability: {report['mandatory_summary']['unresolved_applicability']}", "", "## Gates", ""]
     lines += ["- " + escaped(g["id"]) + ": " + g["status"] + " — " + escaped(g["reason"]) for g in report["gates"]]
     lines += ["", "## Findings", ""]
     if not report["findings"]:
@@ -148,6 +151,7 @@ def render(report):
     for f in report["findings"]:
         lines += ["### " + escaped(f["severity"].upper() + " — " + f["control_id"]), "",
                   "- Rule: " + escaped(", ".join(f["rule_ids"]) + " (" + f["normative_strength"] + ")"),
+                  "- Type: " + escaped(f["kind"] + " / " + f["origin"] + " / " + f["observation_code"]),
                   "- Location: " + escaped(f["location"]),
                   "- Problem: " + escaped(f["problem"]),
                   "- Severity rationale: " + escaped(f["severity_reason"]),
@@ -155,10 +159,10 @@ def render(report):
         lines += ["- Evidence: " + escaped(e["location"] + " — " + e["detail"]) for e in f["evidence"]]
         lines += ["- Limitation: " + escaped(x) for x in f["limitations"]]
         lines.append("")
-    lines += ["## All controls", "", "| Control | Type | Result | Reason |",
-              "|---|---|---|---|"]
+    lines += ["## All controls", "", "| Control | Type | Applicability | Result | Complete | Defect | Reason |",
+              "|---|---|---|---|---|---|---|"]
     for c in report["controls"]:
-        lines.append("| " + " | ".join(escaped(str(c[k])) for k in ("id", "type", "status", "reason")) + " |")
+        lines.append("| " + " | ".join(escaped(str(c[k])) for k in ("id", "type", "applicability", "status", "assessment_complete", "known_defect", "reason")) + " |")
     lines += ["", "## Rubric criteria", "", "| Criterion | Weight | Result | Assessed |",
               "|---|---:|---|---|"]
     for c in r["criteria"]:
@@ -176,7 +180,7 @@ def review_template(report, policy):
                 policy_sha256=report["policy"]["sha256"],
                 reviewer="REPLACE with independent reviewer identity", reviewer_relationship="unknown",
                 risk={k: dict(trigger="unknown", evidence=[], reason="Not assessed.")
-                      for k in policy["risk_triggers"]}, assessments={})
+                      for k in policy["risk_triggers"]}, assessments={}, applicability={})
 
 
 def main(argv=None):

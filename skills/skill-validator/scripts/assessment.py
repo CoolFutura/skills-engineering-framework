@@ -4,7 +4,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from fractions import Fraction
 import re
 
-from contracts import canonical, sha
+from contracts import canonical, sha, WorkBudget, WorkLimit
 from inspect_package import OK, PART, FAIL, UNKNOWN, NA, outcome, check, unknown, ev
 
 TIERS = ("basic", "standard", "critical")
@@ -28,7 +28,7 @@ ROLE_CONDITIONS = {
     "updater": {"updater"}, "installer": {"installer"}, "workflow": {"workflow"},
 }
 SPECIAL = {"always", "has_scripts", "has_shared_resources", "has_shared_schemas",
-           "standard_plus", "critical", "sensitive_actions"}
+           "standard_plus", "design_needed", "critical", "sensitive_actions", "workflow_interface"}
 
 
 def verify_policy(policy, registry):
@@ -65,8 +65,11 @@ def verify_policy(policy, registry):
     return rules
 
 
-def evidence_valid(items, inv, request):
+def evidence_valid(items, inv, request, line_cache=None, budget=None):
+    line_cache = {} if line_cache is None else line_cache
+    budget = budget or WorkBudget()
     for item in items:
+        budget.charge()
         loc = item["location"]
         if item["source"] == "package":
             if loc in inv.files or loc in inv.directories:
@@ -75,7 +78,12 @@ def evidence_valid(items, inv, request):
             if not match or match[1] not in inv.files:
                 return False
             try:
-                count = len(inv.files[match[1]].decode("utf-8").splitlines())
+                path = match[1]
+                if path not in line_cache:
+                    raw = inv.files[path]
+                    budget.charge(max(1, len(raw)//16), len(raw))
+                    line_cache[path] = len(raw.decode("utf-8").splitlines())
+                count = line_cache[path]
                 start = int(match[2])
                 end = int(match[3] or match[2])
             except (ValueError, UnicodeError):
@@ -88,6 +96,8 @@ def evidence_valid(items, inv, request):
             if loc == "catalog" and request["catalog"] is not None:
                 continue
             if loc == "candidate_handoff" and request.get("candidate_handoff") is not None:
+                continue
+            if loc in ("evidence_paths/design", "evidence_paths/evaluation") and loc.split("/")[1] in request.get("evidence_paths", {}):
                 continue
             m = re.fullmatch(r"(context_notes|catalog/entries)/(0|[1-9][0-9]*)", loc)
             if not m:
@@ -117,14 +127,21 @@ def accept_review(review, schemas, inv, request, request_hash, policy_hash, poli
         known = {c["id"] for c in policy["controls"] if c["type"] in ("hybrid", "semantic")}
         if not set(review["assessments"]) <= known:
             raise ValueError("Review contains unknown or engine-owned control.")
+        condition_ids = {c["id"] for c in policy["controls"] if c["condition"] != "always" and c["type"] != "lifecycle"}
+        if not set(review["applicability"]) <= condition_ids:
+            raise ValueError("Unknown or nonconditional applicability control.")
+        cache, budget = {}, WorkBudget()
+        for fact in review["applicability"].values():
+            if not evidence_valid(fact["evidence"], inv, request, cache, budget):
+                raise ValueError("Applicability evidence not bound.")
         for assessment in review["assessments"].values():
             if assessment["status"] == NA:
                 raise ValueError("Only engine-established inapplicability is accepted.")
-            if not evidence_valid(assessment["evidence"], inv, request):
+            if not evidence_valid(assessment["evidence"], inv, request, cache, budget):
                 raise ValueError("Review evidence points outside authorized inventory or context.")
         for fact in review["risk"].values():
             if (fact["trigger"] != "unknown" and not fact["evidence"]
-                    or not evidence_valid(fact["evidence"], inv, request)):
+                    or not evidence_valid(fact["evidence"], inv, request, cache, budget)):
                 raise ValueError("Risk trigger requires valid located evidence.")
         info.update(status="accepted", reviewer=review["reviewer"], relationship=review["reviewer_relationship"],
                     detail="Review contract and evidence locations verified; reviewer relationship is asserted, not authenticated; semantic truth not independently proved.")
@@ -176,62 +193,97 @@ def role_of(manifest, request):
     return (None if role in (None, "unknown") else role), True
 
 
-def applies(control, info, risk, role):
+def applicability_signal(control, info, risk, role):
+    """Positive signals establish obligations, negative signals do not waive them."""
     condition = control["condition"]
     if condition.startswith("lifecycle:"):
-        return False, "Routed to " + condition.split(":", 1)[1] + "; outside static scope."
+        return "routed", "Routed to " + condition.split(":", 1)[1] + "; outside static scope."
     if condition == "always":
         return True, "Applies to every candidate."
     if condition in ROLE_CONDITIONS:
         if role is None:
-            return None, "Candidate role unresolved; cannot establish non-applicability."
-        return role in ROLE_CONDITIONS[condition], "Applicability determined by declared/requested role " + role + "."
+            return None, "Candidate role unresolved."
+        return role in ROLE_CONDITIONS[condition], "Declared/requested role: " + role + "; review actual responsibilities."
+    if condition == "workflow_interface":
+        return role == "workflow" if role else None, "Workflow-facing obligations depend on actual interfaces, not role alone."
     if condition == "has_scripts":
-        return info.get("has_scripts"), "Determined by complete script inventory."
+        return info.get("has_scripts"), "Executable resource inventory is a positive signal, not proof of no need."
     if condition in ("has_shared_resources", "has_shared_schemas"):
         manifest = info.get("manifest")
         if manifest is None:
-            return None, "Shared resource declarations unavailable."
+            return True if info.get("has_schema_files") else None, "Resource declarations unavailable."
         items = manifest["shared_resources"]
-        if condition == "has_shared_schemas":
-            yes = any(x["kind"] == "schema" for x in items) or info.get("has_schema_files", False)
-        else:
-            yes = bool(items) or info.get("has_schema_files", False)
-        return yes, "Determined by manifest pins and schema inventory."
-    if condition in ("standard_plus", "critical"):
-        floor = 1 if condition == "standard_plus" else 2
+        yes = (any(x["kind"] == "schema" for x in items) if condition == "has_shared_schemas"
+               else bool(items)) or info.get("has_schema_files", False)
+        return yes, "Declared or present resources are positive signals; need is independently reviewed."
+    if condition in ("standard_plus", "design_needed", "critical"):
+        floor = 2 if condition == "critical" else 1
         if TIERS.index(risk["known_minimum"]) >= floor:
             return True, "Declared or evidenced risk tier requires control."
         if not risk["resolved"]:
-            return None, "Risk unresolved: conservative controls required, but applicability not established."
-        return TIERS.index(risk["effective"]) >= floor, "Effective risk tier."
+            return None, "Risk unresolved: conservative controls required, applicability not established."
+        if condition == "design_needed" and info.get("has_design"):
+            return True, "Design evidence supplied; evaluate its quality."
+        return False, "Resolved lower tier; review any additional design need."
     if condition == "sensitive_actions":
         t = risk["triggers"]
-        yes = (t["external_effects"] not in ("none", "unknown")
-               or t["reversibility"] == "irreversible_or_costly_recovery"
-               or t["data_sensitivity"] == "sensitive_personal_secret_or_regulated"
-               or t["financial_exposure"] == "material_financial_exposure")
-        if yes:
-            return True, "Evidenced sensitive-effect trigger."
+        # All six dimensions can signal a material/sensitive action, including
+        # recoverable local writes, business impact and delegated autonomy.
+        basic = {"consequences":"low_impact", "reversibility":"read_only_or_trivially_reversible",
+                 "external_effects":"none", "data_sensitivity":"public_or_nonsensitive",
+                 "financial_exposure":"none_or_negligible", "autonomy":"bounded_user_supervised"}
+        if any(t[k] not in ("unknown", baseline) for k, baseline in basic.items()):
+            return True, "One or more risk dimensions indicate potentially sensitive effects."
         if not risk["resolved"]:
             return None, "Sensitive effects cannot be excluded; conservative controls required."
-        return False, "No supported sensitive-effect trigger."
+        return False, "No supported risk signal; independent review of actual actions still required."
     raise ValueError("Unknown applicability condition")
 
 
+def applies(control, info, risk, role, review=None):
+    signal, reason = applicability_signal(control, info, risk, role)
+    if signal == "routed":
+        return "routed", reason, []
+    if control["condition"] == "always":
+        return "applicable", reason, []
+    review = review or {}
+    fact = review.get("applicability", {}).get(control["id"], {})
+    assessment = review.get("assessments", {}).get(control["id"], {})
+    evidence = fact.get("evidence", [])
+    adverse = assessment.get("status") in (FAIL, PART)
+    # Required or adverse independent evidence cannot be erased by a narrower
+    # manifest, role, or inventory. Neither can a negative judgment erase a
+    # known positive signal.
+    if adverse:
+        return "applicable", "Reviewer identified an applicable defect; " + reason, (assessment.get("evidence", []) + evidence)[:64]
+    if signal is True or fact.get("decision") == "required":
+        return "applicable", reason + (" Independent evidence establishes need: " + fact["reason"] if fact.get("decision") == "required" else ""), evidence
+    if signal is None:
+        return "unresolved", reason, evidence
+    # Negative applicability must be explicitly evidenced and agree with all
+    # available signals. Only a declared independent review may exclude.
+    role_confirmed = review.get("assessments", {}).get("V-SEF-QUA-001", {}).get("status") == OK
+    if (fact.get("decision") == "not_required" and evidence and
+            review.get("reviewer_relationship") == "independent" and role_confirmed):
+        return "not_applicable", "Independent scoped evidence supports no obligation: " + fact["reason"], evidence
+    return "unresolved", reason + " No supported non-applicability decision.", evidence
+
+
 def combine(local, semantic):
-    # Known failure is never masked by missing evidence.
-    statuses = {local["status"], semantic["status"]}
-    if FAIL in statuses:
-        status = FAIL
-    elif UNKNOWN in statuses:
-        status = UNKNOWN
-    elif PART in statuses:
-        status = PART
-    else:
-        status = OK
-    return outcome(status, "Engine: " + local["reason"] + " | Review: " + semantic["reason"],
-                   local["evidence"] + semantic["evidence"])
+    states = {local["status"], semantic["status"]}
+    # A known shortfall never disappears when the other leg is unknown.
+    status = FAIL if FAIL in states else PART if PART in states else UNKNOWN if UNKNOWN in states else OK
+    result = outcome(status, "Engine: " + local["reason"] + " | Review: " + semantic["reason"],
+                     local["evidence"] + semantic["evidence"])
+    result["assessment_complete"] = UNKNOWN not in states
+    return result
+
+
+def observation(value, origin):
+    return dict(origin=origin, status=value["status"], code=value.get("code") or (
+        "semantic_defect" if value["status"] in (FAIL, PART) else
+        "semantic_unassessed" if value["status"] == UNKNOWN else "semantic_verified"),
+        reason=value["reason"][:4096], evidence=value["evidence"][:64])
 
 
 def evaluate(policy, info, risk, risk_result, request, review):
@@ -241,31 +293,47 @@ def evaluate(policy, info, risk, risk_result, request, review):
     results = []
     for c in policy["controls"]:
         ident = c["id"]
-        applicable, why = applies(c, info, risk, role)
+        app, why, app_evidence = applies(c, info, risk, role, review)
         assessment = (review or {}).get("assessments", {}).get(ident)
         local = decisions.get(ident, unknown("No safe deterministic result available."))
-        sem = assessment or unknown("No located semantic assessment supplied.")
+        sem = assessment or unknown("No located semantic assessment supplied.", code="semantic_unassessed")
         if not consistent and ident == "V-SEF-QUA-001":
-            local = check(False, "Requested role conflicts with manifest role.", "manifest.yaml")
-            result, source = local, "engine"
-        elif applicable is False:
-            result, source = outcome(NA, why), "routing"
-        elif applicable is None:
-            result, source = unknown(why), "routing"
+            local = unknown("Requested role conflicts with manifest role; clarify context.",
+                            [ev("role", "Conflicting request role.", "context")], "invalid_context")
+            result, source, obs = local, "engine", [observation(local, "engine")]
+        elif app in ("routed", "not_applicable"):
+            result, source = outcome(NA, why, app_evidence), "routing"
+            obs = [observation(result, "routing")]
+        elif app == "unresolved":
+            result, source = unknown(why, app_evidence, "applicability_unresolved"), "routing"
+            obs = [observation(result, "routing")]
         elif c["type"] == "deterministic":
-            result, source = local, "engine"
+            result, source, obs = local, "engine", [observation(local, "engine")]
+            if ident == "V-SEF-RSK-001" and not risk["resolved"] and local["status"] in (FAIL, PART):
+                obs.append(observation(unknown("Other material risk triggers remain unresolved.",
+                                               code="risk_unresolved"), "engine"))
         elif c["type"] == "semantic":
-            result, source = sem, "reviewer"
+            result, source, obs = sem, "reviewer", [observation(sem, "reviewer")]
         elif c["type"] == "hybrid":
-            result, source = combine(local, sem), "combined"
+            # Once evidence establishes a resource obligation, an explicit
+            # empty declaration is a known missing pin, not a waived check.
+            if local.get("code") == "no_resource_declaration":
+                local = outcome(FAIL, "Applicable shared resource obligation has no declared pin.",
+                                local["evidence"], "missing_resource_pin")
+            result, source, obs = combine(local, sem), "combined", [
+                observation(local, "engine"), observation(sem, "reviewer")]
         else:
             raise ValueError("Lifecycle control was not routed")
+        complete = all(x["status"] != UNKNOWN for x in obs)
+        defect = "full" if any(x["status"] == FAIL for x in obs) else (
+            "partial" if any(x["status"] == PART for x in obs) else "none")
         results.append(dict(id=ident, rule_ids=c["rule_ids"], type=c["type"], stage=c["stage"],
                             mandatory=c["mandatory"], non_derogable=c["non_derogable"],
-                            status=result["status"], reason=result["reason"],
+                            status=result["status"], reason=result["reason"][:4096],
                             evidence=result["evidence"][:64], remediation=(
                                 assessment.get("remediation", c["remediation"]) if assessment else c["remediation"]),
-                            source=source))
+                            source=source, applicability=app, applicability_evidence=app_evidence[:64],
+                            assessment_complete=complete, known_defect=defect, observations=obs))
     return results
 
 
@@ -273,24 +341,40 @@ def findings(policy, rules, controls):
     mapping = {c["id"]: c for c in policy["controls"]}
     result = []
     for c in controls:
-        status = c["status"]
-        if status in (OK, NA):
-            continue
         rule = rules[c["rule_ids"][0]]
-        severity = mapping[c["id"]]["severity"][status]
-        # Literal broken references can be required despite FMT-006 being SHOULD.
-        # Escaping links and invalid resource targets are structural defects.
-        if (c["id"] == "V-SEF-FMT-006" and status == FAIL
-                and c["reason"].startswith("Engine: Broken/escaping literal Markdown links.")):
-            severity = "major"
-        result.append(dict(control_id=c["id"], rule_ids=c["rule_ids"], severity=severity,
-                           normative_strength=rule["strength"],
-                           location=c["evidence"][0]["location"] if c["evidence"] else "unavailable",
-                           evidence=c["evidence"], problem=c["reason"],
-                           severity_reason="Policy severity for " + status + "; requirement strength assessed separately.",
-                           recommendation=c["remediation"], limitations=(
-                               ["Missing evidence; this is not proof of noncompliance."] if status == UNKNOWN else [])))
+        config = mapping[c["id"]]
+        for obs in c["observations"]:
+            status = obs["status"]
+            if status in (OK, NA):
+                continue
+            kind = "evidence_gap" if status == UNKNOWN else "defect"
+            severity = config["severity"][status]
+            severity_reason = "Policy severity for " + status + "; requirement strength assessed separately."
+            override = config.get("severity_overrides", {}).get(obs["code"])
+            if override and kind == "defect":
+                severity, severity_reason = override["severity"], override["reason"]
+            evidence = obs["evidence"]
+            result.append(dict(control_id=c["id"], rule_ids=c["rule_ids"], severity=severity,
+                               normative_strength=rule["strength"],
+                               location=evidence[0]["location"] if evidence else "unavailable",
+                               evidence=evidence, problem=obs["reason"], severity_reason=severity_reason,
+                               recommendation=c["remediation"], kind=kind, origin=obs["origin"],
+                               observation_code=obs["code"], limitations=(
+                                   ["Missing evidence; this is not proof of noncompliance."] if kind == "evidence_gap"
+                                   else ["Other observation(s) remain unassessed."] if not c["assessment_complete"] else [])))
     return result
+
+
+def is_complete(c):
+    # Fallback supports simple arithmetic-only fixture inputs.
+    return c.get("assessment_complete", c["status"] != UNKNOWN)
+
+
+def mandatory_summary(controls):
+    required = [c for c in controls if c["mandatory"] and c["status"] != NA]
+    return dict(applicable=len(required), assessed=sum(is_complete(c) for c in required),
+                compliant=sum(c["status"] == OK and is_complete(c) for c in required),
+                unresolved_applicability=sum(c.get("applicability") == "unresolved" for c in required))
 
 
 def rounded(value):
@@ -306,7 +390,9 @@ def scoring(policy, controls, effective, minimum=None):
     applicable = assessed = 0
     earned = Fraction(0)
     for item in policy["criteria"]:
-        states = [by_id[i]["status"] for i in item["controls"] if by_id[i]["status"] != NA]
+        relevant = [by_id[i] for i in item["controls"] if by_id[i]["status"] != NA]
+        states = [c["status"] for c in relevant]
+        complete = bool(relevant) and all(is_complete(c) for c in relevant)
         if not states:
             state, reason = NA, "All associated controls explicitly out of scope."
         elif FAIL in states:
@@ -314,18 +400,21 @@ def scoring(policy, controls, effective, minimum=None):
         elif UNKNOWN in states:
             state, reason = UNKNOWN, "At least one applicable associated control is unassessed."
         elif PART in states:
-            state, reason = PART, "All assessed; at least one partially compliant."
+            state, reason = PART, "At least one known partial defect."
         else:
             state, reason = OK, "All applicable associated controls compliant."
         weight = item["weight"]
         if state != NA:
             applicable += weight
-            earned += weight * FACTORS[state]
-            if UNKNOWN not in states:
+            # Incomplete criteria earn zero even when a partial defect is known.
+            if complete:
+                earned += weight * FACTORS[state]
                 assessed += weight
+            else:
+                reason += " Incomplete assessment; zero credit and no coverage."
         criteria.append(dict(id=item["id"], dimension=item["dimension"], weight=weight,
                              controls=item["controls"], status=state, reason=reason,
-                             assessed=bool(states) and UNKNOWN not in states))
+                             assessed=complete))
     score = 100 * earned / applicable if applicable else None
     coverage = Fraction(100 * assessed, applicable) if applicable else None
     threshold = max(Fraction(policy["thresholds"][effective]), Fraction(str(minimum or 0)))
@@ -334,15 +423,19 @@ def scoring(policy, controls, effective, minimum=None):
     return rubric, score is not None and score >= threshold, coverage is not None and coverage >= 90
 
 
+def defect_finding(f):
+    return f.get("kind", "evidence_gap" if f.get("limitations") else "defect") == "defect"
+
+
 def stage_verdict(controls, fs, stage):
     ids = {c["id"] for c in controls if c["stage"] == stage}
     if any(f["control_id"] in ids and f["severity"] in ("blocker", "major")
-           and not f["limitations"] for f in fs):
+           and defect_finding(f) for f in fs):
         return "failed"
     if any(c["id"] in ids and c["mandatory"] and c["status"] in (FAIL, PART)
            for c in controls):
         return "failed"
-    if any(c["id"] in ids and c["mandatory"] and c["status"] == UNKNOWN for c in controls):
+    if any(c["id"] in ids and c["mandatory"] and c["status"] != NA and not is_complete(c) for c in controls):
         return "inconclusive"
     return "passed"
 
@@ -364,13 +457,13 @@ def verdicts(policy, info, controls, fs, risk, review_info, score_ok, coverage_o
          and review_info.get("relationship") == "independent" else "inconclusive",
          "Reviewer must declare independence from authorship; declaration is not authenticated.")
     required = [c for c in controls if c["mandatory"] and c["status"] != NA]
-    gate("mandatory_coverage", "passed" if all(c["status"] != UNKNOWN for c in required) else "inconclusive",
+    gate("mandatory_coverage", "passed" if all(is_complete(c) for c in required) else "inconclusive",
          "100% of applicable mandatory controls assessed.")
     gate("mandatory_compliance", "failed" if any(c["status"] in (FAIL, PART) for c in required)
-         else "inconclusive" if any(c["status"] == UNKNOWN for c in required) else "passed",
+         else "inconclusive" if any(not is_complete(c) for c in required) else "passed",
          "Every applicable mandatory control fully compliant.")
     bad = [f for f in fs if f["severity"] in ("blocker", "major")]
-    gate("findings", "failed" if any(not f["limitations"] for f in bad)
+    gate("findings", "failed" if any(defect_finding(f) for f in bad)
          else "inconclusive" if bad else "passed", "No unresolved Blocker or Major; no waivers.")
     gate("quality_coverage", "passed" if coverage_ok else "inconclusive", "At least 90% assessed weighted coverage.")
     gate("quality_score", "passed" if score_ok else "failed" if coverage_ok else "inconclusive",
