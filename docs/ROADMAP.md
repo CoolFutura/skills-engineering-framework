@@ -23,3 +23,7 @@ Phase 02 consolidation (prerequisite to phase 03): address snapshot path integri
 Define schemas before their producers/consumers; build shared primitives as needed rather than delaying prerequisites until later phases. Validator precedes Creator migration and Updater. Evaluation infrastructure follows because runtime testing is more complex. Manual import can provide evidence before automated adapter coverage is complete; mandatory Critical release tests cannot be skipped.
 
 Configure deterministic PR CI and human-review enforcement during implementation. Resolve deferred technical choices in reviewed changes and ADRs where architectural. No phase completion is inferred merely from generated files. No release or activation without its own authorization.
+
+## Phase 03 implementation candidate
+
+Validator source, central contracts, policy, build and deterministic tests are submitted for review. CI and independent review remain required; behavioral cases are proposed, not executed. No release or activation is authorized.
