@@ -483,7 +483,12 @@ class CounterReviewTests(unittest.TestCase):
                       "missing":("non_compliant","non_compliant","not_assessed")}[variant]
             for control,status in zip(("ARC-001","EVA-001","EVA-002"),expected):
                 obs=self.ir_engine(report,control)
-                self.assertEqual({o["status"] for o in obs},{status},(variant,control,obs))
+                states={o["status"] for o in obs}
+                aggregate="non_compliant" if "non_compliant" in states else "not_assessed" if "not_assessed" in states else "compliant"
+                self.assertEqual(aggregate,status,(variant,control,obs))
+                if variant=="assertion" and control=="EVA-002":
+                    self.assertTrue(any(o["code"]=="case_fields_invalid" for o in obs))
+                    self.assertIn("compliant",states)  # Independent readable ID check survives.
             if variant!="missing":
                 self.assertEqual(self.ctl(report,"CON-010")["status"],"non_compliant")
 

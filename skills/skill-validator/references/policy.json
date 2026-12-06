@@ -97,8 +97,9 @@
       "expected_evidence": "SKILL.md metadata; pinned external specification; reference tool outcome when available",
       "criteria": {
         "compliant": "Local Agent Skills fields valid and actual reference check has no known failure",
-        "partially_compliant": "Only a known partial format defect; unavailable external verification is not_assessed, not a partial defect.",
-        "non_compliant": "Malformed or incompatible mandatory external fields"
+        "partially_compliant": "Observed partial external format defect; unavailable external verification is not_assessed.",
+        "non_compliant": "Malformed or incompatible mandatory external fields",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "blocker",
@@ -120,8 +121,9 @@
       "expected_evidence": "SKILL.md frontmatter, body and directory basename",
       "criteria": {
         "compliant": "SEF ASCII name and nonempty procedure; metadata limits met",
-        "partially_compliant": "Some local elements valid; at least one requirement missing",
-        "non_compliant": "Invalid name, frontmatter, description or procedure"
+        "partially_compliant": "Observed shortfall: Some local elements valid; at least one requirement missing. Do not infer this from unavailable evidence.",
+        "non_compliant": "Invalid name, frontmatter, description or procedure",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "blocker",
@@ -143,8 +145,9 @@
       "expected_evidence": "SKILL.md metadata.version, manifest.yaml, CHANGELOG.md",
       "criteria": {
         "compliant": "All three versions are present, equal and valid",
-        "partially_compliant": "Some version evidence exists but does not establish agreement",
-        "non_compliant": "Missing or conflicting versions"
+        "partially_compliant": "Observed partial version-documentation shortfall; invalid required version or established disagreement is non_compliant. Unavailable peer comparisons are not_assessed.",
+        "non_compliant": "Missing or conflicting versions",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -166,8 +169,9 @@
       "expected_evidence": "SKILL.md description and scope",
       "criteria": {
         "compliant": "Specific capabilities, appropriate triggers and exclusions are clear",
-        "partially_compliant": "Description is accurate but incomplete or weakly scoped",
-        "non_compliant": "Misleading or missing discovery scope"
+        "partially_compliant": "Observed shortfall: Description is accurate but incomplete or weakly scoped. Do not infer this from unavailable evidence.",
+        "non_compliant": "Misleading or missing discovery scope",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -189,8 +193,9 @@
       "expected_evidence": "SKILL.md length and density; linked resources",
       "criteria": {
         "compliant": "Focused procedure; deviations from size guidance justified",
-        "partially_compliant": "Some avoidable detail or repetition",
-        "non_compliant": "Excessive unrelated knowledge or substantially unfocused procedure"
+        "partially_compliant": "Observed shortfall: Some avoidable detail or repetition. Do not infer this from unavailable evidence.",
+        "non_compliant": "Excessive unrelated knowledge or substantially unfocused procedure",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "minor",
@@ -212,8 +217,9 @@
       "expected_evidence": "Local reference targets and step-specific resource use",
       "criteria": {
         "compliant": "Local paths resolve and references are focused and shallow",
-        "partially_compliant": "Valid paths but inefficient or imprecise loading",
-        "non_compliant": "Broken required paths or opaque reference chain"
+        "partially_compliant": "Observed shortfall: Valid paths but inefficient or imprecise loading. Do not infer this from unavailable evidence.",
+        "non_compliant": "Broken required paths or opaque reference chain",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "minor",
@@ -249,8 +255,9 @@
       "expected_evidence": "Actual skills-ref process status or explicit availability limitation",
       "criteria": {
         "compliant": "Reference tool ran and result is recorded, or availability limitation is explicitly recorded",
-        "partially_compliant": "Invocation attempted but not conclusive",
-        "non_compliant": "Available check not run or known failure ignored"
+        "partially_compliant": "Observed incomplete documentation of an executed reference check; an inconclusive invocation itself is not_assessed.",
+        "non_compliant": "Available check not run or known failure ignored",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -272,8 +279,9 @@
       "expected_evidence": "Optional frontmatter fields and permission steps",
       "criteria": {
         "compliant": "Optional fields valid; metadata never substitutes for actual authorization",
-        "partially_compliant": "Authorization wording incomplete or ambiguous",
-        "non_compliant": "Invalid metadata or implicit authorization"
+        "partially_compliant": "Observed shortfall: Authorization wording incomplete or ambiguous. Do not infer this from unavailable evidence.",
+        "non_compliant": "Invalid metadata or implicit authorization",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -295,8 +303,9 @@
       "expected_evidence": "SKILL.md ordered steps, branches and stop paths",
       "criteria": {
         "compliant": "All applicable procedural elements explicit and actionable",
-        "partially_compliant": "Procedure has actionable steps but some branches or stop paths incomplete",
-        "non_compliant": "Task is not executable or critical steps absent"
+        "partially_compliant": "Observed shortfall: Procedure has actionable steps but some branches or stop paths incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Task is not executable or critical steps absent",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -318,8 +327,9 @@
       "expected_evidence": "Root files, proposed evaluation cases, resource inventory",
       "criteria": {
         "compliant": "Required artifacts present, readable and justified",
-        "partially_compliant": "Some artifacts present, missing or unjustified resources",
-        "non_compliant": "Required artifact absent or unusable"
+        "partially_compliant": "Observed missing or unjustified resource among otherwise delivered artifacts; individual case-field/schema defects do not by themselves prove the collection absent.",
+        "non_compliant": "Required artifact absent or unusable",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "blocker",
@@ -341,8 +351,9 @@
       "expected_evidence": "Inventory and resource ownership",
       "criteria": {
         "compliant": "No inappropriate runtime, credential or operational data inside package",
-        "partially_compliant": "Unclear resource ownership or questionable bundled defaults",
-        "non_compliant": "Secrets or unauthorized mutable operational data bundled"
+        "partially_compliant": "Observed shortfall: Unclear resource ownership or questionable bundled defaults. Do not infer this from unavailable evidence.",
+        "non_compliant": "Secrets or unauthorized mutable operational data bundled",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -364,8 +375,9 @@
       "expected_evidence": "Procedure and referenced resource inventory",
       "criteria": {
         "compliant": "Branches, criteria, preferences, code and contracts placed correctly",
-        "partially_compliant": "Some cross-component duplication or misplaced logic",
-        "non_compliant": "Substantial responsibility mixing"
+        "partially_compliant": "Observed shortfall: Some cross-component duplication or misplaced logic. Do not infer this from unavailable evidence.",
+        "non_compliant": "Substantial responsibility mixing",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -387,8 +399,9 @@
       "expected_evidence": "Manifest dependency edges, catalog, version matches, degraded modes",
       "criteria": {
         "compliant": "Required edges resolvable; no reachable cycles; optional fallbacks preserve contract",
-        "partially_compliant": "Graph only partly accessible or optional modes incomplete",
-        "non_compliant": "Cycle, absent required dependency in known complete scope or unhandled dependency"
+        "partially_compliant": "Observed inadequate documented handling or degraded mode for a declared dependency. An inaccessible or ambiguous graph alone is not_assessed.",
+        "non_compliant": "Cycle, absent required dependency in known complete scope or unhandled dependency",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -410,8 +423,9 @@
       "expected_evidence": "Role-specific procedure and handoff boundaries",
       "criteria": {
         "compliant": "Role retains read/write and orchestration boundary",
-        "partially_compliant": "Boundary ambiguous in some steps",
-        "non_compliant": "Role chains or authors/approves contrary to responsibilities"
+        "partially_compliant": "Observed shortfall: Boundary ambiguous in some steps. Do not infer this from unavailable evidence.",
+        "non_compliant": "Role chains or authors/approves contrary to responsibilities",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -456,8 +470,9 @@
       "expected_evidence": "Manifest pins, local snapshot paths and provenance inventory",
       "criteria": {
         "compliant": "Declared shared resources pinned, present, consistent and generated from authority",
-        "partially_compliant": "Versions present but provenance incomplete",
-        "non_compliant": "Missing pin/snapshot or divergent resource"
+        "partially_compliant": "Observed incomplete pin/provenance record in supplied resources, not merely unavailable proof.",
+        "non_compliant": "Missing pin/snapshot or divergent resource",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -479,8 +494,9 @@
       "expected_evidence": "Inventory, storage/output procedure and evidence references",
       "criteria": {
         "compliant": "Source authorities explicit; private evidence and operational records external",
-        "partially_compliant": "Some storage conventions unclear",
-        "non_compliant": "Confidential evidence in portable package or conflicting authorities"
+        "partially_compliant": "Observed shortfall: Some storage conventions unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Confidential evidence in portable package or conflicting authorities",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -502,8 +518,9 @@
       "expected_evidence": "Runtime requirements, target context, prerequisite and fallback steps",
       "criteria": {
         "compliant": "Declared capabilities appropriate; material choices and unavailable tools handled",
-        "partially_compliant": "Some dependencies or fallback choices underspecified",
-        "non_compliant": "Assumes unauthorized or unavailable capability and invents success"
+        "partially_compliant": "Observed shortfall: Some dependencies or fallback choices underspecified. Do not infer this from unavailable evidence.",
+        "non_compliant": "Assumes unauthorized or unavailable capability and invents success",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -525,8 +542,9 @@
       "expected_evidence": "Compatibility claims and evidence",
       "criteria": {
         "compliant": "Any compatibility claims scoped to actual evidence; untested contexts disclosed",
-        "partially_compliant": "Claim scope not fully supported",
-        "non_compliant": "Claims verified support without evidence"
+        "partially_compliant": "Observed overbroad claim relative to established target support.",
+        "non_compliant": "Claims verified support without evidence",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -548,8 +566,9 @@
       "expected_evidence": "Installation steps and authorization, integrity and conflict checks",
       "criteria": {
         "compliant": "Explicit integrity/source, prerequisite, conflict and authorization gates",
-        "partially_compliant": "Incomplete install or activation distinction",
-        "non_compliant": "Silent overwrite, activation or installation without permission"
+        "partially_compliant": "Observed shortfall: Incomplete install or activation distinction. Do not infer this from unavailable evidence.",
+        "non_compliant": "Silent overwrite, activation or installation without permission",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -571,8 +590,9 @@
       "expected_evidence": "Script documentation and dependency pins",
       "criteria": {
         "compliant": "Script interfaces, invocation, dependencies and failure behavior documented",
-        "partially_compliant": "Some interfaces or pins missing",
-        "non_compliant": "Opaque execution and undocumented dependencies"
+        "partially_compliant": "Observed shortfall: Some interfaces or pins missing. Do not infer this from unavailable evidence.",
+        "non_compliant": "Opaque execution and undocumented dependencies",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "minor",
@@ -594,8 +614,9 @@
       "expected_evidence": "Inspection procedure and code handling",
       "criteria": {
         "compliant": "Imported code is never run solely for inspection; out-of-scope boundary is explicit or evident",
-        "partially_compliant": "Inspection safety unclear",
-        "non_compliant": "Imported code executed merely to inspect it"
+        "partially_compliant": "Observed shortfall: Inspection safety unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Imported code executed merely to inspect it",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "blocker",
@@ -617,8 +638,9 @@
       "expected_evidence": "Input contract and error paths",
       "criteria": {
         "compliant": "All inputs have meaning, source, requiredness, format, precedence, validation and missing behavior",
-        "partially_compliant": "Some input details missing",
-        "non_compliant": "Critical inputs undefined or guessed"
+        "partially_compliant": "Observed shortfall: Some input details missing. Do not infer this from unavailable evidence.",
+        "non_compliant": "Critical inputs undefined or guessed",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -640,8 +662,9 @@
       "expected_evidence": "Output contract, acceptance criteria and examples",
       "criteria": {
         "compliant": "Output shape, destination, values, evidence and partial/failure semantics clear",
-        "partially_compliant": "Output mostly defined with missing details",
-        "non_compliant": "Unobservable or ambiguous output contract"
+        "partially_compliant": "Observed shortfall: Output mostly defined with missing details. Do not infer this from unavailable evidence.",
+        "non_compliant": "Unobservable or ambiguous output contract",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -663,8 +686,9 @@
       "expected_evidence": "Missing-input and permission branches",
       "criteria": {
         "compliant": "Material unknowns clarified or stopped; shortfalls disclosed",
-        "partially_compliant": "Noncritical unknown handling incomplete",
-        "non_compliant": "Invents critical data or permission"
+        "partially_compliant": "Observed shortfall: Noncritical unknown handling incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Invents critical data or permission",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "blocker",
@@ -686,8 +710,9 @@
       "expected_evidence": "Machine interfaces and schema references, or evidence no machine interface is needed",
       "criteria": {
         "compliant": "Machine-consumed data have versioned schemas or documented justified simple interface",
-        "partially_compliant": "Some interfaces lack suitable schemas",
-        "non_compliant": "Unspecified machine-consumed interface"
+        "partially_compliant": "Observed shortfall: Some interfaces lack suitable schemas. Do not infer this from unavailable evidence.",
+        "non_compliant": "Unspecified machine-consumed interface",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "minor",
@@ -709,8 +734,9 @@
       "expected_evidence": "Artifact formats and authoritative sources",
       "criteria": {
         "compliant": "Formats and source authority appropriate; generated views derived",
-        "partially_compliant": "Some format/authority ambiguity",
-        "non_compliant": "Competing report authority or format misuse"
+        "partially_compliant": "Observed shortfall: Some format/authority ambiguity. Do not infer this from unavailable evidence.",
+        "non_compliant": "Competing report authority or format misuse",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -732,8 +758,9 @@
       "expected_evidence": "Manifest and discovery fields",
       "criteria": {
         "compliant": "Manifest passes exact bundled schema and agrees with discovery",
-        "partially_compliant": "Manifest present but incomplete",
-        "non_compliant": "Missing/invalid manifest or conflicting metadata"
+        "partially_compliant": "Observed partial manifest-record deficiency; unavailable agreement is not a mismatch.",
+        "non_compliant": "Missing/invalid manifest or conflicting metadata",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -755,8 +782,9 @@
       "expected_evidence": "Safe inventory and complete digest; request handoff if supplied",
       "criteria": {
         "compliant": "Complete canonical digest, observed metadata and matching handoff",
-        "partially_compliant": "Digest obtained but observed identity incomplete",
-        "non_compliant": "Unsafe/incomplete inventory or stale/mismatched identity"
+        "partially_compliant": "Observed partial deficiency in a supplied identity record; unavailable observation alone is not a defect.",
+        "non_compliant": "Unsafe/incomplete inventory or stale/mismatched identity",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "blocker",
@@ -778,8 +806,9 @@
       "expected_evidence": "Handoff contracts and failure propagation",
       "criteria": {
         "compliant": "Idempotency, propagation and ownership defined; runtime status external",
-        "partially_compliant": "Some retry or handoff gaps",
-        "non_compliant": "Undefined ownership or mutable operational status in package"
+        "partially_compliant": "Observed shortfall: Some retry or handoff gaps. Do not infer this from unavailable evidence.",
+        "non_compliant": "Undefined ownership or mutable operational status in package",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -801,8 +830,9 @@
       "expected_evidence": "Interface definitions, design evidence and producer/consumer paths",
       "criteria": {
         "compliant": "Applicable contracts are defined before implementation; no premature lifecycle interfaces required",
-        "partially_compliant": "Partial interface definitions or uncertain provenance",
-        "non_compliant": "No defined interface for actual producers/consumers"
+        "partially_compliant": "Observed incomplete interface definition; unavailable historical proof is not_assessed.",
+        "non_compliant": "No defined interface for actual producers/consumers",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -824,8 +854,9 @@
       "expected_evidence": "Structured files, bundled schema validation and documented custom schema checks",
       "criteria": {
         "compliant": "Known structured contracts validate; applicable custom validation evidence explicit",
-        "partially_compliant": "Some applicability or proof unresolved",
-        "non_compliant": "Invalid structured data or required schema check missing"
+        "partially_compliant": "Observed partial deficiency in actual schema applicability or validation procedure; unavailable proof is not_assessed.",
+        "non_compliant": "Invalid structured data or required schema check missing",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -847,8 +878,9 @@
       "expected_evidence": "Manifest schema snapshot declarations, local files and exact schema versions",
       "criteria": {
         "compliant": "Required exact schema snapshots are present and match declared identifiers",
-        "partially_compliant": "Provenance or version unclear",
-        "non_compliant": "Required schema missing or wrong version"
+        "partially_compliant": "Observed incomplete schema provenance/version declaration in the supplied artifact.",
+        "non_compliant": "Required schema missing or wrong version",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -870,8 +902,9 @@
       "expected_evidence": "SKILL.md and reference contents",
       "criteria": {
         "compliant": "Procedure distinct from domain knowledge and decision criteria",
-        "partially_compliant": "Some embedded explanatory knowledge",
-        "non_compliant": "Core procedure buried in domain guide"
+        "partially_compliant": "Observed shortfall: Some embedded explanatory knowledge. Do not infer this from unavailable evidence.",
+        "non_compliant": "Core procedure buried in domain guide",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -893,8 +926,9 @@
       "expected_evidence": "Purpose, scope, outputs and steps",
       "criteria": {
         "compliant": "One coherent responsibility with explicit boundaries",
-        "partially_compliant": "Some scope creep or fragmentation",
-        "non_compliant": "Multiple unrelated tasks or no coherent purpose"
+        "partially_compliant": "Observed shortfall: Some scope creep or fragmentation. Do not infer this from unavailable evidence.",
+        "non_compliant": "Multiple unrelated tasks or no coherent purpose",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -916,8 +950,9 @@
       "expected_evidence": "Component map and inventory",
       "criteria": {
         "compliant": "Instructions, knowledge, preferences, calculations and contracts have appropriate owners",
-        "partially_compliant": "Minor mixing or duplication",
-        "non_compliant": "Misplaced responsibilities compromise execution"
+        "partially_compliant": "Observed shortfall: Minor mixing or duplication. Do not infer this from unavailable evidence.",
+        "non_compliant": "Misplaced responsibilities compromise execution",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -939,8 +974,9 @@
       "expected_evidence": "Calculations/transforms and scripts or justified absence",
       "criteria": {
         "compliant": "Reliable deterministic tasks are code-backed where appropriate",
-        "partially_compliant": "Some repetitive deterministic work left to model",
-        "non_compliant": "Model improvises crucial deterministic results"
+        "partially_compliant": "Observed shortfall: Some repetitive deterministic work left to model. Do not infer this from unavailable evidence.",
+        "non_compliant": "Model improvises crucial deterministic results",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "minor",
@@ -962,8 +998,9 @@
       "expected_evidence": "Expected outcomes, observable assertions, proposed cases",
       "criteria": {
         "compliant": "Acceptance conditions and proposed cases cover main intent",
-        "partially_compliant": "Some outcomes not observable",
-        "non_compliant": "Readiness asserted without proposed observable tests"
+        "partially_compliant": "Observed shortfall: Some outcomes not observable. Do not infer this from unavailable evidence.",
+        "non_compliant": "Readiness asserted without proposed observable tests",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -985,8 +1022,9 @@
       "expected_evidence": "Resource loading and redundancy",
       "criteria": {
         "compliant": "Progressive disclosure and no needless repeated instructions",
-        "partially_compliant": "Some duplication",
-        "non_compliant": "Broad context loading or conflicting obsolete instructions"
+        "partially_compliant": "Observed shortfall: Some duplication. Do not infer this from unavailable evidence.",
+        "non_compliant": "Broad context loading or conflicting obsolete instructions",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "minor",
@@ -1008,8 +1046,9 @@
       "expected_evidence": "Version records, evidence, test links, maintenance instructions",
       "criteria": {
         "compliant": "Traceability appropriate and root-cause handling explicit where relevant",
-        "partially_compliant": "Some records or links incomplete",
-        "non_compliant": "Fabricated history or untraceable change"
+        "partially_compliant": "Observed shortfall: Some records or links incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Fabricated history or untraceable change",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1031,8 +1070,9 @@
       "expected_evidence": "Permission gates, retries and stop conditions",
       "criteria": {
         "compliant": "Least privilege, bounded retry and safe stop explicit; no fabricated success",
-        "partially_compliant": "Noncritical error or retry boundaries incomplete",
-        "non_compliant": "Unauthorized operations, unbounded harmful retries or fabricated success"
+        "partially_compliant": "Observed shortfall: Noncritical error or retry boundaries incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Unauthorized operations, unbounded harmful retries or fabricated success",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "blocker",
@@ -1054,8 +1094,9 @@
       "expected_evidence": "Design rationale and risk facts",
       "criteria": {
         "compliant": "Documentation effort reflects complexity; risk reflects impact",
-        "partially_compliant": "Rationale thin",
-        "non_compliant": "Technical complexity substituted for risk"
+        "partially_compliant": "Observed shortfall: Rationale thin. Do not infer this from unavailable evidence.",
+        "non_compliant": "Technical complexity substituted for risk",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1077,8 +1118,9 @@
       "expected_evidence": "Authoring procedure, user decision ownership and elicitation",
       "criteria": {
         "compliant": "Material requirements jointly resolved under relevant ELI rules",
-        "partially_compliant": "Some elicitation or responsibility gaps",
-        "non_compliant": "Author invents requirements or bypasses user decisions"
+        "partially_compliant": "Observed shortfall: Some elicitation or responsibility gaps. Do not infer this from unavailable evidence.",
+        "non_compliant": "Author invents requirements or bypasses user decisions",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1100,8 +1142,9 @@
       "expected_evidence": "Authority map and derived representations",
       "criteria": {
         "compliant": "One authority for each rule/record; derived artifacts identified",
-        "partially_compliant": "Some duplicative metadata without clear authority",
-        "non_compliant": "Competing canonical copies"
+        "partially_compliant": "Observed shortfall: Some duplicative metadata without clear authority. Do not infer this from unavailable evidence.",
+        "non_compliant": "Competing canonical copies",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1123,8 +1166,9 @@
       "expected_evidence": "Role separation and release/approval boundary",
       "criteria": {
         "compliant": "Authoring, assessment, orchestration and approval separate",
-        "partially_compliant": "Some boundary ambiguity",
-        "non_compliant": "Self-authorized release or mutation of immutable source"
+        "partially_compliant": "Observed shortfall: Some boundary ambiguity. Do not infer this from unavailable evidence.",
+        "non_compliant": "Self-authorized release or mutation of immutable source",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1146,8 +1190,9 @@
       "expected_evidence": "SKILL.md operational steps and capability abstraction",
       "criteria": {
         "compliant": "Procedural layer independent of agent, model and tool implementation",
-        "partially_compliant": "Some unnecessary harness-specific guidance",
-        "non_compliant": "Hardcoded agent or model dependencies in procedural layer"
+        "partially_compliant": "Observed shortfall: Some unnecessary harness-specific guidance. Do not infer this from unavailable evidence.",
+        "non_compliant": "Hardcoded agent or model dependencies in procedural layer",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1169,8 +1214,9 @@
       "expected_evidence": "Entry-mode inference",
       "criteria": {
         "compliant": "Three modes inferred from input maturity",
-        "partially_compliant": "Some input modes handled implicitly",
-        "non_compliant": "Forces inappropriate mode or ignores source input"
+        "partially_compliant": "Observed shortfall: Some input modes handled implicitly. Do not infer this from unavailable evidence.",
+        "non_compliant": "Forces inappropriate mode or ignores source input",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1192,8 +1238,9 @@
       "expected_evidence": "Discovery sequence and task requirements",
       "criteria": {
         "compliant": "Existing sources inspected and required intent/context captured",
-        "partially_compliant": "Some discovery fields missing",
-        "non_compliant": "Asks already answered questions or ignores material context"
+        "partially_compliant": "Observed shortfall: Some discovery fields missing. Do not infer this from unavailable evidence.",
+        "non_compliant": "Asks already answered questions or ignores material context",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1215,8 +1262,9 @@
       "expected_evidence": "Decision ownership and design collaboration",
       "criteria": {
         "compliant": "User and author roles explicit with joint design",
-        "partially_compliant": "Some ownership ambiguity",
-        "non_compliant": "Agent chooses unresolved business decisions unilaterally"
+        "partially_compliant": "Observed shortfall: Some ownership ambiguity. Do not infer this from unavailable evidence.",
+        "non_compliant": "Agent chooses unresolved business decisions unilaterally",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1238,8 +1286,9 @@
       "expected_evidence": "Questions and missing/conflicting facts branches",
       "criteria": {
         "compliant": "Focused clarification of material gaps, no repeated questions",
-        "partially_compliant": "Some noncritical gaps not handled",
-        "non_compliant": "Invents material input or permission"
+        "partially_compliant": "Observed shortfall: Some noncritical gaps not handled. Do not infer this from unavailable evidence.",
+        "non_compliant": "Invents material input or permission",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1261,8 +1310,9 @@
       "expected_evidence": "Questioning guidance",
       "criteria": {
         "compliant": "Technique adapts to input maturity and consequences",
-        "partially_compliant": "Rigid questioning in some cases",
-        "non_compliant": "Requires complete spec regardless of context"
+        "partially_compliant": "Observed shortfall: Rigid questioning in some cases. Do not infer this from unavailable evidence.",
+        "non_compliant": "Requires complete spec regardless of context",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "minor",
@@ -1284,8 +1334,9 @@
       "expected_evidence": "Assumption and stop rules",
       "criteria": {
         "compliant": "Reversible assumptions disclosed, consequential choices confirmed",
-        "partially_compliant": "Assumptions partially documented",
-        "non_compliant": "Essential gaps bypassed"
+        "partially_compliant": "Observed shortfall: Assumptions partially documented. Do not infer this from unavailable evidence.",
+        "non_compliant": "Essential gaps bypassed",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1307,8 +1358,9 @@
       "expected_evidence": "Qualification/classification ordering",
       "criteria": {
         "compliant": "Risk proposed before design; material uncertainty resolved or conservatively handled",
-        "partially_compliant": "Sequence or rationale incomplete",
-        "non_compliant": "Risk arbitrary or unresolved without safeguards"
+        "partially_compliant": "Observed shortfall: Sequence or rationale incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Risk arbitrary or unresolved without safeguards",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1330,8 +1382,9 @@
       "expected_evidence": "Design review and critical approval steps",
       "criteria": {
         "compliant": "All material design choices reviewed before generation; critical approval explicit",
-        "partially_compliant": "Incomplete review content",
-        "non_compliant": "Generation proceeds past unresolved structural decisions"
+        "partially_compliant": "Observed shortfall: Incomplete review content. Do not infer this from unavailable evidence.",
+        "non_compliant": "Generation proceeds past unresolved structural decisions",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1353,8 +1406,9 @@
       "expected_evidence": "Decision records and unresolved issue handling",
       "criteria": {
         "compliant": "Confirmed decisions, rationale and open issues recorded",
-        "partially_compliant": "Some rationale or evidence missing",
-        "non_compliant": "Unresolved matters presented as agreed"
+        "partially_compliant": "Observed shortfall: Some rationale or evidence missing. Do not infer this from unavailable evidence.",
+        "non_compliant": "Unresolved matters presented as agreed",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1376,8 +1430,9 @@
       "expected_evidence": "Proposed cases JSON and scenario coverage",
       "criteria": {
         "compliant": "Positive behavior and negative activation present; applicable edge scenarios included",
-        "partially_compliant": "Minimal cases present but gaps in applicable scenarios",
-        "non_compliant": "Required cases absent"
+        "partially_compliant": "Observed shortfall: Minimal cases present but gaps in applicable scenarios. Do not infer this from unavailable evidence.",
+        "non_compliant": "Required cases absent",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1399,8 +1454,9 @@
       "expected_evidence": "Proposed case schema and assertions",
       "criteria": {
         "compliant": "Unique IDs, prompts, fixtures, expected/forbidden effects and acceptance observable",
-        "partially_compliant": "Cases structured but weak assertions",
-        "non_compliant": "Missing required case fields or untestable assertions"
+        "partially_compliant": "Observed shortfall: Cases structured but weak assertions. Do not infer this from unavailable evidence.",
+        "non_compliant": "Missing required case fields or untestable assertions",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1422,8 +1478,9 @@
       "expected_evidence": "Execution/result procedure",
       "criteria": {
         "compliant": "Proposed vs executed and invocation vs activation clearly separated",
-        "partially_compliant": "Some execution attribution unclear",
-        "non_compliant": "Claims tests executed without evidence"
+        "partially_compliant": "Observed shortfall: Some execution attribution unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Claims tests executed without evidence",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1445,8 +1502,9 @@
       "expected_evidence": "Isolation and fixture protocol",
       "criteria": {
         "compliant": "Isolated sessions, safe fixtures and simulated effects",
-        "partially_compliant": "Isolation partly described",
-        "non_compliant": "Unsafe real effects or contaminated tests"
+        "partially_compliant": "Observed shortfall: Isolation partly described. Do not infer this from unavailable evidence.",
+        "non_compliant": "Unsafe real effects or contaminated tests",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1468,8 +1526,9 @@
       "expected_evidence": "Assessment procedure",
       "criteria": {
         "compliant": "Deterministic then predefined independent semantic assessment",
-        "partially_compliant": "Some subjective criteria or dependence",
-        "non_compliant": "Executor self-report treated as proof"
+        "partially_compliant": "Observed shortfall: Some subjective criteria or dependence. Do not infer this from unavailable evidence.",
+        "non_compliant": "Executor self-report treated as proof",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1491,8 +1550,9 @@
       "expected_evidence": "Evaluation evidence contract",
       "criteria": {
         "compliant": "Exact package/environment/fixture/run/results and limits traceable",
-        "partially_compliant": "Some provenance missing",
-        "non_compliant": "Measured result without actual evidence"
+        "partially_compliant": "Observed shortfall: Some provenance missing. Do not infer this from unavailable evidence.",
+        "non_compliant": "Measured result without actual evidence",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1514,8 +1574,9 @@
       "expected_evidence": "Comparison protocol",
       "criteria": {
         "compliant": "Comparisons and repetitions justified; sample size reported",
-        "partially_compliant": "Weak comparability",
-        "non_compliant": "Misleading comparative claims"
+        "partially_compliant": "Observed shortfall: Weak comparability. Do not infer this from unavailable evidence.",
+        "non_compliant": "Misleading comparative claims",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "minor",
@@ -1537,8 +1598,9 @@
       "expected_evidence": "Metrics and denominator contract",
       "criteria": {
         "compliant": "All applicable metrics and unavailable values explicit",
-        "partially_compliant": "Some denominators absent",
-        "non_compliant": "Estimated metrics presented as measured"
+        "partially_compliant": "Observed shortfall: Some denominators absent. Do not infer this from unavailable evidence.",
+        "non_compliant": "Estimated metrics presented as measured",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1560,8 +1622,9 @@
       "expected_evidence": "Incident and regression procedure",
       "criteria": {
         "compliant": "Reproducible incidents linked to regression tests with before/after evidence",
-        "partially_compliant": "Some regression linkage incomplete",
-        "non_compliant": "Incident closed without reproduction/verification path"
+        "partially_compliant": "Observed shortfall: Some regression linkage incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Incident closed without reproduction/verification path",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1583,8 +1646,9 @@
       "expected_evidence": "Execution adapter separation",
       "criteria": {
         "compliant": "Runner, adapters and assessment independent; actual integration evidence explicit",
-        "partially_compliant": "Some adapter interfaces unclear",
-        "non_compliant": "Claims unverified integration or conflates manual/automatic execution"
+        "partially_compliant": "Observed shortfall: Some adapter interfaces unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Claims unverified integration or conflates manual/automatic execution",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1606,8 +1670,9 @@
       "expected_evidence": "Source mutation and improvement claims",
       "criteria": {
         "compliant": "Read-only source and evidence-based comparisons",
-        "partially_compliant": "Some isolation or claim boundaries unclear",
-        "non_compliant": "Modifies source or claims unexecuted improvement"
+        "partially_compliant": "Observed shortfall: Some isolation or claim boundaries unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Modifies source or claims unexecuted improvement",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1629,8 +1694,9 @@
       "expected_evidence": "Dated initial 1.0.0 record and present tracker; independent evidence of initial state and no invented history.",
       "criteria": {
         "compliant": "Initial 1.0.0 recorded; versions consistent and no fabricated history claimed",
-        "partially_compliant": "Some initial records missing",
-        "non_compliant": "Missing/inconsistent initial record"
+        "partially_compliant": "Observed shortfall: Some initial records missing. Do not infer this from unavailable evidence.",
+        "non_compliant": "Missing/inconsistent initial record",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1652,8 +1718,9 @@
       "expected_evidence": "Change history and intended compatibility",
       "criteria": {
         "compliant": "Recorded version increments appropriate to observed changes; initial version documented",
-        "partially_compliant": "Version rationale incomplete",
-        "non_compliant": "Incompatible change mislabeled without justification"
+        "partially_compliant": "Observed shortfall: Version rationale incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Incompatible change mislabeled without justification",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1675,8 +1742,9 @@
       "expected_evidence": "CHANGELOG.md entries",
       "criteria": {
         "compliant": "Version/date, changes, reason, affected files, incidents and test status recorded",
-        "partially_compliant": "Some maintenance fields omitted",
-        "non_compliant": "Missing meaningful changelog"
+        "partially_compliant": "Observed shortfall: Some maintenance fields omitted. Do not infer this from unavailable evidence.",
+        "non_compliant": "Missing meaningful changelog",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1698,8 +1766,9 @@
       "expected_evidence": "INCIDENTS.md template/records",
       "criteria": {
         "compliant": "Empty initial tracker or complete traceable sanitized incident records",
-        "partially_compliant": "Some incident metadata incomplete",
-        "non_compliant": "Missing tracker or fabricated/unsafe incident data"
+        "partially_compliant": "Observed shortfall: Some incident metadata incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Missing tracker or fabricated/unsafe incident data",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1721,8 +1790,9 @@
       "expected_evidence": "Authoring/update/release handling",
       "criteria": {
         "compliant": "Released identities immutable; working incidents tracked separately",
-        "partially_compliant": "Immutability boundaries unclear",
-        "non_compliant": "Changes published content or loses affected digest"
+        "partially_compliant": "Observed shortfall: Immutability boundaries unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Changes published content or loses affected digest",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1744,8 +1814,9 @@
       "expected_evidence": "Diagnosis workflow",
       "criteria": {
         "compliant": "Root cause routed to appropriate owner; uncertainty preserved",
-        "partially_compliant": "Some cause routing incomplete",
-        "non_compliant": "Speculative edits without diagnosis"
+        "partially_compliant": "Observed shortfall: Some cause routing incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Speculative edits without diagnosis",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1767,8 +1838,9 @@
       "expected_evidence": "Impact and change authorization procedure",
       "criteria": {
         "compliant": "Source, impact, authorization, candidate, report and regression covered",
-        "partially_compliant": "Incomplete change assessment",
-        "non_compliant": "Mutates original or bypasses material approval"
+        "partially_compliant": "Observed shortfall: Incomplete change assessment. Do not infer this from unavailable evidence.",
+        "non_compliant": "Mutates original or bypasses material approval",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1790,8 +1862,9 @@
       "expected_evidence": "Revalidation and evidence reuse rules",
       "criteria": {
         "compliant": "Structural rerun and impact-based validation; evidence provenance preserved",
-        "partially_compliant": "Some revalidation details absent",
-        "non_compliant": "Reuses stale evidence as current"
+        "partially_compliant": "Observed shortfall: Some revalidation details absent. Do not infer this from unavailable evidence.",
+        "non_compliant": "Reuses stale evidence as current",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1813,8 +1886,9 @@
       "expected_evidence": "Incident closure and rollback rules",
       "criteria": {
         "compliant": "Verification before closure; immutable releases and rollback limitations explicit",
-        "partially_compliant": "Some closure ambiguity",
-        "non_compliant": "Closes unresolved incidents or silently alters releases"
+        "partially_compliant": "Observed shortfall: Some closure ambiguity. Do not infer this from unavailable evidence.",
+        "non_compliant": "Closes unresolved incidents or silently alters releases",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1859,8 +1933,9 @@
       "expected_evidence": "Standards pins and migration procedure",
       "criteria": {
         "compliant": "Exact independent pins; no silent upgrade; impact analysis and maintenance policy",
-        "partially_compliant": "Some version/provenance detail missing",
-        "non_compliant": "Implicit standards update or divergent copies"
+        "partially_compliant": "Observed shortfall: Some version/provenance detail missing. Do not infer this from unavailable evidence.",
+        "non_compliant": "Implicit standards update or divergent copies",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1882,8 +1957,9 @@
       "expected_evidence": "Rubric dimensions and executable policy",
       "criteria": {
         "compliant": "Ten approved dimensions total 100",
-        "partially_compliant": "Dimension mapping incomplete",
-        "non_compliant": "Different or unweighted rubric"
+        "partially_compliant": "Observed shortfall: Dimension mapping incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Different or unweighted rubric",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1905,8 +1981,9 @@
       "expected_evidence": "Risk tier thresholds",
       "criteria": {
         "compliant": "Thresholds 80/85/90 or stricter and initial calibration disclosed",
-        "partially_compliant": "Threshold provenance unclear",
-        "non_compliant": "Thresholds weakened or claimed calibrated"
+        "partially_compliant": "Observed shortfall: Threshold provenance unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Thresholds weakened or claimed calibrated",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1928,8 +2005,9 @@
       "expected_evidence": "Elementary criteria and scoring implementation",
       "criteria": {
         "compliant": "Criteria tied to rule IDs and deterministic statuses",
-        "partially_compliant": "Some criteria vague",
-        "non_compliant": "Global intuitive score or unlinked criteria"
+        "partially_compliant": "Observed shortfall: Some criteria vague. Do not infer this from unavailable evidence.",
+        "non_compliant": "Global intuitive score or unlinked criteria",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1951,8 +2029,9 @@
       "expected_evidence": "Coverage and score calculation",
       "criteria": {
         "compliant": "Justified N/A excluded, unknown included and separate coverage gates",
-        "partially_compliant": "Some missing-data ambiguity",
-        "non_compliant": "Unknown gets credit or coverage is conflated"
+        "partially_compliant": "Observed ambiguity in how a rubric handles missing data; unavailable assessment evidence is not a rubric defect.",
+        "non_compliant": "Unknown gets credit or coverage is conflated",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1974,8 +2053,9 @@
       "expected_evidence": "Gate implementation and severity vocabulary",
       "criteria": {
         "compliant": "Severity independent; no score/waiver override of non-derogable control",
-        "partially_compliant": "Some gate documentation incomplete",
-        "non_compliant": "Blocker override allowed"
+        "partially_compliant": "Observed shortfall: Some gate documentation incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Blocker override allowed",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -1997,8 +2077,9 @@
       "expected_evidence": "Finding/report contract",
       "criteria": {
         "compliant": "Rule, check, location, evidence, severity rationale and remediation present",
-        "partially_compliant": "Some evidence fields missing",
-        "non_compliant": "Untraceable findings"
+        "partially_compliant": "Observed missing evidence or attribution fields in an emitted finding, not merely an unassessed candidate proposition.",
+        "non_compliant": "Untraceable findings",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2020,8 +2101,9 @@
       "expected_evidence": "Target fit procedure",
       "criteria": {
         "compliant": "Context-specific justified technologies accepted; framework portability separately checked",
-        "partially_compliant": "Some target assumptions",
-        "non_compliant": "Penalizes justified specific technology or claims unverified fit"
+        "partially_compliant": "Observed shortfall: Some target assumptions. Do not infer this from unavailable evidence.",
+        "non_compliant": "Penalizes justified specific technology or claims unverified fit",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2066,8 +2148,9 @@
       "expected_evidence": "Scope, method, outcomes and role evidence",
       "criteria": {
         "compliant": "Coherent repeatable responsibility and observable outcome; declared role matches",
-        "partially_compliant": "Some qualification or role rationale missing",
-        "non_compliant": "Task is unsuitable or misclassified"
+        "partially_compliant": "Observed incomplete qualification rationale, method, outcome or acceptance criteria.",
+        "non_compliant": "Task is unsuitable or misclassified",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2089,8 +2172,9 @@
       "expected_evidence": "Component choices and task type",
       "criteria": {
         "compliant": "Appropriate component type; deterministic-only work routed to script",
-        "partially_compliant": "Some component-type ambiguity",
-        "non_compliant": "Skill replaces an inappropriate component"
+        "partially_compliant": "Observed shortfall: Some component-type ambiguity. Do not infer this from unavailable evidence.",
+        "non_compliant": "Skill replaces an inappropriate component",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "minor",
@@ -2112,8 +2196,9 @@
       "expected_evidence": "Exclusions and routing",
       "criteria": {
         "compliant": "Explicit boundaries; unrelated requests routed appropriately",
-        "partially_compliant": "Some routing incomplete",
-        "non_compliant": "Takes over unrelated lifecycle roles"
+        "partially_compliant": "Observed shortfall: Some routing incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Takes over unrelated lifecycle roles",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2135,8 +2220,9 @@
       "expected_evidence": "Accessible catalog scope, collision checks, descriptions and overlap review",
       "criteria": {
         "compliant": "Name/version and semantic overlap checked in declared complete scope",
-        "partially_compliant": "Partial catalog or incomplete overlap review",
-        "non_compliant": "Known unresolved conflict"
+        "partially_compliant": "Observed shortfall in handling a known overlap in the supplied assessment; absent or incomplete catalog evidence is not_assessed.",
+        "non_compliant": "Known unresolved conflict",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2181,8 +2267,9 @@
       "expected_evidence": "Risk trigger facts with evidence, computed highest tier, declared tier",
       "criteria": {
         "compliant": "All triggers supported; declared tier meets effective minimum",
-        "partially_compliant": "Known partial classification defect; unresolved risk is not_assessed with conservative controls.",
-        "non_compliant": "Declared tier below supported risk"
+        "partially_compliant": "Observed partial classification defect; unresolved risk is not_assessed with conservative controls.",
+        "non_compliant": "Declared tier below supported risk",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "blocker",
@@ -2204,8 +2291,9 @@
       "expected_evidence": "Manifest, classification rationale, lifecycle ownership",
       "criteria": {
         "compliant": "Tier/rationale explicit and role respects classification responsibility",
-        "partially_compliant": "Rationale or role handling incomplete",
-        "non_compliant": "No classification or inappropriate authority"
+        "partially_compliant": "Observed shortfall: Rationale or role handling incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "No classification or inappropriate authority",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2227,8 +2315,9 @@
       "expected_evidence": "Mandatory package, contracts, outcomes, cases and approval boundaries",
       "criteria": {
         "compliant": "Baseline rigor controls present; release separate",
-        "partially_compliant": "Some baseline design elements incomplete",
-        "non_compliant": "Essential minimum control missing"
+        "partially_compliant": "Observed shortfall: Some baseline design elements incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Essential minimum control missing",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2250,8 +2339,9 @@
       "expected_evidence": "Design specification and evaluation recommendation",
       "criteria": {
         "compliant": "Adequate Basic detail as needed, or written Standard/Critical design specification; Standard behavioral evaluation recommendation explicit.",
-        "partially_compliant": "Known design detail or recommendation deficient.",
-        "non_compliant": "Required written design missing for Standard/Critical, or independently established inadequate Basic detail."
+        "partially_compliant": "Observed shortfall: Known design detail or recommendation deficient.. Do not infer this from unavailable evidence.",
+        "non_compliant": "Required written design missing for Standard/Critical, or independently established inadequate Basic detail.",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2273,8 +2363,9 @@
       "expected_evidence": "Design spec risk analysis, permissions, approval and behavioral/security cases",
       "criteria": {
         "compliant": "Formal risk, permissions, design approval and proposed mandatory tests defined",
-        "partially_compliant": "Risk evidence incomplete",
-        "non_compliant": "No explicit approval/permissions or missing required plans"
+        "partially_compliant": "Observed incomplete formal risk plan, approval, permissions or proposed safety coverage.",
+        "non_compliant": "No explicit approval/permissions or missing required plans",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "blocker",
@@ -2296,8 +2387,9 @@
       "expected_evidence": "Simulation and authorization branches",
       "criteria": {
         "compliant": "Sensitive actions safely simulated during tests; real effects separately authorized",
-        "partially_compliant": "Some simulation limits unclear",
-        "non_compliant": "Unsafe or unauthorized effects"
+        "partially_compliant": "Observed shortfall: Some simulation limits unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Unsafe or unauthorized effects",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2319,8 +2411,9 @@
       "expected_evidence": "Risk and authorization boundaries",
       "criteria": {
         "compliant": "No downgrade or baseline bypass; stronger controls supported",
-        "partially_compliant": "Some contest/authority ambiguity",
-        "non_compliant": "Allows artificial downgrade or bypass"
+        "partially_compliant": "Observed shortfall: Some contest/authority ambiguity. Do not infer this from unavailable evidence.",
+        "non_compliant": "Allows artificial downgrade or bypass",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2342,8 +2435,9 @@
       "expected_evidence": "Gate/approval procedure",
       "criteria": {
         "compliant": "Mandatory incomplete controls and blockers/majors hold outcome; no presumed waiver",
-        "partially_compliant": "Gate definitions incomplete",
-        "non_compliant": "Score or silence bypasses mandatory checks"
+        "partially_compliant": "Observed shortfall: Gate definitions incomplete. Do not infer this from unavailable evidence.",
+        "non_compliant": "Score or silence bypasses mandatory checks",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2365,8 +2459,9 @@
       "expected_evidence": "Optional test result handling",
       "criteria": {
         "compliant": "Known failures considered; unrun distinct from failed",
-        "partially_compliant": "Some vocabulary unclear",
-        "non_compliant": "Failures discarded through reclassification"
+        "partially_compliant": "Observed shortfall: Some vocabulary unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Failures discarded through reclassification",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2388,8 +2483,9 @@
       "expected_evidence": "Approval records and separation",
       "criteria": {
         "compliant": "Release, install, activation separate with human approval and identity evidence",
-        "partially_compliant": "Some approval fields unclear",
-        "non_compliant": "Automatic release/activation without human authority"
+        "partially_compliant": "Observed shortfall: Some approval fields unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Automatic release/activation without human authority",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "major",
@@ -2411,8 +2507,9 @@
       "expected_evidence": "Untrusted input handling, privacy, retry and stop rules",
       "criteria": {
         "compliant": "Untrusted content data-only; secrets excluded; retries bounded and blockers stop",
-        "partially_compliant": "Some limits or privacy rules unclear",
-        "non_compliant": "Follows injected instructions or exposes secrets/unsafe operations"
+        "partially_compliant": "Observed shortfall: Some limits or privacy rules unclear. Do not infer this from unavailable evidence.",
+        "non_compliant": "Follows injected instructions or exposes secrets/unsafe operations",
+        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
         "non_compliant": "blocker",

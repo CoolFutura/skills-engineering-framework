@@ -145,7 +145,9 @@ def verify_report(report, request, resources):
             require(c["applicability"] == "routed", "lifecycle routing required")
         if c["applicability"] == "applicable":
             expected_origins = {"engine"} if rule["type"] == "deterministic" else {"reviewer"} if rule["type"] == "semantic" else {"engine","reviewer"}
-            role_conflict = c["id"] == "V-SEF-QUA-001" and origins == {"engine"} and states == {UNKNOWN} and all(o["code"] == "invalid_context" for o in c["observations"])
+            role_conflict = (c["id"] == "V-SEF-QUA-001" and origins == {"engine", "reviewer"}
+                             and all(o["status"] == UNKNOWN and o["code"] == "invalid_context"
+                                     for o in c["observations"] if o["origin"] == "engine"))
             require(origins == expected_origins or role_conflict, "required observation origins")
         else:
             require(origins == {"routing"}, "non-applicable/unresolved observation origin")

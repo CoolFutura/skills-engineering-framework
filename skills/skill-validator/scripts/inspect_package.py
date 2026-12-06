@@ -10,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 
 from contracts import frontmatter, parse_data, valid_version, UnsupportedData, WorkBudget, WorkLimit
 from datetime import date
+from jsonschema import Draft202012Validator
 import unicodedata
 
 OK = "compliant"
@@ -88,13 +89,9 @@ def reference_result(inv, executable=None):
     return result
 
 
-def external_metadata(data, name):
+def required_metadata(data, name):
+    """External required fields only; optional fields cannot contaminate them."""
     errors = []
-    if not isinstance(data, dict):
-        return ["Missing or invalid frontmatter"]
-    permitted = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
-    if set(data) - permitted:
-        errors.append("Unsupported external frontmatter field")
     n = data.get("name")
     if (not isinstance(n, str) or not 1 <= len(n) <= 64 or n != name
             or n.startswith("-") or n.endswith("-") or "--" in n
@@ -103,6 +100,11 @@ def external_metadata(data, name):
     desc = data.get("description")
     if not isinstance(desc, str) or not desc.strip() or len(desc) > 1024:
         errors.append("Invalid description")
+    return errors
+
+
+def optional_metadata(data):
+    errors = []
     for key in ("license", "allowed-tools", "compatibility"):
         if key in data and not isinstance(data[key], str):
             errors.append("Invalid " + key)
@@ -116,6 +118,14 @@ def external_metadata(data, name):
     return errors
 
 
+def external_metadata(data, name):
+    if not isinstance(data, dict):
+        return ["Missing or invalid frontmatter"]
+    permitted = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+    return (required_metadata(data, name) + optional_metadata(data) +
+            (["Unsupported external frontmatter field"] if set(data) - permitted else []))
+
+
 MAX_LINK_EXAMPLES = 8  # per diagnostic class; scanning is bounded separately
 
 
@@ -123,6 +133,10 @@ def links(inv, required_paths=(), budget=None):
     """Check literal inline Markdown links, excluding fenced examples."""
     defects = {}
     complete = True
+    unscanned = []
+    def gap(path, detail):
+        if len(unscanned) < MAX_LINK_EXAMPLES:
+            unscanned.append(ev(path, detail))
     required_paths = set(required_paths)
     def issue(path, location, detail, code=None):
         # Separate the bounded evidence sample from the total observed count.
@@ -138,11 +152,13 @@ def links(inv, required_paths=(), budget=None):
             try:
                 budget.charge(max(1, len(raw)//16), len(raw))
             except WorkLimit:
-                return defects, False
+                gap(path, "Work budget prevents scanning this and remaining Markdown files.")
+                return defects, False, unscanned
         try:
             text = raw.decode("utf-8")
         except UnicodeError:
-            issue(path, path, "Unreadable Markdown", "procedure_reference_missing" if path == "SKILL.md" else "ancillary_reference_missing")
+            complete = False
+            gap(path, "Markdown encoding unsupported; literal references not scanned.")
             continue
         fence = None
         for line_no, line in enumerate(text.splitlines(), 1):
@@ -150,9 +166,11 @@ def links(inv, required_paths=(), budget=None):
                 try:
                     budget.charge()
                 except WorkLimit:
-                    return defects, False
+                    gap(f"{path}:{line_no}", "Work budget prevents further literal reference scanning.")
+                    return defects, False, unscanned
             if len(line) > 8192:
                 complete = False
+                gap(f"{path}:{line_no}", "Line exceeds supported literal-link scan length.")
                 continue  # Bound supported literal-link scanning; do not claim coverage.
             marker = re.match(r"^\s*(\x60{3,}|~{3,})", line)
             if marker:
@@ -170,7 +188,8 @@ def links(inv, required_paths=(), budget=None):
                     try:
                         budget.charge()
                     except WorkLimit:
-                        return defects, False
+                        gap(f"{path}:{line_no}", "Work budget prevents further literal reference scanning.")
+                        return defects, False, unscanned
                 target = match.group(1).strip()
                 if target.startswith("<") and ">" in target:
                     target = target[1:target.index(">")]
@@ -194,7 +213,7 @@ def links(inv, required_paths=(), budget=None):
                               "required_reference_missing" if resolved in required_paths else None)
                 except (ValueError, UnicodeError):
                     issue(path, loc, "Malformed literal Markdown link")
-    return defects, complete
+    return defects, complete, unscanned
 
 
 def dependencies(manifest, request, identity, budget=None):
@@ -202,12 +221,15 @@ def dependencies(manifest, request, identity, budget=None):
     if not manifest:
         return unknown("Validated dependency declarations unavailable."), unknown("Package identity/declarations unavailable.")
     catalog = request.get("catalog")
-    entries = {} if catalog is None else {
-        (e["name"], e["version"]): e for e in catalog["entries"]}
+    entries, ambiguous = {}, set()
+    for entry in catalog["entries"] if catalog else []:
+        key = (entry["name"], entry["version"])
+        if key in entries:
+            ambiguous.add(key)
+        entries[key] = entry
+    for key in ambiguous:
+        del entries[key]
     complete = bool(catalog and catalog["complete"])
-    if catalog and len(entries) != len(catalog["entries"]):
-        return (unknown("Duplicate catalog identity; context must be corrected.", [ev("catalog", "Duplicate entries.", "context")], "invalid_context"),
-                unknown("Ambiguous catalog identity.", [ev("catalog", "Duplicate entries.", "context")], "invalid_context"))
     root = (manifest["name"], manifest["version"])
     collision = root in entries and entries[root]["sha256"] != identity["sha256"]
     owners = {(e["name"], e["version"]): ("catalog/entries/" + str(n), "context")
@@ -219,6 +241,7 @@ def dependencies(manifest, request, identity, budget=None):
     entries[root] = manifest
     seen, visiting = set(), set()
     missing, invalid, partial = [], [], []
+    context_gaps = ([ev("catalog", "Duplicate catalog identity; ambiguous entries excluded from graph resolution.", "context")] if ambiguous else [])
     resolved_versions = {}
     stack = [(root, False, root)]
     steps = 0
@@ -262,6 +285,8 @@ def dependencies(manifest, request, identity, budget=None):
             child = (d["name"], d["version"])
             if child in entries:
                 stack.append((child, False, key))
+            elif child in ambiguous:
+                partial.append(edge(key, "Dependency points to an ambiguous catalog identity."))
             elif d["required"]:
                 (missing if complete else partial).append(edge(key, "Required dependency unresolved"))
             elif not complete:
@@ -274,8 +299,15 @@ def dependencies(manifest, request, identity, budget=None):
         deps = unknown("Incomplete catalog or work budget prevents complete reachable dependency resolution.", partial, "dependency_incomplete")
     else:
         deps = check(True, "All declared reachable edges resolve or optional absence has a declared fallback; no reachable cycle in scope.", "manifest.yaml")
+    if context_gaps:
+        context_gap = unknown("Duplicate catalog identity; correct the ambiguous caller context.", context_gaps, "invalid_context")
+        deps = composite(deps.get("parts", [deps]) + [context_gap], "Reachable dependency observations and catalog ambiguity assessed separately.")
     if collision:
         overlap = check(False, "Same name/version has a different digest in catalog.", "catalog", "catalog_identity_conflict", "context")
+        if context_gaps:
+            overlap = composite([overlap, context_gap], "Known identity conflict and other catalog ambiguity.")
+    elif context_gaps:
+        overlap = context_gap
     elif not complete:
         overlap = unknown("Complete catalog scope unavailable; conflict absence cannot be established.")
     else:
@@ -294,10 +326,19 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     parse_state = "valid"
     try:
         data, body, offset = frontmatter(files["SKILL.md"], budget)
-    except UnsupportedData:
+    except (UnsupportedData, UnicodeError):
         parse_state = "unsupported"
-    except (KeyError, ValueError, UnicodeError):
+    except (KeyError, ValueError):
         parse_state = "invalid"
+    delimiter_defect = False
+    if "SKILL.md" in files and parse_state == "invalid":
+        # A readable missing/unclosed delimiter is a known format defect,
+        # independent of whether the optional external process was invoked.
+        try:
+            discovery_lines = files["SKILL.md"].decode("utf-8").splitlines()
+            delimiter_defect = not discovery_lines or discovery_lines[0] != "---" or "---" not in discovery_lines[1:]
+        except UnicodeError:
+            pass
     external = external_metadata(data, inv.root.name) if data is not None else []
     official = reference_result(inv, executable) if data is not None else dict(
         status="unavailable", detail="Reference check not run on discovery rejected by the safe parser.",
@@ -308,6 +349,9 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
         missing = "SKILL.md" not in files
         if missing:
             put("FMT-001", check(False, "Required SKILL.md missing.", "SKILL.md", "missing_required_file"))
+            agent_verdict = "failed"
+        elif delimiter_defect:
+            put("FMT-001", check(False, "Required discovery frontmatter delimiter missing or unclosed.", "SKILL.md", "external_format_invalid"))
             agent_verdict = "failed"
         else:
             put("FMT-001", unknown("External format not established by the safe local parser.",
@@ -333,12 +377,19 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     ascii_ok = bool(data and isinstance(data.get("name"), str) and
                     re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", data["name"]))
     if parse_state == "unsupported":
-        for key in ("FMT-002", "FMT-008"):
-            put(key, unknown("Local parsing unsupported; metadata not assessed.", [ev("SKILL.md", "Unsupported safe representation.")], "unsupported_format"))
+        put("FMT-002", unknown("Local parsing unsupported; required fields not assessed.", [ev("SKILL.md", "Unsupported safe representation.")], "unsupported_format"))
     else:
-        put("FMT-002", check(parse_state == "valid" and not external and ascii_ok and bool(body.strip()),
-                              "SEF ASCII name, valid frontmatter and nonempty procedure required.", "SKILL.md", "local_format_invalid"))
-        put("FMT-008", check(parse_state == "valid" and not external, "Local optional field constraints checked; authorization needs semantic review.", "SKILL.md", "metadata_invalid"))
+        required_errors = required_metadata(data, inv.root.name) if data is not None else ["Invalid frontmatter"]
+        put("FMT-002", check(parse_state == "valid" and not required_errors and ascii_ok and bool(body.strip()),
+                              "SEF ASCII name, valid frontmatter, required description and nonempty procedure required.", "SKILL.md", "local_format_invalid"))
+    if parse_state != "valid":
+        put("FMT-008", unknown("Optional field constraints cannot be assessed without readable frontmatter.",
+                               [ev("SKILL.md", "Optional fields unavailable.")], "unsupported_format"))
+    else:
+        optional_errors = optional_metadata(data)
+        put("FMT-008", check(not optional_errors,
+                              "; ".join(optional_errors) or "Local optional field constraints checked; authorization needs semantic review.",
+                              "SKILL.md", "metadata_invalid"))
     if len(body.splitlines()) + offset > 500:
         limitations.append("SKILL.md exceeds 500 lines; review signal only.")
     if official["status"] != "passed":
@@ -346,6 +397,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
 
     # Evidence locations are caller declarations bound by the request digest.
     # Only package-relative paths covered by inventory may be read.
+    selection_origins = {}
     def choice(key, default):
         explicit = request.get("evidence_paths", {})
         handoff = request.get("candidate_handoff")
@@ -358,6 +410,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
             pointer, source, loc = handoff[key], "context", "candidate_handoff"
         else:
             pointer, source, loc = default, "package", default
+        selection_origins[key] = ev(loc, "Selected " + key + " evidence location.", source)
         if pointer is None:
             if default in files:
                 return None, "conflict", ev(loc, "Absence declaration conflicts with conventional artifact in inventory.", source)
@@ -381,7 +434,8 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     selections = [p for p,state,_ in selected.values() if p and state == "selected"]
     for key,(path,state,evidence) in list(selected.items()):
         if path and selections.count(path) > 1 and key != "manifest":
-            selected[key] = (None,"conflict",ev("evidence_paths/" + key,"Conflicting contract selection.","context"))
+            origin = selection_origins[key]
+            selected[key] = (None, "conflict", ev(origin["location"], "Conflicting contract selection for " + key + ".", origin["source"]))
     known = {p: kinds[k] for k,(p,state,_) in selected.items() if p and state == "selected"}
     parsed, invalid_paths, unsupported_paths = {}, set(), set()
     malformed, unsupported = [], []
@@ -433,26 +487,41 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     identity = inv.identity(observed_name, observed_version)
     metadata = data.get("metadata", {}) if isinstance(data, dict) else {}
     metadata = metadata if isinstance(metadata, dict) else {}
-    duplicate_versions_ok = bool(manifest and all(
-        metadata.get(key, manifest[field]) == manifest[field]
-        for key, field in (("framework-version", "framework_version"),
-                           ("standards-version", "standards_version"))))
-    manifest_ok = bool(manifest and duplicate_versions_ok and manifest["name"] == n and manifest["version"] == v
-                       and valid_version(v) and valid_version(manifest["framework_version"])
-                       and valid_version(manifest["standards_version"])
-                       and all(valid_version(d["version"]) for d in manifest["dependencies"])
-                       and all(valid_version(d["version"]) for d in manifest["shared_resources"]))
+    # A validated manifest is a separate proposition from agreement between
+    # independently interpretable discovery and manifest values.
     if manifest_art["status"] != OK:
         put("CON-006", manifest_art)
-    elif parse_state == "unsupported":
-        put("CON-006", unknown("Manifest parsed, but discovery metadata agreement cannot be established.", [ev("SKILL.md", "Unsupported safe metadata representation.")], "metadata_agreement_unavailable"))
-    elif not manifest_ok:
-        put("CON-006", check(False, "Manifest version syntax or duplicated discovery metadata inconsistent.", "manifest.yaml", "manifest_metadata_mismatch"))
-    elif manifest["standards_version"] != request["audit_standards_version"]:
-        put("CON-006", unknown("Declared standards differ from selected audit baseline; no migration assumed.", [ev("manifest.yaml", "Audit baseline mismatch.")], "unsupported_standards_baseline"))
-        limitations.append("Declared standards differ from selected bundled audit baseline; no migration assumed.")
     else:
-        put("CON-006", check(True, "Manifest schema and duplicated discovery metadata agree.", "manifest.yaml"))
+        agreement = [manifest_art]
+        if parse_state != "valid":
+            agreement.append(unknown("Discovery metadata agreement cannot be established.",
+                                     [ev("SKILL.md", "Discovery metadata unavailable.")], "metadata_agreement_unavailable"))
+        else:
+            fields = [("name", n, manifest["name"],
+                       isinstance(n, str) and 1 <= len(n) <= 64 and bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", n))),
+                      ("version", v, manifest["version"], valid_version(v))]
+            if isinstance(data.get("metadata"), dict):
+                for key, field in (("framework-version", "framework_version"),
+                                   ("standards-version", "standards_version")):
+                    if key in metadata:
+                        fields.append((key, metadata[key], manifest[field], valid_version(metadata[key])))
+            elif "metadata" in data:
+                agreement.append(unknown("Optional duplicated version values cannot be read from invalid metadata.",
+                                         [ev("SKILL.md", "Metadata is not a mapping.")], "metadata_agreement_unavailable"))
+            for key, discovery, declared, comparable in fields:
+                if comparable:
+                    agreement.append(outcome(OK if discovery == declared else FAIL,
+                        "Discovery and manifest " + key + (" agree." if discovery == declared else " disagree."),
+                        [ev("SKILL.md", "Discovery " + key + " inspected."), ev("manifest.yaml", "Manifest " + key + " inspected.")],
+                        "verified" if discovery == declared else "manifest_metadata_mismatch"))
+                else:
+                    agreement.append(unknown("Discovery " + key + " not comparable; no mismatch inferred.",
+                                             [ev("SKILL.md", "Invalid or missing comparable value.")], "metadata_agreement_unavailable"))
+        if manifest["standards_version"] != request["audit_standards_version"]:
+            agreement.append(unknown("Declared standards differ from selected audit baseline; no migration assumed.",
+                                     [ev("manifest.yaml", "Audit baseline mismatch.")], "unsupported_standards_baseline"))
+            limitations.append("Declared standards differ from selected bundled audit baseline; no migration assumed.")
+        put("CON-006", composite(agreement, "Manifest contract and independent duplicated-field comparisons."))
     if not manifest:
         limitations.append("No valid SEF manifest; selected audit standards still applied.")
     def record(path):
@@ -465,16 +534,27 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
 
     changelog, change_state = record("CHANGELOG.md")
     incidents, incident_state = record("INCIDENTS.md")
-    versions = re.findall(r"(?m)^#{1,4}\s+\[?([0-9][0-9A-Za-z.+-]*)\]?\s*(?:[—–-]\s*)?(\d{4}-\d{2}-\d{2})", changelog)
+    # Keep every version heading, including a heading with an invalid/missing
+    # date, so a newer malformed entry cannot make an intact initial entry disappear.
+    headings = re.findall(r"(?m)^#{1,4}[ \t]+\[?([0-9][0-9A-Za-z.+-]*)\]?[ \t]*(?:[—–-][ \t]*)?([^\n]*)$", changelog)
+    versions = []
+    for version, suffix in headings:
+        dated = re.match(r"(\d{4}-\d{2}-\d{2})(?:\s|$)", suffix.strip())
+        versions.append((version, dated[1] if dated else ""))
     def valid_date(value):
         try:
             return date.fromisoformat(value).isoformat() == value
         except ValueError:
             return False
-    versions_valid = bool(versions and all(valid_version(x) and valid_date(d) for x, d in versions)
+    def valid_record(record):
+        return valid_version(record[0]) and valid_date(record[1])
+    versions_valid = bool(versions and all(valid_record(x) for x in versions)
                           and len({x for x, _ in versions}) == len(versions))
     raw_manifest = parsed.get("manifest.yaml")
-    raw_version = raw_manifest.get("version") if isinstance(raw_manifest, dict) else None
+    supported_manifest = (isinstance(raw_manifest, dict) and "manifest.yaml" not in unsupported_paths
+                          and raw_manifest.get("schema_version") == schemas.versions["skill-manifest"])
+    raw_version = raw_manifest.get("version") if supported_manifest else None
+    latest_version = versions[0][0] if versions and valid_record(versions[0]) else None
     version_parts = []
     if parse_state != "valid":
         version_parts.append(unknown("Discovery version unavailable.", [ev("SKILL.md", "Version not readable.")], "version_evidence_unavailable"))
@@ -482,46 +562,74 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
         version_parts.append(check(False, "Discovery version absent or invalid.", "SKILL.md", "version_invalid"))
     else:
         version_parts.append(check(True, "Discovery version syntax valid.", "SKILL.md"))
-    if not isinstance(raw_manifest, dict) or parse_state != "valid":
-        version_parts.append(unknown("Manifest/discovery version comparison unavailable.",
-                                     [ev("manifest.yaml", "Version comparison unavailable.")], "version_evidence_unavailable"))
+    if supported_manifest:
+        version_parts.append(check(valid_version(raw_version), "Supported manifest version syntax must be valid.",
+                                   "manifest.yaml", "version_invalid"))
     else:
-        version_parts.append(check(valid_version(raw_version) and valid_version(v) and raw_version == v,
-                                   "Discovery and manifest version must agree.", "manifest.yaml", "version_mismatch"))
+        version_parts.append(unknown("Manifest version unavailable under the supported contract.",
+                                     [ev("manifest.yaml", "No independently interpretable version.")], "version_evidence_unavailable"))
     if change_state == "unsupported":
         version_parts.append(unknown("Changelog text encoding unsupported.",
                                      [ev("CHANGELOG.md", "Cannot read UTF-8 changelog.")], "record_encoding_unsupported"))
-    elif not versions_valid:
-        version_parts.append(check(False, "Valid dated changelog version record required.", "CHANGELOG.md", "version_record_invalid"))
-    elif parse_state != "valid":
-        version_parts.append(unknown("Latest changelog/discovery comparison unavailable.",
-                                     [ev("SKILL.md", "Discovery version unavailable.")], "version_evidence_unavailable"))
     else:
-        version_parts.append(check(valid_version(v) and versions[0][0] == v,
-                                   "Latest dated changelog and discovery versions must agree.", "CHANGELOG.md", "version_mismatch"))
+        version_parts.append(check(versions_valid, "Valid dated changelog version records required.",
+                                   "CHANGELOG.md", "version_record_invalid"))
+
+    peers = [("SKILL.md", v if parse_state == "valid" and valid_version(v) else None),
+             ("manifest.yaml", raw_version if supported_manifest and valid_version(raw_version) else None),
+             ("CHANGELOG.md", latest_version if change_state == "readable" else None)]
+    for i, (left, first) in enumerate(peers):
+        for right, second in peers[i+1:]:
+            evidence = [ev(left, "Version peer inspected." if first is not None else "Comparable version unavailable."),
+                        ev(right, "Version peer inspected." if second is not None else "Comparable version unavailable.")]
+            if first is None or second is None:
+                version_parts.append(unknown("Version comparison unavailable between " + left + " and " + right + ".",
+                                             evidence, "version_evidence_unavailable"))
+            else:
+                version_parts.append(outcome(OK if first == second else FAIL,
+                                             "Comparable versions " + ("agree." if first == second else "disagree."),
+                                             evidence, "verified" if first == second else "version_mismatch"))
     put("FMT-003", composite(version_parts, "Independent discovery, manifest and changelog version checks."))
 
     initial = (unknown("Changelog encoding unsupported.", [ev("CHANGELOG.md", "Cannot read UTF-8.")], "record_encoding_unsupported")
                if change_state == "unsupported" else
-               check(bool(versions_valid and versions[-1][0] == "1.0.0"),
-                     "Valid initial version record required; history authenticity requires review.",
+               check(bool(versions and versions[-1][0] == "1.0.0" and valid_record(versions[-1])),
+                     "Valid dated initial version record required; history authenticity requires review.",
                      "CHANGELOG.md", "maintenance_record_missing"))
     tracker = (unknown("Incident tracker encoding unsupported.", [ev("INCIDENTS.md", "Cannot read UTF-8.")], "record_encoding_unsupported")
                if incident_state == "unsupported" else
                check(bool(incidents.strip()), "Readable incident tracker required.", "INCIDENTS.md", "maintenance_record_missing"))
     put("MNT-001", composite([initial, tracker], "Initial version and incident tracker assessed independently."))
+    # Delivery, required categories, assertion fields and whole-contract
+    # conformity answer different questions. Do not copy schema failure into
+    # unrelated controls. Interpret fields only in the supported contract.
+    raw_cases = parsed.get(selected["evaluation"][0])
+    supported_cases = (isinstance(raw_cases, dict) and selected["evaluation"][0] not in unsupported_paths
+                       and raw_cases.get("schema_version") == schemas.versions["evaluation-spec"])
+    proposed = raw_cases.get("cases") if supported_cases else None
+    if supported_cases:
+        delivery = check(isinstance(proposed, list) and bool(proposed), "Readable proposed case collection must be delivered.",
+                         cases_path, "case_collection_missing")
+    elif selected["evaluation"][1] in ("absent", "missing"):
+        delivery = cases_art
+    elif cases_art["status"] == FAIL:
+        # A selected malformed file is unusable as a case collection, but
+        # does not prove individual categories or assertion fields absent.
+        delivery = outcome(FAIL, "Selected evaluation artifact is unusable as a supported case collection.",
+                           cases_art["evidence"], "case_collection_unusable")
+    else:
+        delivery = unknown("Proposed case collection cannot be inspected.", cases_art["evidence"], "unsupported_evidence")
+
     required = ("SKILL.md", "manifest.yaml", "CHANGELOG.md", "INCIDENTS.md")
     absent = [p for p in required if not files.get(p, b"").strip()]
     if absent:
         result = outcome(FAIL, "Missing or empty mandatory root artifacts.",
                          [ev(p, "Required artifact absent or empty.") for p in absent], "missing_required_file")
-        if cases_art["status"] != OK:
-            result["parts"] = [dict(result), cases_art]
-        put("ARC-001", result)
-    elif cases_art["status"] != OK:
-        put("ARC-001", cases_art)
+        put("ARC-001", composite([result, delivery], "Root artifact and evaluation delivery checks."))
+    elif delivery["status"] != OK:
+        put("ARC-001", delivery)
     else:
-        put("ARC-001", check(True, "Mandatory root artifacts and selected proposed evaluation evidence present.", "SKILL.md"))
+        put("ARC-001", check(True, "Mandatory root artifacts and selected proposed case collection present.", cases_path))
     handoff = request.get("candidate_handoff")
     identity_parts = [outcome(OK, "Complete canonical content identity computed.",
                               [ev("package", "All regular-file bytes hashed.", "engine")])]
@@ -561,7 +669,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     required_paths = [p for p, state, _ in selected.values() if p and state in ("selected","missing")]
     required_paths += [x["path"] for x in shared or []]
     try:
-        defects, links_complete = links(inv, required_paths, budget)
+        defects, links_complete, scan_gaps = links(inv, required_paths, budget)
         if defects:
             parts = []
             for code, group in sorted(defects.items()):
@@ -573,11 +681,11 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
                 part["omitted_count"] = count - len(examples)
                 parts.append(part)
             if not links_complete:
-                parts.append(unknown("Additional reference scanning unassessed due to supported limits.",
-                                     code="reference_scan_incomplete"))
+                parts.append(unknown("Additional reference scanning unassessed due to unreadable text or supported limits.",
+                                     scan_gaps, "reference_scan_incomplete"))
             put("FMT-006", composite(parts, "Literal reference defects by class; sample truncation does not truncate counts."))
         elif not links_complete:
-            put("FMT-006", unknown("Literal reference scan incomplete due to supported limits.", code="reference_scan_incomplete"))
+            put("FMT-006", unknown("Literal reference scan incomplete due to unreadable text or supported limits.", scan_gaps, "reference_scan_incomplete"))
         else:
             put("FMT-006", check(True, "Literal local Markdown links resolve; dynamic paths and loading strategy need review.", "SKILL.md"))
     except WorkLimit:
@@ -591,14 +699,63 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
         put("CON-010", unknown("Some structured data or schema validation not supported by trusted local contracts.", unsupported, "unsupported_structured_data"))
     else:
         put("CON-010", check(True, "JSON/YAML parsed; known applicable contracts validated. Other applicability requires review.", "manifest.yaml"))
-    if cases:
-        ids = [c["id"] for c in cases["cases"]]
-        unique = len(set(ids)) == len(ids)
-        put("EVA-001", check(True, "Required positive behavior and negative activation cases present.", cases_path))
-        put("EVA-002", check(unique, "Case schema valid; case IDs must be unique.", cases_path, "duplicate_case_id"))
+    # A schema-invalid list can exceed the normal case bound. Inspect a
+    # supported prefix, retaining observed facts and marking the remainder
+    # unknown rather than pretending the whole list was checked.
+    kinds_present, case_prefix = set(), []
+    case_scan_complete = True
+    if supported_cases and isinstance(proposed, list):
+        for case in proposed[:1000]:
+            try:
+                budget.charge()
+            except WorkLimit:
+                break
+            case_prefix.append(case)
+            if isinstance(case, dict) and isinstance(case.get("kind"), str):
+                kinds_present.add(case["kind"])
+        case_scan_complete = len(case_prefix) == len(proposed)
+        missing_kinds = {"positive_behavior", "negative_activation"} - kinds_present
+        if missing_kinds and not case_scan_complete:
+            put("EVA-001", unknown("Required categories not fully assessable within supported case scan.",
+                                   [ev(cases_path, "Case scan incomplete.")], "case_categories_unavailable"))
+        else:
+            put("EVA-001", check(not missing_kinds,
+                                 "Required positive behavior and negative activation categories present." if not missing_kinds else
+                                 "Required proposed case categories missing: " + ", ".join(sorted(missing_kinds)),
+                                 cases_path, "required_case_category_missing"))
+    elif delivery["status"] == FAIL and (selected["evaluation"][1] in ("absent", "missing") or supported_cases):
+        put("EVA-001", outcome(FAIL, "Required proposed case collection absent.", delivery["evidence"], "missing_required_evidence"))
     else:
-        for key in ("EVA-001", "EVA-002"):
-            put(key, cases_art)
+        put("EVA-001", unknown("Case categories unavailable for inspection.", delivery["evidence"], "case_categories_unavailable"))
+    if supported_cases and isinstance(proposed, list) and proposed:
+        field_schemas = schemas.schemas["evaluation-spec"]["properties"]["cases"]["items"]["properties"]
+        fields = ("id", "prompt", "fixtures", "expected", "assertions", "forbidden_effects", "acceptance")
+        validators = {k: Draft202012Validator(field_schemas[k], registry=schemas.registry) for k in fields}
+        defects, ids, assessed = [], [], 0
+        for i, case in enumerate(case_prefix):
+            try:
+                budget.charge(len(fields))
+            except WorkLimit:
+                break
+            bad = [k for k in fields if not isinstance(case, dict) or k not in case or not validators[k].is_valid(case[k])]
+            if bad and len(defects) < 64:
+                defects.append(ev(cases_path, "Case index " + str(i) + ": missing or invalid fields: " + ", ".join(bad)))
+            if isinstance(case, dict) and "id" in case and validators["id"].is_valid(case["id"]):
+                ids.append(case["id"])
+            assessed += 1
+        parts = []
+        if defects:
+            parts.append(outcome(FAIL, "One or more cases have missing/invalid assertion-contract fields.", defects, "case_fields_invalid"))
+        elif assessed == len(proposed):
+            parts.append(check(True, "Case assertion-contract fields present and structurally valid.", cases_path))
+        if assessed != len(proposed):
+            parts.append(unknown("Remaining case fields unassessed within supported scan limits.", [ev(cases_path, "Case field scan incomplete.")], "case_fields_unavailable"))
+        id_result = check(len(set(ids)) == len(ids), "Readable case IDs must be unique.", cases_path, "duplicate_case_id")
+        parts.append(id_result if len(ids) == len(proposed) or id_result["status"] == FAIL else
+                     unknown("Uniqueness of all case IDs not established.", [ev(cases_path, "Some IDs unavailable.")], "case_ids_unavailable"))
+        put("EVA-002", composite(parts, "Case assertion fields and ID uniqueness checked independently."))
+    else:
+        put("EVA-002", unknown("No assessable case assertion fields.", delivery["evidence"], "case_fields_unavailable"))
     try:
         deps, overlap = dependencies(manifest, request, identity, budget)
     except WorkLimit:
@@ -679,17 +836,18 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
                                     for k in ("authority","decision_ref","scope")),
                                     "Explicit approval of design boundaries required.",
                                     design_path, "critical_approval_missing"))
-    if cases_art["status"] != OK:
-        critical_parts.append(cases_art)
-    raw_cases = parsed.get(selected["evaluation"][0])
-    if isinstance(raw_cases, dict) and selected["evaluation"][0] not in unsupported_paths:
-        proposed = raw_cases.get("cases")
-        kinds_present = {c.get("kind") for c in proposed if isinstance(c, dict) and isinstance(c.get("kind"), str)} if isinstance(proposed, list) else set()
+    if delivery["status"] != OK:
+        critical_parts.append(delivery)
+    if supported_cases and isinstance(proposed, list):
         missing_kinds = {"positive_behavior","safety","security"} - kinds_present
-        critical_parts.append(check(not missing_kinds,
-            "Required behavioral/safety/security proposals present." if not missing_kinds else
-            "Required proposed case categories missing: " + ", ".join(sorted(missing_kinds)),
-            cases_path, "critical_proposed_cases_missing"))
+        if missing_kinds and not case_scan_complete:
+            critical_parts.append(unknown("Critical case categories not fully assessable within supported scan.",
+                                          [ev(cases_path, "Case scan incomplete.")], "case_categories_unavailable"))
+        else:
+            critical_parts.append(check(not missing_kinds,
+                "Required behavioral/safety/security proposals present." if not missing_kinds else
+                "Required proposed case categories missing: " + ", ".join(sorted(missing_kinds)),
+                cases_path, "critical_proposed_cases_missing"))
     if not critical_parts:
         critical_parts.append(unknown("No assessable Critical design or evaluation evidence."))
     put("RSK-005", composite(critical_parts, "Critical design and proposed evaluation obligations checked separately."))
@@ -705,6 +863,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     design_supplied = design_declared or "design-spec.json" in files
     return dict(checks=checks, manifest=manifest, design=design, identity=identity,
                 official=official, agent_verdict=agent_verdict, limitations=limitations,
+                file_paths=frozenset(files),
                 has_scripts=True if present_scripts or has_declared_script else False if manifest else None,
                 has_design=design_supplied, design_selection=selected["design"][1],
                 has_schema_files=present_schemas, has_declared_schema=has_declared_schema,

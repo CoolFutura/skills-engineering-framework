@@ -318,9 +318,16 @@ def leg_observations(value, origin):
 
 def evaluate(policy, info, risk, risk_result, request, review):
     role, consistent = role_of(info.get("manifest"), request)
-    confirmed = ((review or {}).get("role_confirmation") or {}).get("role")
+    role_fact = (review or {}).get("role_confirmation") or {}
+    confirmed = role_fact.get("role")
+    conflict_evidence = []
+    if not consistent:
+        conflict_evidence = [ev("role", "Requested role conflicts with validated manifest.", "context"),
+                             ev("manifest.yaml", "Manifest declares a different role.")]
     if confirmed and role and confirmed != role:
         consistent = False
+        conflict_evidence.extend(role_fact.get("evidence", []))
+        conflict_evidence.append(ev("role", "Requested or manifest-derived role differs from reviewer confirmation.", "context"))
     decisions = dict(info.get("checks", {}))
     decisions["V-SEF-RSK-001"] = risk_result
     results = []
@@ -331,9 +338,10 @@ def evaluate(policy, info, risk, risk_result, request, review):
         local = decisions.get(ident, unknown("No safe deterministic result available."))
         sem = assessment or unknown("No located semantic assessment supplied.", code="semantic_unassessed")
         if not consistent and ident == "V-SEF-QUA-001":
-            local = unknown("Requested role conflicts with manifest role; clarify context.",
-                            [ev("role", "Conflicting request role.", "context")], "invalid_context")
-            result, source, obs = local, "engine", leg_observations(local, "engine")
+            local = unknown("Role evidence conflicts; clarify context without discarding independent qualification observations.",
+                            conflict_evidence, "invalid_context")
+            result, source = combine(local, sem), "combined"
+            obs = leg_observations(local, "engine") + leg_observations(sem, "reviewer")
         elif app in ("routed", "not_applicable"):
             result, source = outcome(NA, why, app_evidence), "routing"
             obs = [observation(result, "routing")]
@@ -351,7 +359,16 @@ def evaluate(policy, info, risk, risk_result, request, review):
             # Once evidence establishes a resource obligation, an explicit
             # empty declaration is a known missing pin, not a waived check.
             if ident == "V-SEF-RSK-004" and risk["resolved"] and risk["effective"] == "basic" and not info.get("has_design"):
-                located = [e for e in sem["evidence"] if e["source"] == "package"]
+                # Directory ancestry is valid general evidence but does
+                # not locate a document containing the inline design.
+                paths = info.get("file_paths", frozenset())
+                def document(e):
+                    if e["source"] != "package":
+                        return False
+                    loc = e["location"]
+                    match = re.fullmatch(r"(.+):([1-9][0-9]*)(?:-([1-9][0-9]*))?", loc)
+                    return loc in paths or bool(match and match[1] in paths)
+                located = [e for e in sem["evidence"] if document(e)]
                 if assessment and sem["status"] != UNKNOWN and located:
                     local = outcome(OK, "Basic requires adequate detail, not a separate typed document; located inline evidence will be judged semantically.", located, "basic_inline_evidence")
                 else:
@@ -395,7 +412,13 @@ REPAIR_BY_CODE = {
     "critical_approval_missing": "Obtain and record explicit design-boundary approval; do not invent approval.",
     "critical_proposed_cases_missing": "Add the missing proposed case categories to the selected evaluation evidence.",
     "basic_detail_unassessed": "Locate sufficient Basic design detail in the procedure or another hashed document; review adequacy.",
-    "reference_scan_incomplete": "Repeat reference inspection under supported scan limits; do not discard observed defects.",
+    "reference_scan_incomplete": "Provide supported readable Markdown or repeat reference inspection under supported scan limits; do not discard observed defects.",
+    "version_evidence_unavailable": "Recover the missing comparable version evidence; do not infer a mismatch.",
+    "metadata_agreement_unavailable": "Recover comparable discovery metadata before checking agreement.",
+    "required_case_category_missing": "Add the missing proposed case category to the selected evaluation collection.",
+    "case_fields_invalid": "Correct the indicated assertion-contract fields without changing unrelated case categories.",
+    "case_fields_unavailable": "Provide supported case assertion evidence and repeat inspection.",
+    "case_categories_unavailable": "Recover the selected case collection or complete its supported inspection.",
     "reference_unavailable": "Provide a trusted supported pinned reference executable or retain an inconclusive format verdict.",
     "missing_required_file": "Provide the indicated required artifact in the next candidate.",
     "missing_required_evidence": "Supply the required evidence at an authorized hashed location.",

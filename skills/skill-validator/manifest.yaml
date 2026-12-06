@@ -12,7 +12,8 @@
       "Authorized read-only file inspection",
       "Authorized local deterministic execution",
       "Evidence-based independent semantic review",
-      "External report writing"
+      "External report writing",
+      "Separately authorized isolated temporary discovery copy and cleanup only for optional trusted reference invocation"
     ],
     "requirements": [
       "Python >=3.10 with POSIX descriptor traversal",

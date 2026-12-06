@@ -176,6 +176,9 @@ class Schemas:
             Draft202012Validator.check_schema(data)
             self.schemas[name], self.raw[name] = data, raw
             registry = registry.with_resource(ident, Resource.from_contents(data))
+        exact_version = self.schemas["common"]["$defs"]["semver"]
+        if exact_version.get("pattern") != SEMVER_PATTERN or exact_version.get("maxLength") != SEMVER_MAX_LENGTH:
+            raise ValueError("Trusted exact-version grammar differs from runtime")
         self.registry = registry
         self.pins = {name: dict(version=self.versions[name], sha256=sha(raw)) for name, raw in self.raw.items()}
         self.set_sha256 = sha(canonical(self.pins))
@@ -197,12 +200,13 @@ class Schemas:
         return value
 
 
-SEMVER = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?")
+# Exact release identities use the same anchored grammar and length bound
+# as the trusted common schema. The observational identity contract remains
+# deliberately capable of representing an invalid discovered version.
+SEMVER_PATTERN = r"^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$(?![\s\S])"
+SEMVER_MAX_LENGTH = 128
+SEMVER = re.compile(SEMVER_PATTERN)
 
 
 def valid_version(value):
-    if not isinstance(value, str) or len(value) > 128:
-        return False
-    m = SEMVER.fullmatch(value)
-    return bool(m and not any(p.isdigit() and len(p) > 1 and p[0] == "0"
-                              for p in (m[4] or "").split(".")))
+    return isinstance(value, str) and len(value) <= SEMVER_MAX_LENGTH and bool(SEMVER.fullmatch(value))
