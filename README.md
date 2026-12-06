@@ -1,31 +1,52 @@
 # Skills Engineering Framework
 
-A professional, agent-agnostic framework for designing, creating, validating, evaluating, releasing and maintaining AI agent skills.
+A structured engineering framework for the end-to-end development, validation, packaging, and lifecycle management of AI skills.
 
-A skill is a reusable executable procedure, not an expertise guide. The framework combines collaborative user discovery, procedural purity, explicit contracts, risk-based quality control and maintainability. Generated skills may use the technologies their users need.
+**Lightweight MVP — v0.1.0 candidate.** One Agent Skills package, three workflows, no mandatory runtime dependencies beyond the host agent's ability to read and deliver files. Use it to co-design and create a skill, review an existing skill, or update one without losing its intended behavior.
 
-## Start here
+## Install
 
-- [Functional and technical specification](SPECIFICATION.md): architecture and normative direction.
-- [Roadmap](docs/ROADMAP.md): implementation phases and completion criteria.
-- [Architecture decisions](docs/adr/): nine accepted decision records.
-- [Changelog](CHANGELOG.md) and [incident tracker](INCIDENTS.md): framework maintenance.
-- [MIT license](LICENSE).
+1. Locate your agent's supported Agent Skills directory using its documentation. The host must support loading a SKILL.md and its local resources; file writes and tool execution depend on its actual capabilities and authorization.
+2. Copy the following from this repository into a directory named exactly `skills-engineering-framework` under that location: `SKILL.md`, `workflows/`, `references/`, `assets/`, and `LICENSE`. README and CHANGELOG may accompany the package; tests are development material and are not needed at runtime.
+3. Do not overwrite an existing installation silently. Review the source and changes, authorize the installation/update, and follow the host's discovery/reload procedure.
+4. Verify discovery and explicitly invoke the skill. No universal installation command, automatic activation, or host-specific compatibility is asserted.
 
-## Architecture
+For example, from a checked-out repository, after setting `SKILLS_ROOT` to an existing authorized host skill directory, a POSIX shell user can copy a fresh package:
 
-Four independently usable meta-skills are planned: Creator (co-design and generation), Validator (static compliance), Updater (controlled evolution), Evaluator (behavioral evidence). External workflows orchestrate creation and maintenance. Shared versioned standards and schemas support all four. A project catalog derives its state from manifests and evidence; releases require human approval.
+```sh
+(
+  set -eu
+  : "${SKILLS_ROOT:?Set SKILLS_ROOT to your host's skills directory}"
+  test -d "$SKILLS_ROOT"
+  dest="$SKILLS_ROOT/skills-engineering-framework"
+  test ! -e "$dest" && test ! -L "$dest" || { echo "Destination already exists; review before updating." >&2; exit 1; }
+  mkdir "$dest"
+  cp SKILL.md LICENSE "$dest/"
+  cp -R workflows references assets "$dest/"
+)
+```
 
-## Status
+If a copy fails, inspect the incomplete destination before retrying. Do not delete or overwrite files automatically.
 
-Architecture baseline and phase-02 shared standards candidate merged; phase-03 implementation depends on review and integration of the separate standards-consolidation correction. The earlier standalone Creator V1 was delivered separately and is not yet integrated into this repository. Runtime interoperability, evaluation adapters, release automation and full lifecycle implementation are not yet verified. No install command or production readiness claim is made.
+## Use
 
-## Contributions
+- Create: "Use SEF to design and create a skill that prepares a weekly operations report."
+- Validate: "Use SEF to review this skill directory against its intended requirements."
+- Update: "Use SEF to add an optional CSV output to this skill without breaking its existing behavior."
 
-The Product Owner governs major decisions. Use dedicated branches and pull requests; human approval is required before merge. Record architectural decisions in ADRs, update relevant changelog and incident records, and provide applicable evidence. Never commit secrets or raw confidential test data.
+The agent asks only for material missing decisions, proposes a proportionate design, and returns a candidate package or review. A scoped review is not an installation, release decision, or guarantee of behavior.
 
-MIT licensed. Repository visibility and public release are separate decisions.
+## Layout
 
-## Shared standards
+- [SKILL.md](SKILL.md): entry point and routing.
+- [Create](workflows/create.md), [Validate](workflows/validate.md), [Update](workflows/update.md): on-demand procedures.
+- [Skill standard](references/skill-standard.md), [Best practices](references/best-practices.md), [Validation checklist](references/validation-checklist.md): shared guidance.
+- [Template](assets/SKILL.template.md): adaptable starting point.
+- [Acceptance scenarios](tests/acceptance.md): development-time checks and evidence.
+- [Changelog](CHANGELOG.md) and [MIT license](LICENSE).
 
-See [Shared Engineering Standards](standards/README.md) for the candidate common rules and deterministic checks.
+## Scope and governance
+
+The v0.1.0 design deliberately replaces the earlier infrastructure-first roadmap. The user approved this simplification on 2026-12-06. It does not import the old schemas, scoring system, registry, separate orchestrator, formal risk tiers or mandatory Python engine. Historical work remains on [archive/pre-lightweight-main](https://github.com/CoolFutura/skills-engineering-framework/tree/archive/pre-lightweight-main) and [archive/pre-lightweight-validator](https://github.com/CoolFutura/skills-engineering-framework/tree/archive/pre-lightweight-validator) (the archived PR #4 candidate, not an accepted release). Those archived rules are historical, not additional MVP requirements.
+
+Use Git branches and pull requests with human approval before merge. Do not commit credentials, private records, or sensitive raw evaluation data. Add abstractions or automation only when real use demonstrates a need. Test on the intended host before making a host-specific readiness claim.
