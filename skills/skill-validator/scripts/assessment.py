@@ -212,6 +212,40 @@ def role_of(manifest, request):
     return (None if role in (None, "unknown") else role), True
 
 
+# These trigger values explicitly describe consequential actions, unlike
+# business consequence, data sensitivity, bounded delegation or exposure
+# alone. The six-dimensional tier calculation is independent of this routing.
+ACTION_TRIGGERS = {
+    "external_effects": "external_communication_or_material_external_write",
+    "reversibility": "irreversible_or_costly_recovery",
+    "autonomy": "unsupervised_consequential_action",
+}
+
+
+def sensitive_action_dimensions(risk):
+    return [k for k, v in ACTION_TRIGGERS.items() if risk["triggers"].get(k) == v]
+
+
+def document_path(item, info):
+    """Only an already validated evidence locator into a hashed regular file."""
+    if item["source"] != "package":
+        return None
+    loc = item["location"]
+    paths = info.get("file_paths", frozenset())
+    if loc in paths:
+        return loc
+    match = re.fullmatch(r"(.+):([1-9][0-9]*)(?:-([1-9][0-9]*))?", loc)
+    return match[1] if match and match[1] in paths else None
+
+
+def action_scope_evidence(items, info):
+    # Role labels, a catalog entry, or directory ancestry alone cannot
+    # substantiate the candidate's actual action scope. Context notes can
+    # carry separately supplied scoped authorization/environment facts.
+    return [e for e in items if document_path(e, info) is not None or
+            (e["source"] == "context" and re.fullmatch(r"context_notes/(0|[1-9][0-9]*)", e["location"]))]
+
+
 def applicability_signal(control, info, risk, role):
     """Positive signals establish obligations, negative signals do not waive them."""
     condition = control["condition"]
@@ -246,17 +280,11 @@ def applicability_signal(control, info, risk, role):
             return None, "Risk unresolved: conservative controls required, applicability not established."
         return False, "Resolved lower tier; review any additional design need."
     if condition == "sensitive_actions":
-        t = risk["triggers"]
-        # All six dimensions can signal a material/sensitive action, including
-        # recoverable local writes, business impact and delegated autonomy.
-        basic = {"consequences":"low_impact", "reversibility":"read_only_or_trivially_reversible",
-                 "external_effects":"none", "data_sensitivity":"public_or_nonsensitive",
-                 "financial_exposure":"none_or_negligible", "autonomy":"bounded_user_supervised"}
-        if any(t[k] not in ("unknown", baseline) for k, baseline in basic.items()):
-            return True, "One or more risk dimensions indicate potentially sensitive effects."
+        if sensitive_action_dimensions(risk):
+            return True, "Evidenced risk trigger explicitly describes a consequential action."
         if not risk["resolved"]:
-            return None, "Sensitive effects cannot be excluded; conservative controls required."
-        return False, "No supported risk signal; independent review of actual actions still required."
+            return None, "Material risk unresolved; retain conservative simulation precautions and assess actual action scope."
+        return False, "Risk tier alone does not establish a sensitive action; independent scope evidence is required."
     raise ValueError("Unknown applicability condition")
 
 
@@ -271,6 +299,23 @@ def applies(control, info, risk, role, review=None):
     assessment = review.get("assessments", {}).get(control["id"], {})
     evidence = fact.get("evidence", [])
     adverse = assessment.get("status") in (FAIL, PART)
+    # RSK-006 requires actual action evidence, not a proxy such as the tier.
+    # An explicit consequential-action trigger or adverse assessment is
+    # positive evidence and cannot be waived by a conflicting exclusion.
+    if control["condition"] == "sensitive_actions":
+        scoped = action_scope_evidence(evidence, info)
+        direct = [e for k in sensitive_action_dimensions(risk)
+                  for e in review.get("risk", {}).get(k, {}).get("evidence", [])]
+        if adverse:
+            return "applicable", "Reviewer identified an actual applicable defect; " + reason, (assessment.get("evidence", []) + direct + scoped)[:64]
+        if signal is True:
+            return "applicable", reason, (direct + scoped)[:64]
+        if fact.get("decision") == "required" and scoped:
+            return "applicable", "Located action evidence establishes need: " + fact["reason"], scoped[:64]
+        if (signal is False and fact.get("decision") == "not_required" and scoped
+                and review.get("reviewer_relationship") == "independent"):
+            return "not_applicable", "Independent located review excludes sensitive actions: " + fact["reason"], scoped[:64]
+        return "unresolved", reason + " No sufficient located action-scope decision; do not waive simulation precautions.", scoped[:64]
     # Required or adverse independent evidence cannot be erased by a narrower
     # manifest, role, or inventory. Neither can a negative judgment erase a
     # known positive signal.
@@ -360,17 +405,17 @@ def evaluate(policy, info, risk, risk_result, request, review):
         elif c["type"] == "hybrid":
             # Once evidence establishes a resource obligation, an explicit
             # empty declaration is a known missing pin, not a waived check.
+            if ident == "V-SEF-RSK-005" and sem["status"] == OK:
+                selected_cases = info.get("evaluation_path")
+                if not selected_cases or not any(document_path(e, info) == selected_cases for e in sem["evidence"]):
+                    # A general design citation or label is not located
+                    # evidence of the proposed assertions. Preserve any
+                    # independent adverse judgment in the other branches.
+                    sem = unknown("Positive Critical coverage assessment must cite the selected hashed case collection and its actual assertions.",
+                                  code="critical_coverage_unassessed")
             if ident == "V-SEF-RSK-004" and risk["resolved"] and risk["effective"] == "basic" and not info.get("has_design"):
-                # Directory ancestry is valid general evidence but does
-                # not locate a document containing the inline design.
-                paths = info.get("file_paths", frozenset())
-                def document(e):
-                    if e["source"] != "package":
-                        return False
-                    loc = e["location"]
-                    match = re.fullmatch(r"(.+):([1-9][0-9]*)(?:-([1-9][0-9]*))?", loc)
-                    return loc in paths or bool(match and match[1] in paths)
-                located = [e for e in sem["evidence"] if document(e)]
+                # Directory ancestry does not locate the inline design.
+                located = [e for e in sem["evidence"] if document_path(e, info) is not None]
                 if assessment and sem["status"] != UNKNOWN and located:
                     local = outcome(OK, "Basic requires adequate detail, not a separate typed document; located inline evidence will be judged semantically.", located, "basic_inline_evidence")
                 else:
@@ -412,7 +457,8 @@ REPAIR_BY_CODE = {
     "critical_risk_analysis_missing": "Complete the formal risk analysis and failure consequences in the selected design evidence.",
     "critical_permissions_missing": "Specify explicit permissions in the selected design evidence.",
     "critical_approval_missing": "Obtain and record explicit design-boundary approval; do not invent approval.",
-    "critical_proposed_cases_missing": "Add the missing proposed case categories to the selected evaluation evidence.",
+    "critical_proposed_cases_missing": "Add the missing mandatory base case categories to the selected evaluation evidence.",
+    "critical_coverage_unassessed": "Independently assess the proposed behavioral and security assertions against actual risks; cite the selected hashed case document and case IDs.",
     "basic_detail_unassessed": "Locate sufficient Basic design detail in the procedure or another hashed document; review adequacy.",
     "reference_scan_incomplete": "Provide supported readable Markdown or repeat reference inspection under supported scan limits; do not discard observed defects.",
     "version_evidence_unavailable": "Recover the missing comparable version evidence; do not infer a mismatch.",

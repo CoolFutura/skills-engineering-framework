@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import uuid
 
-from assessment import accept_review, classify, evaluate, findings, scoring, verdicts, verify_policy, mandatory_summary, TIERS, observation_repair
+from assessment import accept_review, classify, evaluate, findings, scoring, verdicts, verify_policy, mandatory_summary, TIERS, observation_repair, sensitive_action_dimensions
 from contracts import Schemas, canonical, parse_json, pretty, sha, WorkLimit, WorkBudget
 from inspect_package import inspect, unknown, outcome, OK, PART, FAIL, UNKNOWN, NA, ev
 from safeio import absolute, content_digest, inventory, outside, read_input, write_new_directory, UnsafePackage, InspectionUnavailable
@@ -194,6 +194,11 @@ def verify_report(report, request, resources):
     for c, rule in zip(controls, policy["controls"]):
         if rule["condition"] == "critical" and minimum == "critical" or rule["condition"] in ("standard_plus","design_needed") and TIERS.index(minimum) >= 1:
             require(c["applicability"] == "applicable", "known risk-tier obligation excluded or unresolved")
+    action = by_id["V-SEF-RSK-006"]
+    if sensitive_action_dimensions(risk):
+        require(action["applicability"] == "applicable", "explicit consequential action cannot be excluded or unresolved")
+    if not resolved:
+        require(action["applicability"] != "not_applicable", "unresolved material risk cannot justify sensitive-action exclusion")
     review = report["review"]
     if review["status"] == "accepted":
         require(bool(review["reviewer"] and review["sha256"] and review["relationship"]), "review metadata")

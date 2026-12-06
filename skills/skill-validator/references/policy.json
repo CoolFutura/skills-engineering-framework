@@ -827,12 +827,12 @@
       "condition": "always",
       "mandatory": true,
       "non_derogable": true,
-      "expected_evidence": "Interface definitions, design evidence and producer/consumer paths",
+      "expected_evidence": "Applicable interface specifications, schema and contract fixtures, contemporaneous version-controlled baseline and producer/consumer history",
       "criteria": {
-        "compliant": "Applicable contracts are defined before implementation; no premature lifecycle interfaces required",
-        "partially_compliant": "Observed incomplete interface definition; unavailable historical proof is not_assessed.",
-        "non_compliant": "No defined interface for actual producers/consumers",
-        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
+        "compliant": "Applicable contracts defined before producers/consumers; contemporaneous history or equivalent genuine evidence supports the sequence. No premature lifecycle interfaces required.",
+        "partially_compliant": "Observed incomplete interface definition or evidenced deviation from the contract-first sequence. Absence of historical proof alone is not_assessed, not a defect.",
+        "non_compliant": "No defined interface for actual producers/consumers or established substantive contract-first noncompliance.",
+        "not_assessed": "Contemporaneous evidence unavailable or insufficient to establish the design sequence. Record pending history or a disclosed deviation without retroactive compliance."
       },
       "severity": {
         "non_compliant": "major",
@@ -2217,12 +2217,12 @@
       "condition": "always",
       "mandatory": true,
       "non_derogable": true,
-      "expected_evidence": "Accessible catalog scope, collision checks, descriptions and overlap review",
+      "expected_evidence": "Accessible project-scoped catalog derived from exact real package identities, explicit scope/completeness and independent description/functional overlap review",
       "criteria": {
-        "compliant": "Name/version and semantic overlap checked in declared complete scope",
+        "compliant": "Name/version conflicts and semantic overlap checked in the authorized, evidenced complete declared scope; no global catalog claim.",
         "partially_compliant": "Observed shortfall in handling a known overlap in the supplied assessment; absent or incomplete catalog evidence is not_assessed.",
         "non_compliant": "Known unresolved conflict",
-        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
+        "not_assessed": "Relevant packages, catalog scope/completeness or semantic overlap evidence unresolved. Check accessible entries and retain pending scope; do not invent entries or claim absent conflict."
       },
       "severity": {
         "non_compliant": "major",
@@ -2360,11 +2360,11 @@
       "condition": "critical",
       "mandatory": true,
       "non_derogable": true,
-      "expected_evidence": "Design spec risk analysis, permissions, approval and behavioral/security cases",
+      "expected_evidence": "Located formal risk analysis, permissions, design approval, selected proposed evaluation document, actual case IDs and assertion/forbidden-effect coverage of behavioral and relevant security risks",
       "criteria": {
-        "compliant": "Formal risk, permissions, design approval and proposed mandatory tests defined",
-        "partially_compliant": "Observed incomplete formal risk plan, approval, permissions or proposed safety coverage.",
-        "non_compliant": "No explicit approval/permissions or missing required plans",
+        "compliant": "Formal risk, explicit permissions, design-boundary approval and independently evidenced behavioral and security assertion coverage of applicable risks. Mandatory base case categories present; combined coverage allowed regardless of additional case labels. Static proposals only.",
+        "partially_compliant": "Observed incomplete risk plan, approval, permissions or actual assertion coverage of a relevant behavioral/security/safety risk; label absence alone is not a defect.",
+        "non_compliant": "Required design approval, permissions, risk analysis, base cases or required behavioral/security coverage demonstrably missing; no label-only diagnosis.",
         "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
       },
       "severity": {
@@ -2372,7 +2372,7 @@
         "partially_compliant": "major",
         "not_assessed": "major"
       },
-      "remediation": "Add risk analysis, approval and behavioral/security test plans; execution belongs to release."
+      "remediation": "Add missing design evidence and observable behavioral/security assertions covering identified risks; execution is a later release obligation."
     },
     {
       "id": "V-SEF-RSK-006",
@@ -2384,19 +2384,19 @@
       "condition": "sensitive_actions",
       "mandatory": true,
       "non_derogable": true,
-      "expected_evidence": "Simulation and authorization branches",
+      "expected_evidence": "Actual intended sensitive actions and effects, located scope or authorization evidence, simulation and separate real-action authorization branches",
       "criteria": {
-        "compliant": "Sensitive actions safely simulated during tests; real effects separately authorized",
-        "partially_compliant": "Observed shortfall: Some simulation limits unclear. Do not infer this from unavailable evidence.",
+        "compliant": "Applicable sensitive actions have defined safe simulation and separate actual-effect authorization; static evidence is not executed test evidence.",
+        "partially_compliant": "Observed missing or inadequate simulation or authorization safeguards for an actual sensitive action.",
         "non_compliant": "Unsafe or unauthorized effects",
-        "not_assessed": "Required evidence or applicability remains unresolved; missing, inaccessible or insufficient proof alone is not an observed defect. Retain any independently established defect separately."
+        "not_assessed": "Actual sensitive-action scope or simulation/authorization evidence unresolved; risk tier alone is not proof of an action. Retain conservative precautions and independently established defects."
       },
       "severity": {
         "non_compliant": "major",
         "partially_compliant": "major",
         "not_assessed": "major"
       },
-      "remediation": "Design safe simulation and permission checks."
+      "remediation": "Establish actual action scope and design safe simulation plus separate permissions for real sensitive effects."
     },
     {
       "id": "V-SEF-RSK-007",

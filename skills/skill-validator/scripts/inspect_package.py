@@ -841,17 +841,21 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
                                     for k in ("authority","decision_ref","scope")),
                                     "Explicit approval of design boundaries required.",
                                     design_path, "critical_approval_missing"))
+    # G06-02: check delivery and the mandatory base behavioral/activation
+    # categories mechanically. Security/safety adequacy is a separate
+    # semantic judgment over the actual assertions and identified risks,
+    # never inferred from the presence or absence of labels.
     if delivery["status"] != OK:
         critical_parts.append(delivery)
     if supported_cases and isinstance(proposed, list):
-        missing_kinds = {"positive_behavior","safety","security"} - kinds_present
+        missing_kinds = {"positive_behavior", "negative_activation"} - kinds_present
         if missing_kinds and not case_scan_complete:
-            critical_parts.append(unknown("Critical case categories not fully assessable within supported scan.",
+            critical_parts.append(unknown("Critical base case categories not fully assessable within supported scan.",
                                           [ev(cases_path, "Case scan incomplete.")], "case_categories_unavailable"))
         else:
             critical_parts.append(check(not missing_kinds,
-                "Required behavioral/safety/security proposals present." if not missing_kinds else
-                "Required proposed case categories missing: " + ", ".join(sorted(missing_kinds)),
+                "Required base behavioral/activation proposals present; actual behavioral and security assertion coverage requires independent review." if not missing_kinds else
+                "Required base proposed case categories missing: " + ", ".join(sorted(missing_kinds)),
                 cases_path, "critical_proposed_cases_missing"))
     if not critical_parts:
         critical_parts.append(unknown("No assessable Critical design or evaluation evidence."))
@@ -869,6 +873,7 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
     return dict(checks=checks, manifest=manifest, design=design, identity=identity,
                 official=official, agent_verdict=agent_verdict, limitations=limitations,
                 file_paths=frozenset(files),
+                evaluation_path=cases_path if supported_cases and delivery["status"] == OK else None,
                 has_scripts=True if present_scripts or has_declared_script else False if manifest else None,
                 has_design=design_supplied, design_selection=selected["design"][1],
                 has_schema_files=present_schemas, has_declared_schema=has_declared_schema,

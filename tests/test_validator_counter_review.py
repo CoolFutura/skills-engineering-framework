@@ -111,7 +111,8 @@ class CounterReviewTests(unittest.TestCase):
                 expected="design-spec.json"
             else:
                 cases=json.loads((pkg/"evals/cases.json").read_bytes())
-                cases["cases"]=[c for c in cases["cases"] if c["kind"] not in ("security","safety")]
+                cases["cases"]=[c for c in cases["cases"] if c["kind"]!="positive_behavior"]
+                # G06-02: actual mandatory base category missing, not mere label absence.
                 write_json(pkg/"evals/cases.json",cases)
                 req["evidence_paths"]["design"]="other.md"
                 expected="evals/cases.json"
@@ -210,7 +211,7 @@ class CounterReviewTests(unittest.TestCase):
                     expected={k:"applicable" if role==v else "unresolved" for k,v in responsibilities.items()}
                     expected.update({"RSK-004":"unresolved" if tier=="basic" else "applicable",
                         "RSK-005":"applicable" if tier=="critical" else "unresolved",
-                        "RSK-006":"unresolved" if tier=="basic" else "applicable",
+                        "RSK-006":"applicable" if tier=="critical" else "unresolved",
                         "CON-011":"unresolved","ARC-007":"unresolved","ARC-006":"routed",
                         "ARC-012":"unresolved"})
                     self.assertEqual({k:self.ctl(report,k)["applicability"] for k in expected},expected)

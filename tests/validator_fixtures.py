@@ -14,7 +14,7 @@ MNT-005 MNT-006 MNT-007 MNT-008 MNT-009 MNT-011
 QLT-001 QLT-002 QLT-003 QLT-004 QLT-005 QLT-006 QLT-007 RSK-008 RSK-009 RSK-010""".split())
 LIFECYCLE_OUT_OF_SCOPE = frozenset(("ARC-006","MNT-010","QLT-008","QUA-005"))
 TIER_OUT_OF_SCOPE = {"basic": {"RSK-004","RSK-005","RSK-006"},
-                     "standard": {"RSK-005"}, "critical": set()}
+                     "standard": {"RSK-005","RSK-006"}, "critical": set()}
 
 
 def expected_out_of_scope(tier):
@@ -120,4 +120,10 @@ def synthetic_review(template, policy, tier):
     template["assessments"] = {
         c["id"]: dict(status="compliant", reason="Synthetic decision tests engine only.", evidence=evidence)
         for c in policy["controls"] if c["type"] in ("hybrid", "semantic")}
+    if tier == "standard":
+        template["applicability"]["V-SEF-RSK-006"]["reason"] = "Stipulated scope: ordinary authorized local report only, no sensitive action."
+    if tier == "critical":
+        template["assessments"]["V-SEF-RSK-005"] = dict(
+            status="compliant", reason="Stipulated synthetic CASE-0/5/6 assertion coverage; tests routing only.",
+            evidence=[dict(source="package", location="evals/cases.json", detail="Synthetic located case collection; not a behavioral test or independent coverage claim.")])
     return template
