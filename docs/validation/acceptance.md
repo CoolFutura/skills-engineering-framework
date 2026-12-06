@@ -20,3 +20,7 @@ The initial author review is historical (head 43dd386). The current remediation,
 ## Targeted counter-review remediation
 
 See [CR-01–CR-11 traceability](counter-review-remediation.md) for before/after regression evidence and outstanding independent review. The previous R1–R12 author matrix is historical; do not treat it as certified closure. The independent reviewer found R2/R7/R11/R12 resolved, and the other eight partially resolved. Reassess the exact final commit and fresh package; no artificial global pass or fabricated catalog.
+
+## G06 governance decisions
+
+See [approved G06 decisions and contract-first prevention](governance-decisions.md). In addition to exact-head evidence, use the new PR contract-baseline checkpoint. Supply a real provisional scoped catalog and preserve any pending relevant packages; do not fabricate historical proof or catalog completeness. Critical assertion coverage and actual sensitive actions require independent judgment, not label/tier proxies.
