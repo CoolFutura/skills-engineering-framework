@@ -593,6 +593,81 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(fs[0]["location"],"catalog/entries/0")
         self.assertEqual(fs[0]["evidence"][0]["source"],"context")
 
+    def catalog_cli(self, packages, output, *extra):
+        args=[sys.executable,"-B",str(ROOT/"scripts/build_review_catalog.py"),
+              "--source","Synthetic fixture inventory","--scope","Authorized fixture review",
+              "--output",str(output)]
+        for p in packages:
+            args.extend(["--package",str(p)])
+        return subprocess.run(args+list(extra),cwd=self.root,capture_output=True,text=True,timeout=60)
+
+    def test_g0604_catalog_derives_exact_real_fixture_bytes_and_preserves_pending(self):
+        pkg,req,_=self.candidate()
+        other,_,_=self.candidate("standard")
+        manifest=json.loads((pkg/"manifest.yaml").read_bytes())
+        manifest["dependencies"]=[dict(name=other.name,version="1.0.0",required=True,reason="Fixture")]
+        write_json(pkg/"manifest.yaml",manifest)
+        before={p.name:inventory(p).sha256 for p in (pkg,other)}
+        out=self.root/"catalog"
+        proc=self.catalog_cli([other,pkg],out,"--pending","Unavailable historical fixture")
+        self.assertEqual(proc.returncode,0,proc.stderr)
+        raw=(out/"catalog.json").read_bytes()
+        catalog=json.loads(raw)
+        self.assertFalse(catalog["complete"])
+        self.assertIn("Unavailable historical fixture",catalog["scope"])
+        self.assertEqual([x["name"] for x in catalog["entries"]],sorted(before))
+        for p in (pkg,other):
+            entry=next(x for x in catalog["entries"] if x["name"]==p.name)
+            meta,_,_=__import__("contracts").frontmatter((p/"SKILL.md").read_bytes())
+            actual=json.loads((p/"manifest.yaml").read_bytes())
+            self.assertEqual(entry,dict(name=actual["name"],version=actual["version"],
+                                         sha256=before[p.name],description=meta["description"],
+                                         dependencies=actual["dependencies"]))
+            self.assertEqual(inventory(p).sha256,before[p.name])
+        again=self.root/"catalog-again"
+        proc=self.catalog_cli([pkg,other],again,"--pending","Unavailable historical fixture")
+        self.assertEqual(proc.returncode,0,proc.stderr)
+        self.assertEqual((again/"catalog.json").read_bytes(),raw)
+        req["catalog"]=catalog
+        report,_=run(req,self.resources,self.review_for(req,"basic"),self.tool)
+        self.assertEqual(self.by_control(report,"QUA-004")["status"],UNKNOWN)
+        self.assertEqual(self.by_control(report,"ARC-004")["status"],OK)
+        self.assertNotEqual(report["verdicts"]["global"],"passed")
+        # A known conflict must survive incomplete scope.
+        next(x for x in catalog["entries"] if x["name"]==pkg.name)["sha256"]="0"*64
+        report,_=run(req,self.resources,self.review_for(req,"basic"),self.tool)
+        self.assertEqual(self.by_control(report,"QUA-004")["known_defect"],"full")
+
+    def test_g0604_catalog_rejects_ambiguous_malformed_or_unsafe_inputs(self):
+        pkg,req,_=self.candidate()
+        duplicate,_,_=self.candidate()
+        bad,_,_=self.candidate("standard")
+        manifest=json.loads((bad/"manifest.yaml").read_bytes())
+        manifest["version"]="2.0.0"
+        write_json(bad/"manifest.yaml",manifest)
+        symlink=self.root/"linked-package"
+        symlink.symlink_to(pkg,target_is_directory=True)
+        for label,paths,extra,out in (
+            ("duplicate",[pkg,duplicate],[],self.root/"duplicate-catalog"),
+            ("metadata",[bad],[],self.root/"bad-catalog"),
+            ("symlink",[symlink],[],self.root/"link-catalog"),
+            ("incomplete",[pkg],["--complete","--pending","Missing"],self.root/"invalid-complete"),
+            ("inside",[pkg],[],pkg/"catalog")):
+            proc=self.catalog_cli(paths,out,*extra)
+            self.assertEqual(proc.returncode,2,(label,proc.stdout,proc.stderr))
+            self.assertFalse(out.exists(),label)
+        # Explicit completeness is a caller assertion about a stated scope,
+        # not inferred from a single enumerated fixture.
+        out=self.root/"complete-catalog"
+        proc=self.catalog_cli([pkg],out,"--complete")
+        self.assertEqual(proc.returncode,0,proc.stderr)
+        catalog=json.loads((out/"catalog.json").read_bytes())
+        self.assertTrue(catalog["complete"])
+        self.assertEqual(catalog["entries"][0]["sha256"],inventory(pkg).sha256)
+        req["catalog"]=catalog
+        report,_=run(req,self.resources,self.review_for(req,"basic"),self.tool)
+        self.assertEqual(self.by_control(report,"QUA-004")["status"],OK)
+
     def test_self_inspection(self):
         """Only deterministic evidence; no synthetic semantic review of actual Validator."""
         request = dict(schema_version="1.0.0", package_directory=str(self.bundle),
