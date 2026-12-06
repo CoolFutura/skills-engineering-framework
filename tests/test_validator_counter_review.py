@@ -354,5 +354,202 @@ class CounterReviewTests(unittest.TestCase):
         report,_=run(req,self.resources,r)
         self.assertEqual(self.ctl(report,"RSK-004")["status"],"not_assessed")
 
+
+    # Independent review IR-01–10: ordinary field-level counterexamples.
+    def ir_engine(self, report, control):
+        return [o for o in self.ctl(report,control)["observations"] if o["origin"]=="engine"]
+
+    def test_ir01_missing_discovery_does_not_invent_peer_mismatches(self):
+        pkg,req=self.candidate()
+        skill=pkg/"SKILL.md"
+        skill.write_text(skill.read_text().replace('  version: "1.0.0"\n',''))
+        report,_=run(req,self.resources)
+        obs=self.ir_engine(report,"FMT-003")
+        defects=[o for o in obs if o["status"]=="non_compliant"]
+        self.assertEqual([(o["code"],o["evidence"][0]["location"]) for o in defects],
+                         [("version_invalid","SKILL.md")])
+        self.assertFalse(self.ctl(report,"FMT-003")["assessment_complete"])
+        self.assertFalse(any(o["code"]=="manifest_metadata_mismatch" for o in self.ir_engine(report,"CON-006")))
+
+    def test_ir01_readable_peers_disagree_despite_unreadable_discovery(self):
+        pkg,req=self.candidate()
+        (pkg/"SKILL.md").write_bytes(b"\xff")
+        m=json.loads((pkg/"manifest.yaml").read_bytes()); m["version"]="1.1.0"
+        write_json(pkg/"manifest.yaml",m)
+        report,_=run(req,self.resources)
+        c=self.ctl(report,"FMT-003")
+        self.assertEqual((c["status"],c["known_defect"],c["assessment_complete"]),("non_compliant","full",False))
+        mismatch=next(o for o in self.ir_engine(report,"FMT-003") if o["code"]=="version_mismatch")
+        self.assertEqual({e["location"] for e in mismatch["evidence"]},{"manifest.yaml","CHANGELOG.md"})
+
+    def test_ir01_later_invalid_date_does_not_erase_initial_record(self):
+        pkg,req=self.candidate()
+        p=pkg/"CHANGELOG.md"
+        p.write_text("## [1.1.0] — 2026-02-31\nLater entry.\n\n"+p.read_text())
+        report,_=run(req,self.resources)
+        self.assertEqual(self.ctl(report,"FMT-003")["known_defect"],"full")
+        self.assertTrue(all(o["status"]=="compliant" for o in self.ir_engine(report,"MNT-001")))
+
+    def test_ir01_unsupported_manifest_never_compared_as_supported(self):
+        for v in ("1.0.0","1.1.0"):
+            pkg,req=self.candidate()
+            m=json.loads((pkg/"manifest.yaml").read_bytes())
+            m.update(schema_version="2.0.0",version=v)
+            write_json(pkg/"manifest.yaml",m)
+            report,_=run(req,self.resources)
+            obs=self.ir_engine(report,"FMT-003")
+            self.assertTrue(any(o["status"]=="not_assessed" for o in obs))
+            self.assertFalse(any(o["code"]=="version_mismatch" for o in obs))
+
+    def test_ir02_control_anchors_distinguish_gaps_from_defects(self):
+        p=self.resources["policy"]
+        static=[c for c in p["controls"] if c["type"]!="lifecycle"]
+        self.assertEqual(len(static),97)
+        for c in static:
+            self.assertIn("observed",c["criteria"]["partially_compliant"].lower(),c["id"])
+            self.assertIn("evidence",c["criteria"]["not_assessed"].lower(),c["id"])
+        # Unavailable optional-edge evidence differs from a stipulated
+        # inadequate fallback in an otherwise identical graph.
+        pkg,req=self.candidate()
+        m=json.loads((pkg/"manifest.yaml").read_bytes())
+        m["dependencies"]=[dict(name="optional",version="1.0.0",required=False,reason="Fixture",degraded_mode="Return a bounded summary")]
+        write_json(pkg/"manifest.yaml",m); req["catalog"]=None
+        r=self.review(req)
+        report,_=run(req,self.resources,r)
+        c=self.ctl(report,"ARC-004")
+        self.assertEqual((c["status"],c["known_defect"]),("not_assessed","none"))
+        r["assessments"]["V-SEF-ARC-004"]=dict(status="partially_compliant",reason="Observed fallback loses required output",
+            remediation="Preserve the output contract",evidence=[dict(source="package",location="manifest.yaml",detail="Stipulated fallback deficiency")])
+        report,_=run(req,self.resources,r)
+        c=self.ctl(report,"ARC-004")
+        self.assertEqual((c["status"],c["known_defect"],c["assessment_complete"]),("partially_compliant","partial",False))
+
+    def test_ir03_catalog_ambiguity_preserves_root_defect(self):
+        pkg,req=self.candidate()
+        m=json.loads((pkg/"manifest.yaml").read_bytes())
+        dep=dict(name="other",version="1.0.0",required=True,reason="Fixture")
+        m["dependencies"]=[dep,dep]
+        write_json(pkg/"manifest.yaml",m)
+        entry=dict(name="other",version="1.0.0",sha256="a"*64,description="Fixture",dependencies=[])
+        req["catalog"]["entries"]=[entry,entry]
+        report,_=run(req,self.resources)
+        c=self.ctl(report,"ARC-004")
+        self.assertEqual((c["known_defect"],c["assessment_complete"]),("full",False))
+        obs=self.ir_engine(report,"ARC-004")
+        self.assertTrue(any(o["status"]=="non_compliant" and any(e["location"]=="manifest.yaml" for e in o["evidence"]) for o in obs))
+        self.assertTrue(any(o["status"]=="not_assessed" and any(e["source"]=="context" and e["location"]=="catalog" for e in o["evidence"]) for o in obs))
+
+    def test_ir03_role_conflict_preserves_qualification_defect(self):
+        pkg,req=self.candidate()
+        req["role"]="creator"
+        r=self.review(req)
+        r["assessments"]["V-SEF-QUA-001"]=dict(status="non_compliant",reason="Observed missing stable outcome",
+            remediation="Define outcome",evidence=[dict(source="package",location="SKILL.md",detail="Stipulated outcome deficiency")])
+        report,_=run(req,self.resources,r)
+        c=self.ctl(report,"QUA-001")
+        self.assertEqual((c["status"],c["known_defect"],c["assessment_complete"]),("non_compliant","full",False))
+        self.assertEqual({(o["origin"],o["status"]) for o in c["observations"]},{("engine","not_assessed"),("reviewer","non_compliant")})
+        verify_report(report,req,self.resources)
+
+    def test_ir04_unreadable_text_is_not_a_broken_target(self):
+        pkg,req=self.candidate()
+        (pkg/"SKILL.md").write_bytes(b"\xff")
+        (pkg/"A.md").write_text("[a](missing.txt)\n")
+        report,_=run(req,self.resources)
+        obs=self.ir_engine(report,"FMT-006")
+        bad=[o for o in obs if o["status"]=="non_compliant"]
+        self.assertEqual([(o["code"],o["diagnostic_count"]) for o in bad],[("ancillary_reference_missing",1)])
+        gap=next(o for o in obs if o["code"]=="reference_scan_incomplete")
+        self.assertEqual(gap["status"],"not_assessed")
+        self.assertIn("SKILL.md",{e["location"] for e in gap["evidence"]})
+        self.assertFalse(self.ctl(report,"FMT-006")["assessment_complete"])
+
+    def test_ir05_case_obligations_are_independent(self):
+        for variant in ("assertion","category","missing"):
+            pkg,req=self.candidate()
+            path=pkg/"evals/cases.json"
+            cases=json.loads(path.read_bytes())
+            if variant=="assertion":
+                del cases["cases"][0]["assertions"]
+            elif variant=="category":
+                cases["cases"]=[c for c in cases["cases"] if c["kind"]!="negative_activation"]
+            if variant=="missing":
+                path.unlink()
+            else:
+                write_json(path,cases)
+            report,_=run(req,self.resources)
+            expected={"assertion":("compliant","compliant","non_compliant"),
+                      "category":("compliant","non_compliant","compliant"),
+                      "missing":("non_compliant","non_compliant","not_assessed")}[variant]
+            for control,status in zip(("ARC-001","EVA-001","EVA-002"),expected):
+                obs=self.ir_engine(report,control)
+                self.assertEqual({o["status"] for o in obs},{status},(variant,control,obs))
+            if variant!="missing":
+                self.assertEqual(self.ctl(report,"CON-010")["status"],"non_compliant")
+
+    def test_ir06_required_optional_and_delimiter_isolation(self):
+        pkg,req=self.candidate()
+        p=pkg/"SKILL.md"; original=p.read_text()
+        p.write_text(original.replace("metadata:\n","license: [invalid]\nmetadata:\n"))
+        report,_=run(req,self.resources)
+        self.assertEqual(self.ctl(report,"FMT-002")["status"],"compliant")
+        self.assertEqual(self.ctl(report,"FMT-008")["known_defect"],"full")
+        self.assertEqual(self.ctl(report,"CON-006")["status"],"compliant")
+        p.write_text(original.removeprefix("---\n"))
+        report,_=run(req,self.resources)
+        self.assertEqual((self.ctl(report,"FMT-001")["status"],report["verdicts"]["agent_skills"]),("non_compliant","failed"))
+
+    def test_ir07_reference_scratch_permission_is_explicit(self):
+        from inspect_package import reference_result
+        pkg,req=self.candidate()
+        tool=self.root/"trusted-reference"
+        tool.write_text("#!/bin/sh\nexit 0\n"); tool.chmod(0o700)
+        self.assertEqual(reference_result(inventory(pkg),str(tool))["status"],"passed")
+        with patch("inspect_package.tempfile.TemporaryDirectory",side_effect=PermissionError):
+            official=reference_result(inventory(pkg),str(tool))
+        self.assertEqual((official["status"],official["returncode"]),("inconclusive",None))
+        spec=json.loads((ROOT/"skills/skill-validator/design-spec.json").read_bytes())
+        self.assertTrue(any("temporary" in p.lower() and "authoriz" in p.lower() for p in spec["permissions"]))
+
+    def test_ir08_handoff_only_collision_cites_actual_selector(self):
+        pkg,req=self.candidate()
+        req.pop("evidence_paths")
+        initial,_=run(req,self.resources)
+        req["candidate_handoff"]=dict(schema_version="1.0.0",identity=initial["identity"],
+            source_identity=None,location=str(pkg),author="Synthetic author",design="evals/cases.json",
+            evaluation="evals/cases.json",dependencies=[],permissions=[],limitations=[])
+        report,_=run(req,self.resources)
+        for control in ("ARC-001","EVA-001"):
+            obs=self.ir_engine(report,control)
+            self.assertTrue(any(e["source"]=="context" and e["location"]=="candidate_handoff"
+                                for o in obs for e in o["evidence"]),(control,obs))
+            self.assertFalse(any(e["location"].startswith("evidence_paths/") for o in obs for e in o["evidence"]))
+
+    def test_ir09_schema_runtime_exact_version_agreement(self):
+        from contracts import valid_version
+        pkg,req=self.candidate()
+        manifest=json.loads((pkg/"manifest.yaml").read_bytes())
+        schema=self.resources["schemas"]
+        for v,expected in [("1.0.0",True),("1.0.0-0.alpha+01",True),("1.0.0-01a",True),
+                           ("1.0.0-01",False),("1.0.0-a.01",False),("1.0.0\n",False),
+                           ("1.0.0+"+"a"*123,False),("01.0.0",False)]:
+            m=copy.deepcopy(manifest)
+            m["version"]=v
+            self.assertEqual(valid_version(v),expected,v)
+            self.assertEqual(not schema.errors("skill-manifest",m),expected,v)
+            entry=dict(name="other",version=v,sha256="a"*64,description="Fixture",dependencies=[])
+            req["catalog"]["entries"]=[entry]
+            self.assertEqual(not schema.errors("validation-request",req),expected,v)
+
+    def test_ir10_basic_inline_design_requires_hashed_document(self):
+        pkg,req=self.candidate()
+        for location,expected in (("SKILL.md","compliant"),("SKILL.md:1","compliant"),("evals","not_assessed")):
+            r=self.review(req)
+            e=[dict(source="package",location=location,detail="Stipulated inline design")]
+            r["applicability"]["V-SEF-RSK-004"]=dict(decision="required",reason="Detail required",evidence=e)
+            r["assessments"]["V-SEF-RSK-004"]=dict(status="compliant",reason="Detail sufficient",evidence=e)
+            report,_=run(req,self.resources,r)
+            self.assertEqual(self.ctl(report,"RSK-004")["status"],expected,location)
+
 if __name__=="__main__":
     unittest.main()
