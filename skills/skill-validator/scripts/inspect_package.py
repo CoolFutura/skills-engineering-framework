@@ -309,7 +309,10 @@ def dependencies(manifest, request, identity, budget=None):
     elif context_gaps:
         overlap = context_gap
     elif not complete:
-        overlap = unknown("Complete catalog scope unavailable; conflict absence cannot be established.")
+        located = ([ev("catalog", "Accessible catalog entries examined: " + str(len(catalog["entries"])) +
+                       "; declared scope incomplete. No conflicting root identity observed among unambiguous entries; other packages and semantic overlap remain pending.", "context")]
+                   if catalog is not None else [])
+        overlap = unknown("Complete catalog scope unavailable; conflict absence cannot be established.", located)
     else:
         overlap = outcome(OK, "No conflicting exact name/version digest in declared scope; semantic overlap still requires review.",
                           [ev("catalog", "Declared scope checked: " + catalog.get("scope", "unspecified"), "context")])

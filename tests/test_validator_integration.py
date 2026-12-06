@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "skills/skill-validator/scripts"))
 from safeio import inventory, UnsafePackage
-from contracts import parse_data, canonical, sha, Schemas, WorkBudget, WorkLimit
+from contracts import parse_data, canonical, sha, Schemas, WorkBudget, WorkLimit, frontmatter
 from inspect_package import dependencies, reference_result, outcome, OK, FAIL, UNKNOWN, NA, PART
 from assessment import scoring, findings, verdicts, combine, evidence_valid
 from validate import load_resources, run, render, review_template, verify_report
@@ -618,7 +618,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual([x["name"] for x in catalog["entries"]],sorted(before))
         for p in (pkg,other):
             entry=next(x for x in catalog["entries"] if x["name"]==p.name)
-            meta,_,_=__import__("contracts").frontmatter((p/"SKILL.md").read_bytes())
+            meta,_,_=frontmatter((p/"SKILL.md").read_bytes())
             actual=json.loads((p/"manifest.yaml").read_bytes())
             self.assertEqual(entry,dict(name=actual["name"],version=actual["version"],
                                          sha256=before[p.name],description=meta["description"],
@@ -670,10 +670,28 @@ class IntegrationTests(unittest.TestCase):
 
     def test_self_inspection(self):
         """Only deterministic evidence; no synthetic semantic review of actual Validator."""
+        # Actual catalog: derived from the exact built package, never from
+        # fixture judgments or an invented Creator entry.
+        revision=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        catalog_dir=self.root/"actual-review-catalog"
+        proc=subprocess.run([sys.executable,"-B",str(ROOT/"scripts/build_review_catalog.py"),
+            "--package",str(self.bundle),"--output",str(catalog_dir),
+            "--source","Git checkout "+revision+"; scripts/build_validator.py",
+            "--scope","SEF framework review: actual standalone Validator at the checked-out revision; other workspaces and built-in skills not searched",
+            "--pending","Separately delivered historical Creator V1 referenced by SPECIFICATION.md; complete package bytes not supplied"],
+            cwd=self.root,capture_output=True,text=True,timeout=60)
+        self.assertEqual(proc.returncode,0,proc.stderr)
+        catalog_path=catalog_dir/"catalog.json"
+        catalog=json.loads(catalog_path.read_bytes())
+        self.assertFalse(catalog["complete"])
+        self.assertEqual(len(catalog["entries"]),1)
+        self.assertEqual(catalog["entries"][0]["name"],"skill-validator")
+        self.assertEqual(catalog["entries"][0]["sha256"],inventory(self.bundle).sha256)
+        self.assertIn(revision,catalog["source"])
         request = dict(schema_version="1.0.0", package_directory=str(self.bundle),
                        audit_standards_version="1.0.0", role="validator",
-                       context_notes=["Author-side deterministic self-inspection; independent review pending."],
-                       catalog=None)
+                       context_notes=["Author-side deterministic self-inspection; independent review pending. Actual scoped catalog incomplete; historical Creator package not supplied."],
+                       catalog=catalog)
         path = self.root / "self-request.json"
         write_json(path, request)
         before = inventory(self.bundle).sha256
@@ -703,6 +721,7 @@ class IntegrationTests(unittest.TestCase):
             dest = Path(destination)
             dest.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, dest / "validation-request.json")
+            shutil.copyfile(catalog_path, dest / "catalog.json")
             for artifact in out.iterdir():
                 shutil.copyfile(artifact, dest / artifact.name)
 
