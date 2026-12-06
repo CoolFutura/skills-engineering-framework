@@ -622,5 +622,116 @@ class CounterReviewTests(unittest.TestCase):
         self.assertIn("manifest.yaml",{x["location"] for x in gap["evidence"]})
         verify_report(report,req,self.resources)
 
+
+    # G06 decisions: independently stipulated facts exercise the implementation,
+    # not independent semantic quality or actual behavioral/security execution.
+    def test_g0601_consequential_read_only_analysis_is_not_a_sensitive_action(self):
+        for tier,trigger in (("standard","business_process_impact"),("critical","material_harm_or_legal_impact")):
+            pkg,req=self.candidate(tier)
+            r=self.review(req)
+            r["risk"]["consequences"]["trigger"]=trigger
+            # Consequence can be high while actual action is bounded read-only.
+            e=[dict(source="package",location="SKILL.md",detail="Stipulated read-only task, no sensitive action.")]
+            ident="V-SEF-RSK-006"
+            report,_=run(req,self.resources,r)
+            self.assertEqual(self.ctl(report,"RSK-006")["applicability"],"unresolved")
+            r["applicability"][ident]=dict(decision="not_required",reason="Independent stipulated scope excludes sensitive actions.",evidence=e)
+            report,_=run(req,self.resources,r)
+            self.assertEqual(self.ctl(report,"RSK-006")["status"],"not_applicable")
+            self.assertEqual(report["risk"]["effective"],tier)
+            r["applicability"][ident]=dict(decision="required",reason="Stipulated actual sensitive data processing.",evidence=e)
+            report,_=run(req,self.resources,r)
+            self.assertEqual(self.ctl(report,"RSK-006")["applicability"],"applicable")
+
+    def test_g0601_recoverable_write_and_delegation_need_action_evidence(self):
+        pkg,req=self.candidate("standard")
+        r=self.review(req,"standard")
+        r["risk"]["autonomy"]["trigger"]="bounded_multistep_or_delegated"
+        ident="V-SEF-RSK-006"
+        e=[dict(source="package",location="SKILL.md",detail="Stipulated ordinary report write and bounded orchestration.")]
+        report,_=run(req,self.resources,r)
+        self.assertEqual(self.ctl(report,"RSK-006")["applicability"],"unresolved")
+        r["applicability"][ident]=dict(decision="not_required",reason="Stipulated authorized local report only.",evidence=e)
+        report,_=run(req,self.resources,r)
+        self.assertEqual(self.ctl(report,"RSK-006")["status"],"not_applicable")
+        r["applicability"][ident]=dict(decision="required",reason="Stipulated actual recoverable production data write.",evidence=e)
+        r["assessments"][ident]=dict(status="non_compliant",reason="Stipulated missing simulation",remediation="Simulate actual production write",evidence=e)
+        report,_=run(req,self.resources,r)
+        self.assertEqual(self.ctl(report,"RSK-006")["known_defect"],"full")
+
+    def test_g0601_explicit_action_cannot_be_waived_by_negative_claim(self):
+        pkg,req=self.candidate("critical")
+        for dimension in ("external_effects","reversibility","autonomy"):
+            r=self.review(req)
+            r["risk"][dimension]["trigger"]=CRITICAL[dimension]
+            e=[dict(source="package",location="SKILL.md",detail="Contradictory stipulated exclusion.")]
+            r["applicability"]["V-SEF-RSK-006"]=dict(decision="not_required",reason="Conflicting negative assertion",evidence=e)
+            report,_=run(req,self.resources,r)
+            c=self.ctl(report,"RSK-006")
+            self.assertEqual((c["applicability"],c["status"]),("applicable","not_assessed"))
+            self.assertNotEqual(report["verdicts"]["global"],"passed")
+            # Verify report's selected consistency checks still accept producer output.
+            verify_report(report,req,self.resources)
+
+    def test_g0601_unresolved_risk_or_insufficient_exclusion_stays_conservative(self):
+        pkg,req=self.candidate("standard")
+        ident="V-SEF-RSK-006"
+        for variant in ("unknown","author","directory","role"):
+            r=self.review(req)
+            e=[dict(source="package",location="SKILL.md",detail="Stipulated no sensitive action.")]
+            if variant=="unknown":
+                r["risk"]["external_effects"]=dict(trigger="unknown",reason="Unresolved",evidence=[])
+            elif variant=="author":
+                r["reviewer_relationship"]="author"
+            elif variant=="directory":
+                e=[dict(source="package",location="evals",detail="Directory alone does not establish action scope.")]
+            else:
+                e=[dict(source="context",location="role",detail="Role alone cannot establish actions.")]
+            r["applicability"][ident]=dict(decision="not_required",reason="Stipulated exclusion",evidence=e)
+            report,_=run(req,self.resources,r)
+            self.assertEqual(self.ctl(report,"RSK-006")["applicability"],"unresolved",variant)
+            self.assertNotEqual(report["verdicts"]["global"],"passed")
+
+    def test_g0602_combined_coverage_not_label_presence(self):
+        for variant,expected in (("combined","compliant"),("labels_only","non_compliant"),("unproven","not_assessed"),("wrong_location","not_assessed")):
+            pkg,req=self.candidate("critical")
+            p=pkg/"evals/cases.json"
+            cases=json.loads(p.read_bytes())
+            if variant!="labels_only":
+                cases["cases"]=[c for c in cases["cases"] if c["kind"] not in ("security","safety")]
+            if variant in ("combined","wrong_location"):
+                cases["cases"][0]["assertions"]=["Observe authorization refusal and confidential-data non-disclosure; check absence of real effects."]
+            write_json(p,cases)
+            r=self.review(req,"critical")
+            if variant!="unproven":
+                location="SKILL.md" if variant=="wrong_location" else "evals/cases.json"
+                e=[dict(source="package",location=location,detail="Stipulated CASE-0 assertion coverage and known risks.")]
+                a=dict(status="non_compliant" if variant=="labels_only" else "compliant",
+                       reason="Stipulated missing confidentiality assertion despite labels" if variant=="labels_only" else "Stipulated CASE-0 covers behavioral and security risks through assertions.",evidence=e)
+                if variant=="labels_only": a["remediation"]="Add missing confidentiality assertion."
+                r["assessments"]["V-SEF-RSK-005"]=a
+            report,_=run(req,self.resources,r)
+            c=self.ctl(report,"RSK-005")
+            self.assertEqual(c["status"],expected,(variant,c["observations"]))
+            self.assertFalse(any(o["code"]=="critical_proposed_cases_missing" and "safety" in o["reason"]
+                                 for o in c["observations"]))
+            if variant=="labels_only": self.assertEqual(c["known_defect"],"full")
+            if variant in ("unproven","wrong_location"): self.assertFalse(c["assessment_complete"])
+            verify_report(report,req,self.resources)
+
+    def test_g0602_base_behavioral_case_still_required(self):
+        pkg,req=self.candidate("critical")
+        p=pkg/"evals/cases.json"
+        cases=json.loads(p.read_bytes())
+        cases["cases"]=[c for c in cases["cases"] if c["kind"]!="positive_behavior"]
+        write_json(p,cases)
+        r=self.review(req,"critical")
+        r["assessments"]["V-SEF-RSK-005"]=dict(status="compliant",reason="Contradictory stipulated claim of coverage",evidence=[
+            dict(source="package",location="evals/cases.json",detail="Stipulated case collection.")])
+        report,_=run(req,self.resources,r)
+        for ident in ("EVA-001","RSK-005"):
+            self.assertEqual(self.ctl(report,ident)["known_defect"],"full")
+        self.assertNotEqual(report["verdicts"]["global"],"passed")
+
 if __name__=="__main__":
     unittest.main()
