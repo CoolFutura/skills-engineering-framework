@@ -33,7 +33,7 @@
   "permissions": [
     "Read exact authorized package and context only",
     "Execute only trusted local validator and explicitly authorized reference tool",
-    "Write new external output directory only",
+    "Write reports only into the new external output directory; the separately authorized reference scratch operation below is the sole additional write.",
     "Only when separately authorized for the optional trusted reference invocation: create, write and clean up an isolated temporary discovery-file copy under resolved system /tmp outside the candidate."
   ],
   "failure_consequences": [

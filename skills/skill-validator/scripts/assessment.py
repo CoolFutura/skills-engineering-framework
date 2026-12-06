@@ -327,7 +327,9 @@ def evaluate(policy, info, risk, risk_result, request, review):
     if confirmed and role and confirmed != role:
         consistent = False
         conflict_evidence.extend(role_fact.get("evidence", []))
-        conflict_evidence.append(ev("role", "Requested or manifest-derived role differs from reviewer confirmation.", "context"))
+        conflict_evidence.append(ev("manifest.yaml", "Manifest-derived role differs from reviewer confirmation.")
+                                 if request["role"] == "unknown" else
+                                 ev("role", "Requested role differs from reviewer confirmation.", "context"))
     decisions = dict(info.get("checks", {}))
     decisions["V-SEF-RSK-001"] = risk_result
     results = []

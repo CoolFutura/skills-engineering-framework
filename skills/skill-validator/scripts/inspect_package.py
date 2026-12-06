@@ -612,6 +612,11 @@ def inspect(inv, schemas, request, trusted_snapshot, executable=None, budget=Non
                          cases_path, "case_collection_missing")
     elif selected["evaluation"][1] in ("absent", "missing"):
         delivery = cases_art
+    elif isinstance(raw_cases, dict):
+        # A missing or unsupported contract identifier does not prove that
+        # a readable collection is absent. Its interpretation is unresolved.
+        delivery = unknown("Evaluation contract semantics unavailable; delivery not established.",
+                           cases_art["evidence"], "unsupported_evidence")
     elif cases_art["status"] == FAIL:
         # A selected malformed file is unusable as a case collection, but
         # does not prove individual categories or assertion fields absent.

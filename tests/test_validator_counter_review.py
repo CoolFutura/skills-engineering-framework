@@ -513,6 +513,11 @@ class CounterReviewTests(unittest.TestCase):
         with patch("inspect_package.tempfile.TemporaryDirectory",side_effect=PermissionError):
             official=reference_result(inventory(pkg),str(tool))
         self.assertEqual((official["status"],official["returncode"]),("inconclusive",None))
+        with patch("inspect_package.tempfile.TemporaryDirectory",side_effect=PermissionError):
+            report,_=run(req,self.resources,executable=str(tool))
+        self.assertEqual(report["verdicts"]["agent_skills"],"inconclusive")
+        self.assertEqual(self.ctl(report,"FMT-007")["status"],"not_assessed")
+        self.assertEqual(report["official_reference"]["returncode"],None)
         spec=json.loads((ROOT/"skills/skill-validator/design-spec.json").read_bytes())
         self.assertTrue(any("temporary" in p.lower() and "authoriz" in p.lower() for p in spec["permissions"]))
 
@@ -545,6 +550,25 @@ class CounterReviewTests(unittest.TestCase):
             entry=dict(name="other",version=v,sha256="a"*64,description="Fixture",dependencies=[])
             req["catalog"]["entries"]=[entry]
             self.assertEqual(not schema.errors("validation-request",req),expected,v)
+            # All exact version consumers must share the same predicate,
+            # without changing the deliberately observational identity schema.
+            dep=dict(name="other",version=v,required=True,reason="Fixture")
+            m=copy.deepcopy(manifest)
+            m["dependencies"]=[dep]
+            self.assertEqual(not schema.errors("skill-manifest",m),expected,v)
+            m=copy.deepcopy(manifest)
+            m["shared_resources"]=[dict(kind="script",name="tool",version=v,path="scripts/tool.py")]
+            self.assertEqual(not schema.errors("skill-manifest",m),expected,v)
+            req["catalog"]["entries"]=[dict(entry,version="1.0.0",dependencies=[dep])]
+            self.assertEqual(not schema.errors("validation-request",req),expected,v)
+            identity=inventory(pkg).identity(pkg.name,v)
+            handoff=dict(schema_version="1.0.0",identity=identity,
+                source_identity=None,location=str(pkg),author="Synthetic author",design=None,
+                evaluation="evals/cases.json",dependencies=[],permissions=[],limitations=[])
+            self.assertEqual(not schema.errors("candidate-handoff",handoff),expected,v)
+            handoff["identity"]=inventory(pkg).identity(pkg.name,"1.0.0")
+            handoff["dependencies"]=[dep]
+            self.assertEqual(not schema.errors("candidate-handoff",handoff),expected,v)
 
     def test_ir10_basic_inline_design_requires_hashed_document(self):
         pkg,req=self.candidate()
@@ -555,6 +579,48 @@ class CounterReviewTests(unittest.TestCase):
             r["assessments"]["V-SEF-RSK-004"]=dict(status="compliant",reason="Detail sufficient",evidence=e)
             report,_=run(req,self.resources,r)
             self.assertEqual(self.ctl(report,"RSK-004")["status"],expected,location)
+
+
+    def test_ir08_explicit_and_conventional_collision_owners(self):
+        for explicit in (True,False):
+            pkg,req=self.candidate()
+            req["evidence_paths"]={"design":"evals/cases.json"}
+            if explicit:
+                req["evidence_paths"]["evaluation"]="evals/cases.json"
+            report,_=run(req,self.resources)
+            for control in ("ARC-001","EVA-001"):
+                obs=self.ir_engine(report,control)
+                loc="evidence_paths/evaluation" if explicit else "evals/cases.json"
+                source="context" if explicit else "package"
+                self.assertTrue(any(e["source"]==source and e["location"]==loc
+                                    for o in obs for e in o["evidence"]),(control,obs))
+            self.assertTrue(any(e["location"]=="evidence_paths/design"
+                                for o in self.ir_engine(report,"RSK-004") for e in o["evidence"]))
+
+    def test_ir05_missing_contract_identifier_does_not_prove_delivery_absent(self):
+        pkg,req=self.candidate()
+        p=pkg/"evals/cases.json"
+        cases=json.loads(p.read_bytes()); del cases["schema_version"]
+        write_json(p,cases)
+        report,_=run(req,self.resources)
+        self.assertEqual(self.ctl(report,"CON-010")["status"],"non_compliant")
+        for control in ("ARC-001","EVA-001","EVA-002"):
+            self.assertTrue(all(o["status"]=="not_assessed" for o in self.ir_engine(report,control)),control)
+
+    def test_ir03_role_confirmation_conflict_preserves_qualification(self):
+        pkg,req=self.candidate()
+        req["role"]="unknown"
+        r=self.review(req)
+        e=[dict(source="package",location="SKILL.md",detail="Stipulated separate qualification deficiency")]
+        r["role_confirmation"]=dict(role="creator",reason="Stipulated conflicting role",evidence=e)
+        r["assessments"]["V-SEF-QUA-001"]=dict(status="partially_compliant",reason="Stipulated incomplete outcome",remediation="Define outcome",evidence=e)
+        report,_=run(req,self.resources,r)
+        c=self.ctl(report,"QUA-001")
+        self.assertEqual((c["known_defect"],c["assessment_complete"]),("partial",False))
+        gap=next(o for o in c["observations"] if o["origin"]=="engine")
+        self.assertEqual(gap["status"],"not_assessed")
+        self.assertIn("manifest.yaml",{x["location"] for x in gap["evidence"]})
+        verify_report(report,req,self.resources)
 
 if __name__=="__main__":
     unittest.main()
