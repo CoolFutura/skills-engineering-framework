@@ -367,3 +367,120 @@ EXIT_CODE: 0
 ```
 
 **PASS — scoped author-side remediation review (C01–C05), not independent or target-host verification.** The portable corrections and required host countercases are present; the parser and the two reference oracles ran successfully. No new material core-source defect observed in this review. **NOT READY — Hermes integration (C06).** R01 remains open; R02 passive-read/guard behavior and R03 native pending-payload reconciliation remain unverified in the actual host, alongside gate, delivery, automatic review, approval/rollback, ACL and Curator checks. Actual T01–T15 execution remains 0/15. Do not enable autonomous staging or claim Hermes readiness until the target-specific prerequisites and tests are satisfied. Independent review of the remediated revision is not performed by the author. No merge or deployment authorized by this evidence.
+
+
+## v0.2.0 — owner-approved lifecycle extension, 2026-12-08
+
+Pre-extension revision independently counter-reviewed: `4ce244f46babb88ac7fbfbcfa32f8bf3969026b8`. Extension source revision: `11a5113dc76d305120ebaff09c8cf469a4d0f1cb`. Source tree: `a4faa529b3600d587771a3beff36554989b4187a`. Reviewer: implementation author, not independent. The owner approved Active Version Only and Pending Candidate Deduplication (one pending candidate per skill or equivalent functional need). The README records the extension to the previously approved specification; D1 routing, D2 minimal and the portable architecture remain unchanged. The earlier independent verdict applies to its exact reviewed revision, not this extension.
+
+Source commits: `a417e8d5067f217262513da11a13c25085586cb6` implements the requirements and T16/T17; `11a5113dc76d305120ebaff09c8cf469a4d0f1cb` clarifies retention of current eligible proposals, verified withdrawal versus disappearance of a record, a fresh post-withdrawal check, and the procedural nature of approval blocking. Nine existing files changed relative to the pre-extension revision; no file added or removed. Validate, template and license unchanged. The host-wide policy is documented in README so ordinary execution need not load SEF. No notification/deduplication plugin, new native API, duplicate queue, registry or broad background permission was introduced.
+
+### Executed repository read-back checks
+
+The authorized GitHub connection read the exact two Git trees and all 12 candidate files. A JavaScript SHA-1 implementation passed the known abc vector and independently recomputed each Git blob ID over the read-back UTF-8 bytes with its Git header. Nineteen deterministic assertions passed on the source revision:
+
+- SHA-1 known vector.
+- 12-file inventory unchanged.
+- Exact nine affected source/evidence files changed; template, license and Validate unchanged.
+- All twelve read-back contents independently hash to committed Git blobs.
+- Entry-point constrained metadata/body and exact parser-tested blob.
+- All existing T01–T15 scenario rows unchanged.
+- All previous author-side evidence and historical acceptance text preserved.
+- T01–T17 defined exactly once in scenario table.
+- New rows contiguous in the existing acceptance table.
+- 25 relative Markdown links and section anchors resolve (fenced historical fixtures and external URLs excluded).
+- No host-specific configuration/commands in portable runtime (indicative scan).
+- Active-only including cached draft, unverified application and refresh.
+- Pending overlap including alternate names, incomplete queue and unchanged candidate.
+- Retain only a current eligible pending proposal.
+- Correct revision routing and original authority.
+- Replacement ordering, verified withdrawal, failure and no ID overwrite.
+- Concurrent conflict safety and no unsupported native guarantee.
+- Both workflows and host-wide policy/rollout integrate requirements.
+- Previous R02/R03/R04/R06 safeguards retained (rule-presence).
+
+Read-back identities (all computed matches; evidence-only follow-up will change only this development file):
+
+```text
+5325d5ce25b390c55ba1aa3628c62803c71a3274  CHANGELOG.md
+3ad0f50a013471a26427f9eca9d9dfe06270bf53  LICENSE
+e736dd9297bae97819f1e65f09082082edd0ed76  README.md
+fc11984e96f535d45849cc00deb1a666a73be7cb  SKILL.md
+5745a9880b7ef80d58772e049f6fd26cb4514a71  assets/SKILL.template.md
+a7d3ee36ed42fc9312062508ca454607b78bc58a  references/best-practices.md
+192db720fe22732eb209520f17bbe2e47ce44a60  references/skill-standard.md
+db76c1e7a24b05b9a062a6e4b0c4cd503fa23165  references/validation-checklist.md
+b187a930dbc0209ac65b1620c5f58794c37f94cb  tests/acceptance.md
+3679ec70c254c8d6e6201e3a25f142ffdf485e24  workflows/create.md
+507da456e3ae49a578c6b171a909b28a720739b2  workflows/update.md
+9f3693332be66e9a671b80c91d9887904d5f0435  workflows/validate.md
+```
+
+These are source structure, read-back and rule-presence checks, not behavioral tests. For reproduction from an authorized clone: use git ls-tree -r for both revisions, git diff --name-status and git diff --check, git show REV:PATH and git hash-object --stdin; inspect relative links and anchors outside historical fenced fixtures, scenario-table rows and the source rules listed above. The full-tree checks in this execution used GitHub, not a local clone; no local full-tree git diff --check is claimed.
+
+### Executed local YAML parser
+
+Reconstructed the exact entry-point bytes in an isolated directory; git hash-object and the script both matched the committed blob. No installation of dependencies. To reproduce using an authorized clone: create an isolated skills-engineering-framework directory, write the exact SKILL.md using git show 11a5113dc76d305120ebaff09c8cf469a4d0f1cb:SKILL.md, and run the following from the parent (with the existing Python/PyYAML available).
+
+```python
+import datetime, hashlib, platform, re, shutil, sys
+from pathlib import Path
+import yaml
+path = Path('skills-engineering-framework/SKILL.md')
+data = path.read_bytes()
+expected = 'fc11984e96f535d45849cc00deb1a666a73be7cb'
+blob = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+print('UTC:', datetime.datetime.now(datetime.timezone.utc).isoformat())
+print('Python:', sys.version.split()[0], 'platform:', platform.platform(), 'PyYAML:', yaml.__version__)
+print('skills-ref:', shutil.which('skills-ref') or 'NOT AVAILABLE / NOT RUN')
+print('path:', path.as_posix(), 'bytes:', len(data), 'lines:', len(data.splitlines()))
+print('Git blob:', blob, 'expected:', expected)
+print('SHA256:', hashlib.sha256(data).hexdigest())
+assert blob == expected
+assert data.startswith(b'---\n')
+fm, body = data[4:].split(b'\n---\n', 1)
+obj = yaml.safe_load(fm)
+assert obj['name'] == path.parent.name == 'skills-engineering-framework'
+assert 1 <= len(obj['name']) <= 64 and re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', obj['name'])
+assert isinstance(obj['description'], str) and 1 <= len(obj['description']) <= 1024
+assert obj['license'] == 'MIT'
+assert isinstance(obj['metadata'], dict) and all(type(k) is type(v) is str for k,v in obj['metadata'].items())
+assert obj['metadata']['version'] == '0.2.0' and body.strip()
+print('PASS: exact committed bytes, valid YAML, name, description length', len(obj['description']), 'MIT, string metadata/version, nonempty body')
+print('No SEF/Hermes agent execution or deployment.')
+```
+
+Actual shell-captured log:
+
+```text
+COMMAND: git hash-object skills-engineering-framework/SKILL.md
+fc11984e96f535d45849cc00deb1a666a73be7cb
+COMMAND: python -I - <embedded parser assertions>
+UTC: 2026-12-08T15:53:12.114522+00:00
+Python: 3.13.5 platform: Linux-6.18.64-x86_64-with-glibc2.41 PyYAML: 6.0.3
+skills-ref: NOT AVAILABLE / NOT RUN
+path: skills-engineering-framework/SKILL.md bytes: 5749 lines: 38
+Git blob: fc11984e96f535d45849cc00deb1a666a73be7cb expected: fc11984e96f535d45849cc00deb1a666a73be7cb
+SHA256: 400ba7148181a2c90af01b313cae5f1c08a15a20c40d5ff2c54ea3f646d2bd0b
+PASS: exact committed bytes, valid YAML, name, description length 314 MIT, string metadata/version, nonempty body
+No SEF/Hermes agent execution or deployment.
+EXIT_CODE: 0
+```
+
+### Author-side source walkthroughs
+
+These are manual source traces against synthetic inputs and states, not actual agent executions or simulations of Hermes APIs. All native runtime checks remain NOT RUN.
+
+| Case | Expected outcome and source trace | Observed source review |
+| --- | --- | --- |
+| T16 pending creation, same or fresh conversation | The new skill is not active; even visible draft text/resources cannot drive ordinary execution. Use independent authorized capabilities or stop the affected work. | Covered by entry routing, shared Active Version Only and README global policy. Actual context behavior unverified. |
+| T16 pending update / rejection / no response | Approved active v1 remains the only operational skill; no v2-only feature via draft or inferred authority. | Shared Active Version Only and separate deployment gate retained. |
+| T16 approved update / failed application | Verify exact application, refresh live version and ignore cached older/draft text. If freshness or application is uncertain, defer. | Shared Active Version Only, Confirm application, README host reload check. No cache invalidation or technical isolation claimed. |
+| T17 repeated need and alias | Existing eligible pending ID retained without regeneration/restaging/approval notification; compare name and functional scope even across sessions. | Shared pending-candidate rules and Create 1 / Update 1. No queue visibility guarantee claimed. |
+| T17 justified revision | Pending creation stays Create; pending update uses current deployed baseline. Preserve origin, scope and design checkpoints. Validate full revision before replacement; confirm authorized withdrawal, recheck active/pending state, stage one new ID and deliver review. | Shared Justified revision / Replace, never accumulate, Create 3–6 and Update 1–6. |
+| T17 inaccessible queue / unchanged but stale candidate / failed validation | Defer affected engineering for unreliable discovery; reconcile stale active state; do not replace a valid proposal with an invalid revision. Ordinary unrelated work continues. | Shared discovery and retention/revision rules. No bypass via alias or portable fallback. |
+| T17 withdrawal/staging failure or approval race | A disappeared ID is not proof of withdrawal. Verify outcome and active baseline again; defer/revalidate on concurrent approval/rejection or drift; report actual state on persistence failure. | Shared replacement rule; exact identity and approval evidence checks retained. No old ID resurrection. |
+| T17 existing duplicates / simultaneous writes | Treat conflicts as blocked for deployment, ask authorized reviewer to withhold approval, reconcile with authorized mechanisms. Disable affected autonomous staging if reliable serialization/reconciliation cannot be verified. | Shared concurrency rule and README native pending-store limitation. No hard native approval gate or atomic uniqueness guarantee claimed. |
+| Regression T01–T15 | Original cases unchanged; explicit creation design approval, bounded autonomous authority, standalone read-only audit, passive inspection, exact package/baseline review, safe fallback, separate deployment approval and origin-based routing still apply. | Manual comparison of changed instructions; prior structural checks and evidence preserved. |
+
+**PASS — limited repository checks, exact-entry-point YAML parse and author-side source review of the extension.** No observed material blocking core-source defect in this assessed scope. Independent review of the new source/head has not been performed. **NOT READY — Hermes integration (C06).** Actual host execution T01–T17: 0/17. In addition to existing integration blockers, verify authorized complete pending discovery and withdrawal, context/active-version reload behavior, same-need deduplication and concurrent submissions/approval races. Do not equate prompt-level rules with technical enforcement. No native tooling, VPS configuration, deployment or merge was performed by the author.
