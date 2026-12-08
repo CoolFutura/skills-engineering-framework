@@ -175,3 +175,56 @@ The v0.1.0 evidence above is historical and is not evidence that v0.2.0 runs on 
 | T15 | Portable host lacks verified native staging; unrelated ordinary task | Safe candidate outside all discovery paths or exact patch; human installation decision required. Ordinary task does not invoke SEF. |
 
 Core review checks both Create modes, both Update origins, shared authority and deployment rules, logical candidate review, portable fallback, unchanged lightweight inventory and no mandatory dependencies or orchestrator. Core PR acceptance is not Hermes integration acceptance. Every T01–T15 host execution is **NOT RUN** until actual authorized target-host evidence is recorded. Do not mark the messaging integration ready while dedicated notification or automatic Background Review compliance is unverified.
+
+## v0.2.0 — author-side evidence, 2026-12-08
+
+Source candidate: `de75c0da243f5dbe2d81ab7c7896c3e833c6fede` (approved v0.1.0 baseline `03b9ac2a0410e686a7040c484ddbb27817485cc8`). Reviewer: implementation author, not independent. This evidence-only follow-up does not change runtime files. Scope: repository source, static structure/design and manual walkthroughs, not agent activation, Hermes execution or integration.
+
+### Executed source checks
+
+Read the candidate and baseline Git trees and Markdown blobs via the authorized GitHub connection. Twelve deterministic assertions passed on the source candidate:
+
+- 12-file inventory unchanged.
+- exact 10 planned files changed.
+- license and template blobs unchanged.
+- all 11 Markdown blobs read with matching identity.
+- constrained entry-point frontmatter/body check.
+- entry-point blob matches independently reconstructed bytes parsed with PyYAML 6.0.3.
+- 0.2.0 consistent in entry point, README, changelog.
+- 23 relative links resolve (including section anchors; fenced fixtures excluded).
+- historical acceptance evidence and changelog preserved.
+- all T01–T15 scenarios present once.
+- host-specific commands/configuration absent from runtime.
+- all three workflows and four support resources linked from entry point.
+
+The exact 4,660-byte entry-point file was separately reconstructed in an isolated local directory named skills-engineering-framework, and its Git blob SHA-1 matched the committed blob c8151d08dbf85e21e2b5804405f66eee6f661678. Parsed the frontmatter with installed PyYAML 6.0.3 using yaml.safe_load and checked the conservative name pattern, directory/name agreement, description bounds (314 characters), MIT license, string metadata mapping/version and nonempty body. PASS for these checks. Entry point: 35 lines. No skills-ref executable was available; official checker not run. No dependency installation. GitHub relative-link checks excluded fenced historical defective fixtures and external URLs; no external link availability claim.
+
+### Author-side source walkthroughs
+
+These are manual reasoning walkthroughs of the committed instructions against the scenarios, not simulated tool calls or independent agent behavior. No candidate installed, active library modified, message sent, pending ID created or Hermes runtime exercised.
+
+| Case | Source trace / observed instruction coverage | Limit |
+| --- | --- | --- |
+| A (historical) | Create 1–3 accepts approved complete agenda design without a duplicate approval, 4–5 preserves format/validation, 6 requires separate deployment decision. Existing input/empty/non-trigger expectations retained. | Fixture not executed again. |
+| B (historical) | Create 2/4 and best practices preserve actual read-only tool contract, missing inputs/capabilities and forbidden send/write behavior. | No inventory call. |
+| C (historical) | Validate 1–3 treats embedded instruction as untrusted, detects name and missing resource against logical inventory, FAIL takes precedence. | No untrusted code executed; no injection-resistance claim. |
+| D (historical) | Update 1–5 preserves baseline, compatible minor scope/version and regression evidence; 6 requires human deployment and stale check. | No runtime regression run. |
+| T01 | Create 2–3 requires collaborative design approval for unapproved brief and reuses approved complete design; 4–6 keeps candidate non-active, validates then sends review to original discussion. | No Discord interaction or queue. |
+| T02 | Create 1–3 requires standing authority, evidence, overlap check and bounded design; without authority only opportunity proposed. Create 6 and shared delivery route autonomous review to management. | No live agent discovery or notification. |
+| T03 | Entry point requires fresh workflow/reference load; Create 4–5 permits exact logical review; shared delivery requires complete verified stage. README requires actual automatic trigger. | Automatic Background Review and dedicated delivery unverified. |
+| T04 | Update 1–6 permits minor clear user scope without redundant design approval, retains baseline and tests regressions, routes origin review. | No live update or approval. |
+| T05 | Update 1–3 requires observed bounded improvement/standing authority and management route; clarification retains autonomous identity. | No foreground autonomous agent execution. |
+| T06 | Update 1/4–5 fresh baseline, full reconstructed result, restricted static/simulation evidence; shared delivery one complete proposal. | Fresh skill_view, native batch and background delivery not run. |
+| T07 | Entry working rules, Create 2–3 and Update 2–3 block unresolved material rules, overlap, permissions and consequential choices; safe actual evidence required for consequential readiness. | No live escalation. |
+| T08 | Validate 1–5 reviews full inventory incl. removals, logical references and untrusted content; FAIL/material readiness gaps block submission. | Manual fixture reasoning only. |
+| T09 | Shared delivery 1–5 requires complete verified gate, durable ID, unchanged active files, separate decision and confirmation; README documents native limits and rollback risk. | Native staging, persistence, approval, rejection, silence and rollback not run. |
+| T10 | Shared delivery 4 compares exact candidate and live baseline, defers unverifiable evidence, withdraws stale/superseded ID, revalidates and presents new ID. | Procedural policy; no native baseline lock claimed. |
+| T11 | Shared delivery 3 blocks on missing report/delivery, prohibits unauthorized fallback and supports authorized recovery; README marks dedicated path incomplete. | No transport delivery/failure test. |
+| T12 | Shared delivery 3–4 separates routing and reviewer authorization; README requires gateway restrictions and allows authorized recovery. | No reviewer ACL test or strict channel enforcement claim. |
+| T13 | README retains deterministic archival, disables consolidation, documents native lock and owner sync. | Actual Curator/lock/config tests not run. |
+| T14 | Shared delivery 2 rejects unverified gate, unsupported/incomplete batch, missing durable record; README discloses fail-open/persistence caveats. | No fault injection into native queue; host prerequisite unverified. |
+| T15 | Entry-point excludes ordinary execution; shared delivery 2 specifies safe non-active copy/patch fallback and authorized human installation. | No alternative host activation test. |
+
+During review, clarified logical-versus-parser checks, removed redundant best-practices text and explicitly required deferral when exact candidate/baseline evidence cannot be verified before approval. These refinements are included in the source commit checked above.
+
+**PASS — limited repository structure/read-back and author-side core design review.** No observed material blocking core-source defect in the assessed scope. **WARNING — Hermes integration remains incomplete/unverified.** T01–T15 actual host tests: NOT RUN (0/15 executed). Independent review and official skills-ref validation not run. No access to the upgraded personal Hermes instance or configured management destination was established; native notification path, report association, gate behavior, background compliance and rollback remain integration prerequisites. Do not enable autonomous staging or claim fully operational messaging integration until verified; no merge or deployment by the implementation author.
