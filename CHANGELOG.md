@@ -8,6 +8,7 @@
 - Reuse verified native staged approval or portable non-active fallback. Route user-initiated review to the originating discussion and agent-initiated review to the configured management destination (D1 routing).
 - Document Hermes v0.23.6 setup, native gate/batch limitations, Curator archival/lock, and minimal notification integration requirements (D2 minimal). Dedicated delivery mechanism and runtime verification remain pending target-host access; no installation or full Hermes readiness claimed.
 - Preserve the lightweight inventory, template, license, v0.1.0 evidence and Git archives. Add acceptance scenarios and separate author-side verification evidence from host execution.
+- Address independent review R02–R06: passive target inspection, complete content-based baseline identity, exact pending-payload/result reconciliation, combined-request routing and reproducible follow-up evidence. R01 and actual Hermes-specific R02/R03 integration checks remain open for target-host rollout.
 
 ## [0.1.0] — Candidate, 2026-12-06
 
