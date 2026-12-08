@@ -228,3 +228,140 @@ These are manual reasoning walkthroughs of the committed instructions against th
 During review, clarified logical-versus-parser checks, removed redundant best-practices text and explicitly required deferral when exact candidate/baseline evidence cannot be verified before approval. These refinements are included in the source commit checked above.
 
 **PASS — limited repository structure/read-back and author-side core design review.** No observed material blocking core-source defect in the assessed scope. **WARNING — Hermes integration remains incomplete/unverified.** T01–T15 actual host tests: NOT RUN (0/15 executed). Independent review and official skills-ref validation not run. No access to the upgraded personal Hermes instance or configured management destination was established; native notification path, report association, gate behavior, background compliance and rollback remain integration prerequisites. Do not enable autonomous staging or claim fully operational messaging integration until verified; no merge or deployment by the implementation author.
+
+
+## v0.2.0 — remediation of independent review, 2026-12-08
+
+Audited revision: `f5e2ede6b064a05677866feb511305a4852d9817`; remediation source revision: `95e84dc99d8f2a49a62ee4cdd4b114045d1c689a`; baseline: `03b9ac2a0410e686a7040c484ddbb27817485cc8`. Review relationship: implementation/remediation author. The independent review was on the audited revision only. Its core-merge verdict was GO WITH NON-BLOCKING FOLLOW-UPS; Hermes NOT READY. This follow-up does not transfer independent certification to a new revision. R05: the earlier PyYAML execution claim lacked a corroborating raw trace in the independent review; historical text is preserved, not certified retroactively. The independent audit used ruamel.yaml. This section records a separate contemporary execution. Lines below mean bytes.splitlines(), excluding any artificial trailing empty field. T01–T15 are counted in the scenario-definition table only, separately from walkthroughs.
+
+### Remediation and counter-review
+
+| Finding | Changed source / countercase | Author-side result | Remaining host evidence |
+| --- | --- | --- | --- |
+| R01 (P1) | Dedicated delivery and report association remain an explicit gap in README; D1/D2 unchanged. | OPEN — C06, not a core correction. | Verify native capabilities and minimal delivery path; actual automatic Background Review, foreground origins, delivery/failure and recovery. |
+| R02 (P1) | Entry point, Update 1, Validate 1, checklist, README native submission, T06: load trusted SEF but inspect target via verified passive original-file reads. Inert target with absent declared dependency: no activation/rendering/installation/write; defer if no safe path or native fresh-read recognition. | PASS — source prescription and manual walkthrough only. | Actual reader and guard compliance NOT RUN; remains a host integration blocker. |
+| R03 (P2) | Shared standard human decision, Update 6, checklist, README, T09: compare exact operations and resulting full package; incomplete native preview requires authorized durable-payload reconstruction without applying it; otherwise defer. Targeted patch vs full rewrite vs omitted rewrite. | PASS — source prescription and executed synthetic byte-map comparison oracle below. | Native preview and actual application equivalence NOT RUN; do not approve unverifiable operations. |
+| R04 (P2) | Shared baseline rule, Update 1/6, checklist, T10: version is descriptive; whole-package inventory/contents or verified content identity; immutable revision only if it matches actual files read. Same-version untouched support-file change, addition or removal makes baseline stale. Withdraw/reject, reconstruct, revalidate, new ID; if evidence is missing, defer. | PASS — source prescription and executed synthetic byte-map comparison oracle below. | Native pending-proposal and live drift workflow NOT RUN; no atomic baseline lock claim. |
+| R05 (P2) | Checklist evidence convention; fresh dated execution, script and raw output below. Earlier historical sections preserved. | PASS — new trace, exact input identity and exit status; not a retroactive proof. | Official skills-ref NOT RUN (unavailable). |
+| R06 (P3) | Entry point routing and T15: clear request to audit A and prepare a specified minor change to B sequences both; audit A remains read-only, B has a separate validated candidate and no deployment authority. Ambiguity still escalates/defer. | PASS — source prescription and manual walkthrough only. | Actual agent routing NOT RUN. |
+
+Manual regression review: both Create modes retain prior design checkpoints and standing authority; standalone Validate remains read-only; Update preserves original, full resulting inventory and regression checks. Scope/origin routing, non-response/rejection, separate human approval, native batch limits and portable fallback remain unchanged. No new runtime files, mandatory dependencies, registry, queue or orchestrator. T06, T09, T10 and T15 scenario definitions were refined; earlier v0.1.0 evidence and v0.2.0 author walkthroughs were left unchanged as historical evidence.
+
+### Executed GitHub read-back checks
+
+The authorized GitHub connection read the three exact trees and all 12 candidate blobs at the source revision above. A JavaScript SHA-1 implementation was first checked against the known abc vector, then recomputed Git blob IDs over the returned UTF-8 bytes with the Git blob header. Fifteen deterministic assertions passed (structure and rule-presence checks, not behavioral tests or a coverage score):
+
+- SHA-1 implementation known vector.
+- 12-file inventory identical to baseline and audited candidate.
+- Exact eight remediation files changed; other four blobs unchanged.
+- Original ten-file PR scope, license and template retained.
+- All 12 read-back UTF-8 contents hash to the committed Git blob IDs.
+- Historical v0.1.0 scenarios/evidence, earlier v0.2.0 author evidence, and historical changelog preserved byte-for-byte.
+- Entry point name, metadata, body and version consistency (constrained check).
+- 23 relative links including anchors resolve; entry point reaches three workflows and four support resources (fenced fixtures and external URLs excluded).
+- T01–T15 each defined once in scenario table (historical walkthrough separately counted).
+- No host-specific configuration/commands in eight portable runtime Markdown files (indicative scan).
+- R06 combined routing and countercase present.
+- R02 passive inspection, blocked path and target-host countercase present.
+- R04 full baseline identity and same-version drift countercase present.
+- R03 exact operations/result verification, incomplete preview fallback and countercase present.
+- R05 evidence convention strengthened; R01 integration gap not concealed.
+
+Source tree: `7e5453178717863f44a958d9383b7c4a7f7b4402`. Changed relative to audited revision: CHANGELOG.md, README.md, SKILL.md, references/skill-standard.md, references/validation-checklist.md, tests/acceptance.md, workflows/update.md, workflows/validate.md. Read-back IDs (all computed matches):
+
+```text
+a21f99f6e70764418fdf3e1d1f69c521a65764ac  CHANGELOG.md
+3ad0f50a013471a26427f9eca9d9dfe06270bf53  LICENSE
+777629d3c22d450d04bff4e1312446f0a71d6b0c  README.md
+2c5141d4745767b09fe5e22f54585ea0f8c2b7be  SKILL.md
+5745a9880b7ef80d58772e049f6fd26cb4514a71  assets/SKILL.template.md
+1635bd029032d7d0b7bd7ac67bea1a9538596475  references/best-practices.md
+d80bc149eb5f05ba747072b0b75c4377be27a934  references/skill-standard.md
+e360939f8f741a743cc2c142500546a0ab7412bb  references/validation-checklist.md
+6b195dc1891a8efb7f0dab6f3f57e095ee8d8ccf  tests/acceptance.md
+596efc5570aa860aedf000001eb318c07554c703  workflows/create.md
+827414c2e61da4ce8f287d46f71f29ad3331f83d  workflows/update.md
+9f3693332be66e9a671b80c91d9887904d5f0435  workflows/validate.md
+```
+
+For independent reproduction using a local Git clone with both revisions available: run git ls-tree -r on baseline, audited and source commits; git diff --name-status and git diff --check between revisions; compare exact file bytes with git show REV:PATH and git hash-object --stdin; inspect relative links outside fences, entry metadata, scenario-table IDs and R02–R06 source traces above. The original reviewer supplied a read-only checks.py for its audited revision; adapt its source revision and expected changes/cases, do not report the old run as a new one. Local GitHub DNS was unavailable to the remediation author's isolated shell; full-tree checks were therefore executed through the authorized connection, not a local clone. No local git diff --check run on the full tree is claimed here.
+
+### Executed local parser and reference oracles
+
+The entry-point content was reconstructed from the committed GitHub read-back into an isolated folder named skills-engineering-framework. The Git blob SHA-1 was independently checked with git hash-object and again in the executed Python script; both matched the source revision. This proves the parsed bytes are the committed entry point. No dependency was installed. To reproduce from an authorized clone, use git show 95e84dc99d8f2a49a62ee4cdd4b114045d1c689a:SKILL.md > /your/isolated/skills-engineering-framework/SKILL.md, save the following as verify.py alongside the directory, and run the logged command from that isolated parent. This script uses existing PyYAML only; its reference fixtures are in-memory byte maps, not native operations or execution of SEF.
+
+```python
+"""Local static parser and reference fixtures; does not execute SEF or Hermes."""
+import argparse
+import datetime
+import hashlib
+import platform
+import re
+import shutil
+import sys
+from pathlib import Path
+import yaml
+
+p = argparse.ArgumentParser()
+p.add_argument('skill', type=Path)
+p.add_argument('--expected-blob', required=True)
+a = p.parse_args()
+print('UTC:', datetime.datetime.now(datetime.timezone.utc).isoformat())
+print('Python:', sys.version.split()[0], 'platform:', platform.platform(), 'PyYAML:', yaml.__version__)
+print('skills-ref:', shutil.which('skills-ref') or 'NOT AVAILABLE / NOT RUN')
+data = a.skill.read_bytes()
+blob = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+print('path:', a.skill.as_posix(), 'bytes:', len(data), 'lines (bytes.splitlines):', len(data.splitlines()))
+print('Git blob:', blob, 'expected:', a.expected_blob)
+print('SHA256:', hashlib.sha256(data).hexdigest())
+assert blob == a.expected_blob
+assert data.startswith(b'---\n')
+fm, body = data[4:].split(b'\n---\n', 1)
+obj = yaml.safe_load(fm)
+assert isinstance(obj, dict)
+assert obj['name'] == a.skill.parent.name == 'skills-engineering-framework'
+assert 1 <= len(obj['name']) <= 64 and re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', obj['name'])
+assert isinstance(obj['description'], str) and 1 <= len(obj['description']) <= 1024
+assert obj['license'] == 'MIT'
+assert isinstance(obj['metadata'], dict) and all(type(k) is type(v) is str for k, v in obj['metadata'].items())
+assert obj['metadata']['version'] == '0.2.0' and body.strip()
+print('PASS: exact blob, YAML safe_load, name, description length', len(obj['description']), 'MIT, string metadata/version, nonempty body')
+
+# Reference comparisons on synthetic byte maps, NOT execution of native pending operations.
+base = {'SKILL.md': b'version: 1.2.0\nold instruction\n', 'references/guide.md': b'original guide\n'}
+reviewed = {**base, 'SKILL.md': b'version: 1.2.0\nnew instruction\n'}
+# Targeted replacement and full rewrite logically produce the same expected state.
+patch_result = {**base, 'SKILL.md': base['SKILL.md'].replace(b'old instruction', b'new instruction')}
+rewrite_result = {**base, 'SKILL.md': reviewed['SKILL.md']}
+assert patch_result == rewrite_result == reviewed
+assert base != reviewed  # a preview omitting the rewrite would not prove equality
+print('PASS reference oracle R03: targeted replacement == full rewrite == reviewed package; omitted rewrite != reviewed package')
+# Drift in a supposedly unchanged file with no version change, and inventory drift.
+drift = {**base, 'references/guide.md': b'changed guide\n'}
+added = {**base, 'references/extra.md': b'new file\n'}
+removed = {'SKILL.md': base['SKILL.md']}
+assert drift['SKILL.md'] == base['SKILL.md']
+assert all(current != base for current in (drift, added, removed))
+assert {**drift, 'SKILL.md': reviewed['SKILL.md']} != reviewed
+print('PASS reference oracle R04: same-version support drift, addition and removal detected by complete byte-map equality; stale reconstruction differs')
+print('No SEF/Hermes agent, actual queue, native diff, tool activation or deployment executed.')
+```
+
+Contemporary execution log (shell-captured command, stdout/stderr and exit status):
+
+```text
+COMMAND: python -I verify.py skills-engineering-framework/SKILL.md --expected-blob 2c5141d4745767b09fe5e22f54585ea0f8c2b7be
+UTC: 2026-12-08T06:18:30.280459+00:00
+Python: 3.13.5 platform: Linux-6.18.64-x86_64-with-glibc2.41 PyYAML: 6.0.3
+skills-ref: NOT AVAILABLE / NOT RUN
+path: skills-engineering-framework/SKILL.md bytes: 5085 lines (bytes.splitlines): 35
+Git blob: 2c5141d4745767b09fe5e22f54585ea0f8c2b7be expected: 2c5141d4745767b09fe5e22f54585ea0f8c2b7be
+SHA256: 2323cc5d4aca4ec54f586e457715ccf0038d090497d48b5b35e524f8a78d8a7c
+PASS: exact blob, YAML safe_load, name, description length 314 MIT, string metadata/version, nonempty body
+PASS reference oracle R03: targeted replacement == full rewrite == reviewed package; omitted rewrite != reviewed package
+PASS reference oracle R04: same-version support drift, addition and removal detected by complete byte-map equality; stale reconstruction differs
+No SEF/Hermes agent, actual queue, native diff, tool activation or deployment executed.
+EXIT_CODE: 0
+```
+
+**PASS — scoped author-side remediation review (C01–C05), not independent or target-host verification.** The portable corrections and required host countercases are present; the parser and the two reference oracles ran successfully. No new material core-source defect observed in this review. **NOT READY — Hermes integration (C06).** R01 remains open; R02 passive-read/guard behavior and R03 native pending-payload reconciliation remain unverified in the actual host, alongside gate, delivery, automatic review, approval/rollback, ACL and Curator checks. Actual T01–T15 execution remains 0/15. Do not enable autonomous staging or claim Hermes readiness until the target-specific prerequisites and tests are satisfied. Independent review of the remediated revision is not performed by the author. No merge or deployment authorized by this evidence.
