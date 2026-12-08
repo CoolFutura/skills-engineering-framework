@@ -5,10 +5,16 @@ Use these as engineering guidance, not a reason to expand the project.
 ## Design
 
 - Fit the artifact to the need: a one-off task may need a prompt; pure deterministic work may need a script; reusable judgment and procedure may need a skill. Keep one coherent responsibility, not arbitrary micro-components.
-- Start from the user's actual goal and context. Ask focused questions, avoid repeating known answers, and expose significant trade-offs. Approve a brief design before generating; no mandatory long specification.
+- Start from the actual goal and context. For explicit creation requests, obtain approval of a brief design before generating (reuse a complete approved design); for bounded autonomous engineering under standing authority, escalate only material decisions. Ask focused questions, avoid repeating known answers, and expose significant trade-offs. No mandatory long specification.
 - State the activation signals, non-triggers when important, required inputs, output form, ordered steps, branches and what constitutes success, partial completion or stopping.
 - Keep procedures in SKILL.md or focused workflow files, stable domain knowledge in references, templates in assets, and credentials, mutable data and user-specific private records outside the portable package.
 - Prefer direct instructions and progressive disclosure. Do not repeat rules or invent extra interfaces. Include examples when they reduce ambiguity. Use deterministic code for stable computations only when it materially helps; document invocation, inputs, outputs, dependencies, errors and side effects.
+
+## Autonomous learning and maintenance
+
+- Qualify reuse, evidence, stable outcome and overlap with accessible skills before proposing a new skill. A successful experience is evidence, not proof of generalized behavior. Prefer a coherent existing skill update or simpler artifact when appropriate; disclose catalog limits and defer unresolved material overlap.
+- Learn generalized procedures, not raw transcripts, secrets or incident dumps. Decide reversible implementation details (names, layout, wording, resource placement, tests, bounded compatible fixes) only within standing authority. Escalate ambiguous business rules, changed intended outputs/scope, new permissions, consequential effects and breaking interfaces. Do not infer new authority from the original task or a single ambiguous observation.
+- Preserve the initiating actor and review destination; avoid interrupting the main task for optional learning. Do not claim separate background work unless the host provides it. No autonomous consolidation, library-wide rewrite, self-approval or SEF self-modification. Rejected proposals need material new evidence or an explicit request before resubmission.
 
 ## Tools and safety
 
@@ -23,4 +29,5 @@ Use these as engineering guidance, not a reason to expand the project.
 - Define expected outcomes and forbidden effects before testing. Cover likely success, non-trigger, invalid input, missing tools and meaningful failures/safety boundaries. Add tests for actual observed defects.
 - Prefer observable assertions and real safe execution where possible. Clearly distinguish document review, author-side simulation, separate reviewer review and actual host execution. A sample result or model claim alone is not proof.
 - Preserve a baseline before modifying a skill; keep unaffected behavior and rerun relevant cases. Use comparable conditions, record limitations, and avoid declaring universal regression freedom from a few samples.
+- Keep evidence concise and attributable to the exact candidate and pending ID where applicable, outside the skill. Preserve unchanged active files, submit only a complete validated proposal via a verified gate or portable fallback, and check baseline freshness before human approval of updates. Follow the shared candidate delivery and human approval rules; do not confuse staging, notification or approval with successful installation.
 - Keep evidence concise and attributable to the package/version. Fix demonstrated weaknesses first; introduce new abstractions, scripts or policies only when they solve a real recurring problem.
