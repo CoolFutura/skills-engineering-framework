@@ -9,6 +9,7 @@
 - Document Hermes v0.23.6 setup, native gate/batch limitations, Curator archival/lock, and minimal notification integration requirements (D2 minimal). Dedicated delivery mechanism and runtime verification remain pending target-host access; no installation or full Hermes readiness claimed.
 - Preserve the lightweight inventory, template, license, v0.1.0 evidence and Git archives. Add acceptance scenarios and separate author-side verification evidence from host execution.
 - Address independent review R02–R06: passive target inspection, complete content-based baseline identity, exact pending-payload/result reconciliation, combined-request routing and reproducible follow-up evidence. R01 and actual Hermes-specific R02/R03 integration checks remain open for target-host rollout.
+- Add owner-approved Active Version Only and One Pending Candidate per skill/equivalent functional need after the counter-review: keep pending content out of ordinary execution, refresh verified active versions, check active/pending overlap, retain unchanged proposals, validate and safely replace justified revisions. Add T16–T17; actual host isolation, queue access, race handling and deduplication remain unverified. No new runtime component or mandatory dependency.
 
 ## [0.1.0] — Candidate, 2026-12-06
 
