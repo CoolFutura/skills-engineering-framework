@@ -35,24 +35,7 @@ SEF is a **meta-skill**: one installable Agent Skills package that guides the en
 
 It does not replace the host agent's native discovery, learning, storage, execution or approval mechanisms. Instead, it supplies the engineering methodology to apply when a skill is created, reviewed or changed. The host orchestrates the workflows; target-host integration readiness is a separate verification step.
 
-```mermaid
-flowchart TD
-    H["Human request / authorized agent learning"] --> S["SEF meta-skill<br/>Operation · origin · context"]
-    S --> C["Create<br/>Requirements · co-design · generation"]
-    S --> V["Validate<br/>Read-only review · tests · evidence"]
-    S --> U["Update<br/>Baseline · impact · modification"]
-    C --> V
-    U --> V
-    R["Shared resources<br/>Skill standard · best practices<br/>Validation checklist · template"] -.-> C
-    R -.-> V
-    R -.-> U
-    V --> D["Scoped validation report"]
-    V --> P["Complete candidate<br/>(Create / Update only)"]
-    P --> Q{"Eligible and exact proposal?"}
-    Q -->|No| F["Blocked draft / defer"]
-    Q -->|Yes| A["Authorized human deployment review"]
-    A -.->|Approved and application verified| L["Active host skill library<br/>Native discovery · execution"]
-```
+![SEF v0.2.0 architecture: host agent, skill engineering, continuous governance and active skill library](docs/diagrams/sef-architecture.svg)
 
 The diagram represents the core engineering methodology. The final link to the active host skill library is a separate, authorized and verified deployment step. Native staging and delivery depend on the host's actual capabilities; autonomous Hermes integration is not runtime-verified.
 
@@ -80,6 +63,10 @@ The operation (Create, Validate or Update) is independent of the initiating acto
 Every eligible candidate needs a separate authorized human deployment decision. No response means no deployment. Routing is a review policy, not a guarantee of native delivery or channel-bound authorization.
 
 ### Active versions and pending candidates
+
+![Controlled skill evolution: an active version remains available while a candidate awaits human review](docs/diagrams/controlled-skill-evolution.svg)
+
+*Only the approved active version is available for ordinary skill execution. A candidate becomes active only after authorized human approval and verified application.*
 
 Pending, rejected, superseded or unverified skills must not be used in ordinary execution. Check the active library and pending proposals for the same name or functional need before engineering and again before staging. Retain one eligible unchanged proposal; follow the shared withdrawal and validation rules before replacing it. When safe discovery, reconciliation or approval evidence is unavailable, defer affected engineering rather than bypassing safeguards. See [the detailed lifecycle guidance](docs/ARCHITECTURE.md#active-versions-and-pending-candidates) and [the governing standard](references/skill-standard.md#active-versions-and-pending-candidates).
 

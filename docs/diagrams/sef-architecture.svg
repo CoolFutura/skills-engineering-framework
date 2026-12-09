@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="830" viewBox="0 0 760 830" role="img" aria-labelledby="title desc">
+<title id="title">Skills Engineering Framework — architecture</title>
+<desc id="desc">Four layers: host agent with collaborative and bounded autonomous origins; SEF meta-skill with Create, Validate, Update and shared resources; continuous governance with one eligible pending proposal routed by origin to authorized human review; and approved active skill library. Autonomous staging and notification integration require host-level verification.</desc>
+<defs><marker id="arrow-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#172033"/></marker><marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#526176"/></marker><marker id="arrow-line" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#8492a6"/></marker><marker id="arrow-slate" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#64748b"/></marker><marker id="arrow-indigo" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#4f46e5"/></marker><marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#2563eb"/></marker><marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker><marker id="arrow-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#a16207"/></marker><marker id="arrow-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#15803d"/></marker></defs>
+<rect width="760" height="830" fill="#ffffff"/>
+<text x="380" y="30" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#172033">Skills Engineering Framework</text>
+<text x="380" y="49" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#526176">A structured engineering framework for the end-to-end development, validation,</text>
+<text x="380" y="64" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#526176">packaging, and lifecycle management of AI skills.</text>
+<rect x="12" y="80" width="736" height="109" rx="9" fill="#f8fafc" stroke="#aab5c5" stroke-width="1.15"/>
+<text x="25" y="99" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#64748b">01 — HOST AGENT</text>
+<text x="735" y="99" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="end" fill="#526176">Hermes Agent / compatible host</text>
+<rect x="25" y="110" width="348" height="64" rx="6" fill="#fff" stroke="#aab5c5" stroke-width="1.15"/>
+<text x="199" y="129" font-family="Arial, Helvetica, sans-serif" font-size="13.2" font-weight="700" text-anchor="middle" fill="#172033">User-Initiated Engineering</text>
+<text x="199" y="145" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#172033">Explicit creation or modification request</text>
+<text x="199" y="160" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#4f46e5">COLLABORATIVE MODE</text>
+<rect x="387" y="110" width="348" height="64" rx="6" fill="#fff" stroke="#aab5c5" stroke-width="1.15"/>
+<text x="561" y="129" font-family="Arial, Helvetica, sans-serif" font-size="13.2" font-weight="700" text-anchor="middle" fill="#172033">Agent-Initiated Engineering</text>
+<text x="561" y="145" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#172033">Experiential learning · Background Review</text>
+<text x="561" y="160" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f766e">BOUNDED AUTONOMOUS MODE · STANDING AUTHORITY</text>
+<rect x="12" y="210" width="736" height="318" rx="9" fill="#fafaff" stroke="#a5a2e8" stroke-width="1.15"/>
+<text x="25" y="229" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#4f46e5">02 — SKILL ENGINEERING</text>
+<text x="735" y="229" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="end" fill="#526176">SEF · v0.2.0 core</text>
+<path d="M199 174 V198 H280 V243" fill="none" stroke="#8492a6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M561 174 V198 H280" fill="none" stroke="#8492a6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="25" y="244" width="510" height="46" rx="6" fill="#eeedff" stroke="#4f46e5" stroke-width="1.15"/>
+<text x="280" y="262" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">SEF Meta-Skill</text>
+<text x="280" y="279" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#172033">SKILL.md — Intent · Origin · Authority · Routing</text>
+<path d="M280 290 V301 H105 V313" fill="none" stroke="#4f46e5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)"/>
+<path d="M280 301 V313" fill="none" stroke="#4f46e5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)"/>
+<path d="M280 301 H455 V313" fill="none" stroke="#4f46e5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)"/>
+<rect x="25" y="313" width="160" height="103" rx="6" fill="#eff6ff" stroke="#75a6e8" stroke-width="1.15"/>
+<text x="105" y="333" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#2563eb">CREATE</text>
+<text x="105" y="348" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#526176">create.md</text>
+<path d="M35 356 H175" fill="none" stroke="#b8d3f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="105" y="372" font-family="Arial, Helvetica, sans-serif" font-size="10.6" font-weight="400" text-anchor="middle" fill="#172033">Requirements analysis</text>
+<text x="105" y="387" font-family="Arial, Helvetica, sans-serif" font-size="10.6" font-weight="400" text-anchor="middle" fill="#172033">Skill design</text>
+<text x="105" y="402" font-family="Arial, Helvetica, sans-serif" font-size="10.6" font-weight="400" text-anchor="middle" fill="#172033">Candidate generation</text>
+<rect x="200" y="313" width="160" height="103" rx="6" fill="#eff6ff" stroke="#75a6e8" stroke-width="1.15"/>
+<text x="280" y="333" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#2563eb">VALIDATE</text>
+<text x="280" y="348" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#526176">validate.md</text>
+<path d="M210 356 H350" fill="none" stroke="#b8d3f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="280" y="372" font-family="Arial, Helvetica, sans-serif" font-size="10.6" font-weight="400" text-anchor="middle" fill="#172033">Structural &amp; semantic review</text>
+<text x="280" y="387" font-family="Arial, Helvetica, sans-serif" font-size="10.6" font-weight="400" text-anchor="middle" fill="#172033">Behavioral &amp; safety checks</text>
+<text x="280" y="402" font-family="Arial, Helvetica, sans-serif" font-size="10.6" font-weight="400" text-anchor="middle" fill="#172033">Validation evidence</text>
+<rect x="375" y="313" width="160" height="103" rx="6" fill="#eff6ff" stroke="#75a6e8" stroke-width="1.15"/>
+<text x="455" y="333" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#2563eb">UPDATE</text>
+<text x="455" y="348" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#526176">update.md</text>
+<path d="M385 356 H525" fill="none" stroke="#b8d3f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="455" y="372" font-family="Arial, Helvetica, sans-serif" font-size="10.6" font-weight="400" text-anchor="middle" fill="#172033">Baseline &amp; impact analysis</text>
+<text x="455" y="387" font-family="Arial, Helvetica, sans-serif" font-size="10.6" font-weight="400" text-anchor="middle" fill="#172033">Controlled modification</text>
+<text x="455" y="402" font-family="Arial, Helvetica, sans-serif" font-size="10.6" font-weight="400" text-anchor="middle" fill="#172033">Regression checks</text>
+<path d="M185 380 H200" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+<path d="M375 380 H360" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+<rect x="550" y="244" width="185" height="269" rx="6" fill="#f1fbf8" stroke="#65b7a9" stroke-width="1.15"/>
+<text x="642.5" y="262" font-family="Arial, Helvetica, sans-serif" font-size="11.4" font-weight="700" text-anchor="middle" fill="#0f766e">SHARED RESOURCES</text>
+<text x="642.5" y="277" font-family="Arial, Helvetica, sans-serif" font-size="10.3" font-weight="400" text-anchor="middle" fill="#526176">Loaded on demand</text>
+<path d="M550 266 H535" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" marker-end="url(#arrow-teal)"/>
+<rect x="559" y="287" width="167" height="47" rx="5" fill="#fff" stroke="#b1ded4" stroke-width="1.15"/>
+<text x="642.5" y="302" font-family="Arial, Helvetica, sans-serif" font-size="11.3" font-weight="700" text-anchor="middle" fill="#172033">Skill Standard</text>
+<text x="642.5" y="315" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#172033">Format · Requirements</text>
+<text x="642.5" y="327" font-family="Arial, Helvetica, sans-serif" font-size="9.3" font-weight="400" text-anchor="middle" fill="#526176">skill-standard.md</text>
+<rect x="559" y="341" width="167" height="47" rx="5" fill="#fff" stroke="#b1ded4" stroke-width="1.15"/>
+<text x="642.5" y="356" font-family="Arial, Helvetica, sans-serif" font-size="11.3" font-weight="700" text-anchor="middle" fill="#172033">Best Practices</text>
+<text x="642.5" y="369" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#172033">Design · Maintainability</text>
+<text x="642.5" y="381" font-family="Arial, Helvetica, sans-serif" font-size="9.3" font-weight="400" text-anchor="middle" fill="#526176">best-practices.md</text>
+<rect x="559" y="395" width="167" height="47" rx="5" fill="#fff" stroke="#b1ded4" stroke-width="1.15"/>
+<text x="642.5" y="410" font-family="Arial, Helvetica, sans-serif" font-size="11.3" font-weight="700" text-anchor="middle" fill="#172033">Validation Checklist</text>
+<text x="642.5" y="423" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#172033">Quality · Safety · Evidence</text>
+<text x="642.5" y="435" font-family="Arial, Helvetica, sans-serif" font-size="9.3" font-weight="400" text-anchor="middle" fill="#526176">validation-checklist.md</text>
+<rect x="559" y="449" width="167" height="47" rx="5" fill="#fff" stroke="#b1ded4" stroke-width="1.15"/>
+<text x="642.5" y="464" font-family="Arial, Helvetica, sans-serif" font-size="11.3" font-weight="700" text-anchor="middle" fill="#172033">Skill Template</text>
+<text x="642.5" y="477" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#172033">Reusable package structure</text>
+<text x="642.5" y="489" font-family="Arial, Helvetica, sans-serif" font-size="9.3" font-weight="400" text-anchor="middle" fill="#526176">SKILL.template.md</text>
+<path d="M280 416 V427 H110 V432" fill="none" stroke="#8492a6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M280 427 H367 V432" fill="none" stroke="#8492a6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M110 445 V452" fill="none" stroke="#8492a6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M367 445 V452" fill="none" stroke="#8492a6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<text x="110" y="442" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#526176">Standalone review</text>
+<text x="367" y="442" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#526176">Create / Update</text>
+<rect x="25" y="452" width="170" height="61" rx="6" fill="#f5f7fa" stroke="#aab5c5" stroke-width="1.15"/>
+<text x="110" y="471" font-family="Arial, Helvetica, sans-serif" font-size="12.3" font-weight="700" text-anchor="middle" fill="#172033">Validation Report</text>
+<text x="110" y="487" font-family="Arial, Helvetica, sans-serif" font-size="10.8" font-weight="400" text-anchor="middle" fill="#172033">PASS · WARNING · FAIL</text>
+<text x="110" y="501" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#526176">Read-only outcome</text>
+<rect x="208" y="452" width="327" height="61" rx="6" fill="#eeedff" stroke="#8d89dc" stroke-width="1.15"/>
+<text x="371.5" y="470" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#172033">Candidate Skill Package</text>
+<text x="371.5" y="486" font-family="Arial, Helvetica, sans-serif" font-size="10.7" font-weight="400" text-anchor="middle" fill="#172033">Complete package · Change summary · Evidence</text>
+<text x="371.5" y="500" font-family="Arial, Helvetica, sans-serif" font-size="10.2" font-weight="400" text-anchor="middle" fill="#526176">Material defects or readiness gaps block submission</text>
+<rect x="12" y="550" width="736" height="184" rx="9" fill="#fffcf5" stroke="#d8b15f" stroke-width="1.15"/>
+<text x="25" y="569" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#a16207">03 — CONTINUOUS GOVERNANCE</text>
+<path d="M367 513 V539 H380 V581" fill="none" stroke="#a16207" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" marker-end="url(#arrow-amber)"/>
+<text x="393" y="544" font-family="Arial, Helvetica, sans-serif" font-size="9.7" font-weight="600" text-anchor="start" fill="#a16207">Eligible only</text>
+<rect x="177" y="581" width="406" height="34" rx="5" fill="#fff8e9" stroke="#d4a54c" stroke-width="1.15"/>
+<text x="380" y="595" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="700" text-anchor="middle" fill="#172033">Eligible Pending Proposal</text>
+<text x="380" y="608" font-family="Arial, Helvetica, sans-serif" font-size="10.3" font-weight="400" text-anchor="middle" fill="#172033">Native staging or portable fallback · One candidate per need</text>
+<path d="M380 615 V623 H199 V633" fill="none" stroke="#a16207" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+<path d="M380 623 H561 V633" fill="none" stroke="#a16207" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+<rect x="25" y="633" width="348" height="36" rx="5" fill="#fff" stroke="#aab5c5" stroke-width="1.15"/>
+<text x="199" y="648" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#172033">Originating Discussion</text>
+<text x="199" y="661" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#526176">User-initiated proposal</text>
+<rect x="387" y="633" width="348" height="36" rx="5" fill="#fff" stroke="#aab5c5" stroke-width="1.15"/>
+<text x="561" y="648" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#172033">Private Skills Management Channel</text>
+<text x="561" y="661" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#526176">Agent-initiated proposal</text>
+<path d="M199 669 V680 H380 V690" fill="none" stroke="#a16207" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+<path d="M561 669 V680 H380" fill="none" stroke="#a16207" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="233" y="690" width="294" height="32" rx="5" fill="#fff1d2" stroke="#d4a54c" stroke-width="1.15"/>
+<text x="380" y="710" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#172033">Authorized Human Approval</text>
+<path d="M380 722 V755" fill="none" stroke="#15803d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+<text x="394" y="746" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600" text-anchor="start" fill="#15803d">Approved &amp; application verified</text>
+<rect x="12" y="755" width="736" height="46" rx="7" fill="#edfaef" stroke="#69b87b" stroke-width="1.15"/>
+<text x="380" y="774" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#15803d">04 — ACTIVE SKILL LIBRARY</text>
+<text x="380" y="790" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#172033">Approved versions only · Native discovery &amp; execution · No unapproved changes</text>
+<text x="380" y="817" font-family="Arial, Helvetica, sans-serif" font-size="10.2" font-weight="400" text-anchor="middle" fill="#526176">Core methodology and target host integration. Host-level verification is required.</text>
+</svg>
