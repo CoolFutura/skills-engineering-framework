@@ -2,7 +2,7 @@
 
 A structured engineering framework for the end-to-end development, validation, packaging, and lifecycle management of AI skills.
 
-**Lightweight MVP — v0.1.0 candidate · MIT license**
+**Lightweight SEF — v0.2.0 core candidate · MIT license**
 
 SEF helps autonomous agents build and evolve their own capabilities while keeping them reliable, understandable, maintainable and under human control.
 
@@ -33,11 +33,11 @@ For occasional tasks or simple personal assistance, an ordinary prompt or a ligh
 
 SEF is a **meta-skill**: one installable Agent Skills package that guides the engineering of other skills. It follows the [Agent Skills specification](https://agentskills.io/specification) and loads relevant procedures and references on demand.
 
-It does not replace the host agent's native discovery, learning, storage, execution or approval mechanisms. Instead, it supplies the engineering methodology to apply when a skill is created, reviewed or changed.
+It does not replace the host agent's native discovery, learning, storage, execution or approval mechanisms. Instead, it supplies the engineering methodology to apply when a skill is created, reviewed or changed. The host orchestrates the workflows; target-host integration readiness is a separate verification step.
 
 ```mermaid
 flowchart TD
-    H["Human / host agent"] --> S["SEF meta-skill<br/>SKILL.md · intent routing"]
+    H["Human request / authorized agent learning"] --> S["SEF meta-skill<br/>Operation · origin · context"]
     S --> C["Create<br/>Requirements · co-design · generation"]
     S --> V["Validate<br/>Read-only review · tests · evidence"]
     S --> U["Update<br/>Baseline · impact · modification"]
@@ -47,22 +47,41 @@ flowchart TD
     R -.-> V
     R -.-> U
     V --> D["Scoped validation report"]
-    V --> P["Candidate package<br/>(Create / Update only)"]
-    P --> A["Human release / installation approval"]
-    A -.-> L["Host skill library<br/>Native discovery · execution"]
+    V --> P["Complete candidate<br/>(Create / Update only)"]
+    P --> Q{"Eligible and exact proposal?"}
+    Q -->|No| F["Blocked draft / defer"]
+    Q -->|Yes| A["Authorized human deployment review"]
+    A -.->|Approved and application verified| L["Active host skill library<br/>Native discovery · execution"]
 ```
 
-The diagram represents SEF's engineering workflow. The final link to the host skill library is a separate, authorized deployment step, not an automatic SEF action. Systematic integration with autonomous host workflows is a roadmap objective.
+The diagram represents the core engineering methodology. The final link to the active host skill library is a separate, authorized and verified deployment step. Native staging and delivery depend on the host's actual capabilities; autonomous Hermes integration is not runtime-verified.
 
 ### Workflows
 
 | Workflow | Input | Process | Output |
 | --- | --- | --- | --- |
-| [Create](workflows/create.md) | Idea, requirements or reference skill | Clarify requirements, co-design, obtain design approval, generate a package and validate it. | Candidate package and scoped validation evidence. |
+| [Create](workflows/create.md) | Idea, requirements or reference skill | Qualify the need, clarify requirements, obtain design approval where required by the mode, generate and validate a complete candidate. | Candidate package and scoped validation evidence. |
 | [Validate](workflows/validate.md) | Existing package and intended behavior | Read-only structural, functional, quality, robustness and safety review; safe tests when supported. | PASS, WARNING or FAIL within the assessed scope, findings and next steps. |
 | [Update](workflows/update.md) | Existing skill and requested change | Inspect baseline, analyze impact, modify an authorized working copy, revalidate and check relevant regressions. | Updated candidate, change summary and regression evidence. |
 
-Create and Update both use the Validate workflow. Human approval is required before deployment; material design decisions and changes in authority require explicit approval. A read-only validation never changes the reviewed skill.
+Create and Update both use Validate. Every new or changed candidate is fully reviewed before eligible deployment submission. A material FAIL or unresolved material readiness gap blocks submission. Standalone Validate is read-only.
+
+### Collaborative and autonomous modes
+
+The operation (Create, Validate or Update) is independent of the initiating actor and foreground/background context. Explicit user requests are collaborative. Autonomous creation and updates require a confirmed owner-approved standing policy; without it, the agent may propose an opportunity only.
+
+| Origin / workflow | Design checkpoint | Deployment review destination |
+| --- | --- | --- |
+| User-initiated creation | Required unless a complete design was already approved | Originating discussion |
+| Agent-initiated creation (foreground/background) | Escalate unresolved material decisions; standing authority required | Configured private skills-management destination |
+| User-initiated update | Required for significant or material changes | Originating discussion |
+| Agent-initiated update (foreground/background) | Escalate unresolved material decisions; standing authority required | Configured private skills-management destination |
+
+Every eligible candidate needs a separate authorized human deployment decision. No response means no deployment. Routing is a review policy, not a guarantee of native delivery or channel-bound authorization.
+
+### Active versions and pending candidates
+
+Pending, rejected, superseded or unverified skills must not be used in ordinary execution. Check the active library and pending proposals for the same name or functional need before engineering and again before staging. Retain one eligible unchanged proposal; follow the shared withdrawal and validation rules before replacing it. When safe discovery, reconciliation or approval evidence is unavailable, defer affected engineering rather than bypassing safeguards. See [the detailed lifecycle guidance](docs/ARCHITECTURE.md#active-versions-and-pending-candidates) and [the governing standard](references/skill-standard.md#active-versions-and-pending-candidates).
 
 The level of rigor is proportional to complexity and potential consequences. A simple reporting skill should not require the same process as an automation that creates invoices or writes to external systems.
 
@@ -81,6 +100,7 @@ Do not overwrite an existing installation without reviewing and approving the ch
 
 - [Installation and updates — step-by-step](docs/INSTALLATION.md)
 - [Hermes integration — local, external and Docker-based installations](docs/integrations/hermes.md)
+- [Hermes v0.23.6 integration and rollout reference](docs/integrations/hermes-rollout-v0.23.6.md) — source-inspected, target-host verification pending.
 
 ## Quick start
 
@@ -105,16 +125,17 @@ Expect focused questions about material unknowns, a proportionate design, and a 
 - SEF is instruction-driven. Its effectiveness depends on the underlying model, available context and host capabilities.
 - Format checks, static review, simulations and actual runtime tests are different types of evidence. A scoped PASS is not a certification of correctness, security or production readiness.
 - Portability is a design objective, not a guarantee. Skills may still require particular tools, permissions, data or host-specific behavior.
-- The MVP supports explicit invocation. It does not automatically intercept every native skill creation or update, enforce approval at the runtime level, or provide an automatic Git synchronization mechanism.
+- The v0.2.0 core defines collaborative and bounded autonomous engineering, candidate staging and human review policies. It does not itself enforce every native write, provide atomic pending-candidate uniqueness, install a dedicated notification mechanism, or synchronize Git automatically.
+- Hermes v0.23.6 integration has been source-inspected, not runtime-certified. Dedicated delivery, passive target inspection, exact pending-payload review, active-version isolation, queue reconciliation and concurrent staging need target-host verification. Keep affected autonomous staging disabled when safeguards cannot be verified.
 - The framework does not schedule or execute business automations, replace the host's memory system, or guarantee regression freedom.
 
 Verify behavior on the intended host before making a readiness claim.
 
 ## Roadmap and design philosophy
 
-The current MVP is deliberately small. The objective is not to accumulate infrastructure but to improve outcomes based on observed usage.
+The current core candidate is deliberately small. The objective is not to accumulate infrastructure but to improve outcomes based on observed usage.
 
-Our next priority is closer integration with Hermes' native skill lifecycle, covering user-initiated and autonomous creation and updates, including background review, with appropriate human approval and notification routing.
+The next priority is verifying and completing Hermes integration for user-initiated and autonomous creation and updates, including automatic Background Review, exact candidate approval and dedicated notification routing. The core methodology is implemented; the host-specific delivery mechanism and runtime verification remain open.
 
 Beyond that, the main improvement areas are:
 

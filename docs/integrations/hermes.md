@@ -4,7 +4,7 @@
 
 Hermes is SEF's primary motivating use case. SEF is a regular Agent Skills package, not a Hermes plugin, patched runtime or replacement for its native skill management tools.
 
-Hermes provides discovery, skill loading, agent-managed creation and updates, memory and its own approval mechanisms. SEF supplies the engineering process when invoked. The current candidate does not intercept every native write or automatically apply itself to background self-improvement.
+Hermes provides discovery, skill loading, agent-managed creation and updates, memory and its own approval mechanisms. The v0.2.0 core defines the engineering process for collaborative and bounded autonomous workflows. It does not by itself intercept every native write or guarantee automatic Background Review invocation. The [v0.23.6 source-inspected rollout reference](hermes-rollout-v0.23.6.md) preserves the detailed target-host requirements; autonomous staging must remain disabled where the required safeguards cannot be verified.
 
 The steps below are based on the upstream documentation, not a runtime compatibility certification. Check the behavior and commands against the Hermes version and profile actually installed.
 
@@ -95,18 +95,18 @@ Consult the installed version's documentation and verify the gate before relying
 
 Review each change and its evidence before approval. Inspect the complete diff through an appropriate surface if messaging output is truncated. The native gate applies to the relevant skill-management operations, not to arbitrary shell/filesystem writes; permissions and deployment isolation remain necessary.
 
-SEF design approval, SEF validation and Hermes write approval are separate controls. Enabling Hermes' native gate does not ensure that an agent used SEF to engineer the proposed change.
+SEF design approval, SEF validation and Hermes write approval are separate controls. Enabling Hermes' native gate does not ensure that an agent used SEF to engineer the proposed change. Do not rely on a truncated or incomplete native diff: verify the exact durable operations, complete candidate and fresh live baseline, and verify application before using the new active version. See the [version-specific native submission guidance](hermes-rollout-v0.23.6.md#native-submission-and-review).
 
-## Current integration vs. target integration
+## Core methodology vs. verified host integration
 
-| Scenario | Current SEF candidate | Target integration direction |
+| Scenario | v0.2.0 core methodology | Host integration requirement |
 | --- | --- | --- |
-| User requests a new skill | Explicitly invoke Create. | Route the request through SEF with appropriate in-conversation design approval. |
-| Agent learns a new skill autonomously | No guaranteed interception. | Reuse the native creation route and submit an engineered candidate for review. |
-| Skill evolves during a conversation | Explicitly invoke Update. | Route material changes through SEF, review in the originating conversation when appropriate. |
-| Background self-improvement proposes an update | No guaranteed interception. | Apply SEF to background proposals and notify an authorized reviewer through a configured management channel. |
+| User requests a new skill | Collaborative Create; design approval required unless already approved. | Load SEF and route review to the originating discussion. |
+| Agent learns a new skill autonomously | Autonomous Create under confirmed standing authority; otherwise propose only. | Verify native creation route, safe complete staging and private management review. |
+| Skill evolves during a conversation | Collaborative or autonomous Update according to origin; preserve the active baseline. | Route by initiating actor, not execution context; verify pending reconciliation and review. |
+| Background self-improvement proposes an update | Autonomous Update under standing authority; defer if capabilities or evidence are missing. | Verify actual automatic Background Review, passive inspection, exact staging and delivery to the private management destination. |
 
-These target behaviors are not implemented or guaranteed by v0.1.0. The integration should reuse Hermes' existing routes and review mechanisms rather than duplicate them.
+The core methodology is present in v0.2.0; the host-specific delivery mechanism, complete pending discovery/reconciliation, active-version isolation and actual runtime checks remain unverified. Keep pending candidates out of operational execution, and do not stage duplicates or replace proposals outside the shared withdrawal and validation rules. The integration should reuse Hermes' existing routes and review mechanisms rather than duplicate them. Follow the [rollout reference](hermes-rollout-v0.23.6.md), including its personal-Hermes-only authorization and acceptance cases, before enabling autonomous staging. These instructions do not authorize changes to other instances.
 
 For migration, copy only reviewed packages and explicitly documented resources. Identify required business knowledge, tools, data and permissions that live outside the skill, and validate on the receiving profile. Copying skills alone does not migrate all agent memory or external state.
 
