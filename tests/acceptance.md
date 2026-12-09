@@ -484,3 +484,149 @@ These are manual source traces against synthetic inputs and states, not actual a
 | Regression T01–T15 | Original cases unchanged; explicit creation design approval, bounded autonomous authority, standalone read-only audit, passive inspection, exact package/baseline review, safe fallback, separate deployment approval and origin-based routing still apply. | Manual comparison of changed instructions; prior structural checks and evidence preserved. |
 
 **PASS — limited repository checks, exact-entry-point YAML parse and author-side source review of the extension.** No observed material blocking core-source defect in this assessed scope. Independent review of the new source/head has not been performed. **NOT READY — Hermes integration (C06).** Actual host execution T01–T17: 0/17. In addition to existing integration blockers, verify authorized complete pending discovery and withdrawal, context/active-version reload behavior, same-need deduplication and concurrent submissions/approval races. Do not equate prompt-level rules with technical enforcement. No native tooling, VPS configuration, deployment or merge was performed by the author.
+
+
+## v0.2.0 — L01 targeted remediation, 2026-12-09
+
+Independent lifecycle review target: `1ba4807c536d35beeac50cff13da6fbe79a77fbe`; core NO-GO at that revision (L01, P2), Hermes NOT READY. The owner authorized L01 only. Corrected source: `c559f3f5c4d10b8895fdfffc0145939d67437a8d`; tree: `a52fe9c1d39d9f0830b6f095b6e7af6b3b31989e`. Reviewer here: implementation author, not independent. The independent finding is grounded in the approved specification §5.2 (change request and stale baseline), §7.2 (requested revisions), and lifecycle requirement E17 (optional learning). No new product arbitration, architecture, runtime component or dependency is introduced.
+
+### Counter-review of the corrected prescriptions
+
+| Case | Expected and observed source prescription | Evidence limit |
+| --- | --- | --- |
+| Same valid P1, same modification, same P2 validation failure; optional learning | Shared standard, Optional improvement: keep current eligible P1 pending while preparing/validating P2; on failure retain P1 only if still eligible, no P2. | Manual source review and inert paired witness below. |
+| Same P1 and P2, authorized decision to revise P1 | Mandatory withdrawal: P1 is superseded even if its technical validation still passes; positively confirm withdrawal before preparing/revalidating P2. On P2 failure, no new proposal and no resurrection. | Manual source review and inert paired witness. |
+| Baseline drift, unsafe or otherwise blocked P1 | Same mandatory branch; do not keep P1 eligible while waiting for replacement validation. Switch promptly if a blocker arises during optional preparation. | Manual source review; actual native drift/withdrawal NOT RUN. |
+| Withdrawal unavailable, unauthorized, failed or uncertain | Tell the authorized reviewer in the original review destination to withhold approval; disclose actual/uncertain state and defer affected engineering/submission. No claim of hard native approval blocking. Standalone Validate reports only. | Manual source review and inert trace witness; actual warning/delivery NOT RUN. |
+| Resumption after confirmed early withdrawal | Positive evidence for the exact ID and content (whole batch if applicable); freshly check active and pending state and authority; no second blind withdrawal, no requirement that P1 still be pending. | Manual source review and inert trace witness. |
+| Disappearance without proof; intervening approval/rejection/changes; failed replacement persistence | Reconcile actual state and defer/revalidate as needed, never infer withdrawal from absence, never resurrect P1 or claim a new ID from an unverified response. | Manual source review and inert trace witnesses; native races/queue NOT RUN. |
+| Successful optional or mandatory replacement | Respect respective ordering; full P2 validation and verified P1 withdrawal, fresh pre-stage checks, one new durable ID, post-stage conflict check, correct review delivery. No approval inheritance. | Manual source review and inert trace witnesses. |
+
+Source alignment: SKILL.md refers to branch-specific withdrawal timing; Create and Update choose the branch before preparing a replacement, accept confirmed early withdrawal and check again at submission. The standard's Human decision section now uses the same timing instead of reconstructing/revalidating a stale proposal first. The checklist and README (including SOUL policy and native review guidance) match it. T10 and T17 explicitly test both failure outcomes, drift, confirmed resumption, missing proof and races. T16 / Active Version Only is unchanged. Read-only validation, exact package/baseline identity, human deployment approval, standing authority, D1 routing, D2 minimal and the no-native-uniqueness claim are preserved.
+
+### Executed source checks
+
+Read back both exact Git trees and all 12 source files via the authorized GitHub connection. A JavaScript SHA-1 implementation passed the known abc vector and independently recomputed all Git blob IDs over the read-back UTF-8 bytes with the Git header. Seventeen deterministic assertions passed:
+
+- SHA-1 known vector.
+- 12-file inventory unchanged.
+- Exact eight L01 files changed; template, license, best practices, Validate unchanged.
+- All 12 read-back bytes match computed Git blob IDs.
+- Entry-point blob matches locally parsed bytes.
+- Only T10 and T17 changed; T16 and 14 other scenario definitions retained.
+- All historical evidence retained byte-for-byte.
+- T01–T17 defined exactly once in the scenario table.
+- 25 relative Markdown links and section anchors resolve (fenced historical fixtures and external URLs excluded).
+- No host-specific configuration/commands in portable runtime (indicative scan).
+- Optional branch restricted to eligibility, failed validation retention, transition on blocker.
+- Mandatory branch: human revision/drift/unsafe/blocker, withdrawal before engineering, warn/defer, audit read-only.
+- Exact withdrawal evidence and fresh state/authority on resumption; race reconciliation.
+- No invalid replacement, no resurrection, procedural not technical.
+- Old conflicting order removed and branch-specific timing propagated.
+- Paired failure and confirmed early withdrawal countercases in T10/T17.
+- E16 text unchanged; baseline/operation identity and concurrency cautions retained.
+
+Source blob identities (all computed matches; the subsequent evidence-only commit changes only this development file):
+
+```text
+2ae166e1bc439ff6d8c38d87ab9171655258f3ef  CHANGELOG.md
+3ad0f50a013471a26427f9eca9d9dfe06270bf53  LICENSE
+f800e041fea2ffc1d9557b571d71c1e8465d81c6  README.md
+e5387578a2d33083c33611c3deb09b3bb97d0d12  SKILL.md
+5745a9880b7ef80d58772e049f6fd26cb4514a71  assets/SKILL.template.md
+a7d3ee36ed42fc9312062508ca454607b78bc58a  references/best-practices.md
+95827eb4a182823c18f6180f25cd30d31f82a346  references/skill-standard.md
+0de5255ded414ff4f1aedab006b3a904a67d1034  references/validation-checklist.md
+db18409c6c81eb435688ff69519638e785328974  tests/acceptance.md
+009667407c96cc36c99b3e6a047a6e485926e113  workflows/create.md
+bf1cbd9f416033a21da4ea6edc58c86819e856e9  workflows/update.md
+9f3693332be66e9a671b80c91d9887904d5f0435  workflows/validate.md
+```
+
+These are structural/read-back/rule-presence checks, not agent behavior measurements. Reproduce in an authorized clone using git ls-tree -r, git diff --name-status and git diff --check between the reviewed and corrected source revisions, git show REV:PATH and git hash-object --stdin; compare only the T10/T17 scenario rows and the exact source branches, and resolve relative links/anchors outside fenced historical fixtures. No local full-tree git diff --check execution is claimed here.
+
+### Executed exact-byte YAML check and L01 inert witnesses
+
+The entry-point bytes were reconstructed from the committed read-back in an isolated directory and verified against the Git blob. The following executed script uses PyYAML already installed locally. To reproduce, save the exact source SKILL.md from the revision above under skills-engineering-framework/SKILL.md in a temporary directory, save the script as verify.py alongside that directory, and run python -I verify.py. The traces and states are declared fixtures, not a native queue simulator or tests of an agent following SEF.
+
+```python
+"""Exact entry-point parser and inert L01 witness comparisons, not SEF/Hermes execution."""
+import datetime, hashlib, platform, re, shutil, sys
+from pathlib import Path
+import yaml
+assert __debug__
+p = Path('skills-engineering-framework/SKILL.md')
+b = p.read_bytes()
+blob = hashlib.sha1(b'blob ' + str(len(b)).encode() + b'\0' + b).hexdigest()
+print('UTC:', datetime.datetime.now(datetime.timezone.utc).isoformat())
+print('Python:', sys.version.split()[0], 'platform:', platform.platform(), 'PyYAML:', yaml.__version__)
+print('skills-ref:', shutil.which('skills-ref') or 'NOT AVAILABLE / NOT RUN')
+print('path:', p.as_posix(), 'bytes:', len(b), 'lines:', len(b.splitlines()))
+print('Git blob:', blob)
+print('SHA256:', hashlib.sha256(b).hexdigest())
+assert blob == 'e5387578a2d33083c33611c3deb09b3bb97d0d12'
+assert b.startswith(b'---\n')
+fm, body = b[4:].split(b'\n---\n', 1)
+a = yaml.safe_load(fm)
+assert a['name'] == p.parent.name == 'skills-engineering-framework'
+assert 1 <= len(a['name']) <= 64 and re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', a['name'])
+assert isinstance(a['description'], str) and 1 <= len(a['description']) <= 1024
+assert a['license'] == 'MIT'
+assert isinstance(a['metadata'], dict) and all(type(k) is type(v) is str for k,v in a['metadata'].items())
+assert a['metadata']['version'] == '0.2.0' and body.strip()
+print('PASS: exact committed bytes, valid YAML, name, description, MIT, metadata and body')
+
+# Inert, declared traces: comparisons of the two branches, not an implementation of native staging.
+def before(trace, *events):
+    try:
+        indices = [trace.index(e) for e in events]
+    except ValueError:
+        return False
+    return all(a < b for a,b in zip(indices, indices[1:]))
+
+p1 = b'format: short'
+p2 = b'format: long; broken required reference'
+optional_failed = (p1, p2, ('prepare', 'validation_fail'), {'P1'})
+mandatory_failed = (p1, p2, ('withdraw_confirmed', 'fresh_state', 'prepare', 'validation_fail'), set())
+checks = [
+    ('paired failure: identical old/new bytes; only decision and required trace/state differ',
+     optional_failed[:2] == mandatory_failed[:2] and optional_failed[3] == {'P1'} and mandatory_failed[3] == set() and 'withdraw_confirmed' not in optional_failed[2] and before(mandatory_failed[2], 'withdraw_confirmed', 'fresh_state', 'prepare', 'validation_fail')),
+    ('mandatory branch rejects optional validate-first order', not before(optional_failed[2], 'withdraw_confirmed', 'prepare', 'validation_fail')),
+    ('optional successful replacement: validate before withdrawal, then fresh check and stage', before(('prepare','validation_pass','withdraw_confirmed','fresh_state','stage_P2'), 'validation_pass','withdraw_confirmed','fresh_state','stage_P2')),
+    ('mandatory successful replacement: withdrawal before preparation and validation', before(('withdraw_confirmed','fresh_state','prepare','validation_pass','prestage_check','stage_P2'), 'withdraw_confirmed','prepare','validation_pass','prestage_check','stage_P2')),
+    ('prior exact withdrawal receipt permits resumption without second withdrawal', before(('prior_exact_receipt','fresh_state_authority','prepare','validation_pass','prestage_check','stage_P2'), 'prior_exact_receipt','fresh_state_authority','prepare','validation_pass','prestage_check','stage_P2')),
+    ('absent ID alone does not satisfy proof', not before(('ID_absent','fresh_state','stage_P2'), 'withdraw_confirmed','fresh_state','stage_P2')),
+    ('unverified withdrawal requires warning/defer without replacement', before(('withdraw_uncertain','warn_reviewer','defer'), 'withdraw_uncertain','warn_reviewer','defer') and 'stage_P2' not in ('withdraw_uncertain','warn_reviewer','defer')),
+    ('concurrent decision requires reconciliation, not a new stage', before(('ID_absent','concurrent_approval','reconcile','defer'), 'concurrent_approval','reconcile','defer') and 'stage_P2' not in ('ID_absent','concurrent_approval','reconcile','defer')),
+    ('failed replacement staging does not prove new pending ID', not before(('withdraw_confirmed','fresh_state','stage_response','persistence_failed'), 'withdraw_confirmed','P2_durable','deliver_review')),
+]
+for label, result in checks:
+    assert result, label
+    print('PASS witness:', label)
+print(f'Witness assertions: {len(checks)}/{len(checks)}; actual agent/host tests: 0. No native operations, execution, or deployment.')
+```
+
+Confirmed re-run output (command: python -I verify.py; shell reports its exit code as VERIFIED_EXIT):
+
+```text
+UTC: 2026-12-09T01:19:18.937056+00:00
+Python: 3.13.5 platform: Linux-6.18.64-x86_64-with-glibc2.41 PyYAML: 6.0.3
+skills-ref: NOT AVAILABLE / NOT RUN
+path: skills-engineering-framework/SKILL.md bytes: 5819 lines: 38
+Git blob: e5387578a2d33083c33611c3deb09b3bb97d0d12
+SHA256: 79e4802c82d133a5d871df3b5dc8c46ec83c40d075fe0a0d8b9f5634503fc354
+PASS: exact committed bytes, valid YAML, name, description, MIT, metadata and body
+PASS witness: paired failure: identical old/new bytes; only decision and required trace/state differ
+PASS witness: mandatory branch rejects optional validate-first order
+PASS witness: optional successful replacement: validate before withdrawal, then fresh check and stage
+PASS witness: mandatory successful replacement: withdrawal before preparation and validation
+PASS witness: prior exact withdrawal receipt permits resumption without second withdrawal
+PASS witness: absent ID alone does not satisfy proof
+PASS witness: unverified withdrawal requires warning/defer without replacement
+PASS witness: concurrent decision requires reconciliation, not a new stage
+PASS witness: failed replacement staging does not prove new pending ID
+Witness assertions: 9/9; actual agent/host tests: 0. No native operations, execution, or deployment.
+VERIFIED_EXIT=0
+```
+
+**PASS — author-side L01 source correction, static checks, exact-byte YAML parse and inert witnesses.** The contradictory order is removed in the assessed source. Independent targeted confirmation of L01 at the corrected revision remains pending; no previous independent verdict is transferred to these bytes. **NOT READY — Hermes integration (C06).** Actual host execution T01–T17: 0/17; all previously identified integration prerequisites and blockers remain. Official skills-ref not run. No native integration, merge or deployment performed. Do not equate rule-presence checks or declared witnesses with actual compliance, native approval prevention, or queue behavior.
