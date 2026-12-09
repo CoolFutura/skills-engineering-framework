@@ -11,6 +11,8 @@
 - Address independent review R02–R06: passive target inspection, complete content-based baseline identity, exact pending-payload/result reconciliation, combined-request routing and reproducible follow-up evidence. R01 and actual Hermes-specific R02/R03 integration checks remain open for target-host rollout.
 - Add owner-approved Active Version Only and One Pending Candidate per skill/equivalent functional need after the counter-review: keep pending content out of ordinary execution, refresh verified active versions, check active/pending overlap, retain unchanged proposals, validate and safely replace justified revisions. Add T16–T17; actual host isolation, queue access, race handling and deduplication remain unverified. No new runtime component or mandatory dependency.
 
+- Resolve lifecycle review finding L01: distinguish optional improvements to eligible proposals (validate first) from authorized requests to revise a proposal or stale/unsafe/blocked proposals (verified withdrawal first); permit safe resumption after confirmed withdrawal, and refine T10/T17 with paired failure and race cases. No new runtime component or native enforcement claim.
+
 ## [0.1.0] — Candidate, 2026-12-06
 
 - Introduce one portable meta-skill with Create, Validate and Update workflows.
