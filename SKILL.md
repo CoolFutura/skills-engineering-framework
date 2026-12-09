@@ -1,6 +1,6 @@
 ---
 name: skills-engineering-framework
-description: Design, create, validate and maintain reusable Agent Skills packages from explicit user requests or bounded agent learning, including background review. Use for SKILL.md engineering, skill audits, test design and skill lifecycle proposals and SEF governance setup. Do not use for ordinary skill execution or unrelated software development.
+description: Design, create, validate and maintain reusable Agent Skills packages from explicit user requests or bounded agent learning, including background review. Use for SKILL.md engineering, skill audits, test design, skill lifecycle proposals and SEF governance setup. Do not use for ordinary skill execution or unrelated software development.
 license: MIT
 metadata:
   version: "0.3.0"
