@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0] — Configurable governance core candidate, 2026-12-09
+
+- Add an owner-authorized Setup/Configure administration procedure with capability discovery, persistent per-installation governance, separate standing authority for autonomous Create/Update and verified review routes by origin, operation and interaction type.
+- Replace fixed origin/management-channel routing with configurable immediate, scheduled digest or on-demand review; retain individual human deployment decisions, authorized native recovery and minimal host integration. Preserve or explicitly migrate existing proposal routes; block on revoked authorization or unsafe delivery.
+- Keep all v0.2.0 engineering and lifecycle safeguards, including L01 withdrawal timing and Active Version Only. No separate scheduler, queue, schema, runtime engine or approval UI. Host integration, persistence and delivery behavior require actual verification; no installation or runtime readiness claimed.
+
 ## [0.2.0] — Core candidate, 2026-12-08
 
 - Route operation independently of collaborative/autonomous origin and foreground/background context; qualify agent learning and require standing authority for bounded candidate generation.
