@@ -37,7 +37,7 @@ It does not replace the host agent's native discovery, learning, storage, execut
 
 ![SEF v0.3.0 architecture: host agent, skill engineering, continuous governance and active skill library](docs/diagrams/sef-architecture.svg)
 
-The diagram represents the core engineering methodology. The final link to the active host skill library is a separate, authorized and verified deployment step. Native staging and delivery depend on the host's actual capabilities; autonomous Hermes integration is not runtime-verified.
+The diagram represents the core engineering methodology and selected shared resources; the complete component map is in the architecture documentation. The final link to the active host skill library is a separate, authorized and verified deployment step. Native staging and delivery depend on the host's actual capabilities; autonomous Hermes integration is not runtime-verified.
 
 ### Workflows
 
@@ -73,7 +73,7 @@ After installation, run SEF Setup with the authorized owner. SEF identifies the 
 | Native application or CLI | On-demand review of complete candidate evidence and native human decision, without external push notifications. |
 | Centralized management | All design questions, validation reports and deployment reviews in one verified private destination, including user-initiated work. |
 
-Preferences are stored in the host profile outside the portable package and can be changed through Configure. No channel name, platform or scheduling feature is assumed. The host must verify the selected path; an unavailable capability is a blocker or requires an explicitly approved fallback. Group notifications, never approvals. See [Governance policy and setup](references/governance.md).
+Preferences are stored in the host profile outside the portable package and can be changed through Configure using a verified conditional or serialized owner save. Existing proposals retain their effective assignment unless expressly migrated; current authorization always applies. No channel name, platform or scheduling feature is assumed. The host must verify the selected path; an unavailable capability is a blocker or requires an explicitly approved fallback. Group notifications, never approvals. See [runtime governance](references/governance.md), [Setup and Configure](references/governance-setup.md) and [scheduled review](references/governance-digests.md).
 
 ### Active versions and pending candidates
 
@@ -161,7 +161,7 @@ See the [roadmap and design principles](docs/ROADMAP.md) for priorities, evaluat
 | --- | --- |
 | [SKILL.md](SKILL.md) | Entry point, routing and working rules. |
 | [workflows/](workflows/) | Create, Validate and Update procedures. |
-| [references/](references/) | Skill standard, best practices, validation checklist and governance setup. |
+| [references/](references/) | Skill standard, best practices, validation checklist, runtime governance and on-demand Setup/digest guidance. |
 | [assets/](assets/) | Adaptable SKILL.md template. |
 | [tests/acceptance.md](tests/acceptance.md) | Development-time acceptance scenarios; not runtime requirements. |
 | [docs/](docs/) | User documentation and integration guidance. |

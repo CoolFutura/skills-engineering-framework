@@ -32,7 +32,7 @@ The earlier infrastructure-first approach was deliberately replaced with this li
 The v0.3.0 core defines the intended behavior, including the installation governance interview and profile-specific preferences. The next priority is target-host verification and the smallest necessary host-specific integration while preserving native skill management.
 
 - Support user-initiated creation, autonomous creation, conversational updates and background updates.
-- Verify owner-approved governance policy persistence and resolution in foreground/background; support configured design/review routes, immediate notifications, scheduled digests or on-demand review only when actual host capabilities allow.
+- Verify protected owner policy persistence (including concurrent changes), effective proposal assignments and current authorization in foreground/background. Support configured decision/review routes, immediate notifications, scheduled digests with occurrence/receipt reconciliation or on-demand review only when actual host capabilities allow. Load the short governance contract for engineering; administrative and scheduled-delivery references only as applicable.
 - Reuse native approval and notification mechanisms where available; avoid a redundant runtime or notification infrastructure.
 - Preserve the distinction between engineering a candidate and authorizing its release.
 - Verify that denied, incomplete or failed proposals cannot be treated as approved within the intended integration path.
