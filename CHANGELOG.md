@@ -5,6 +5,7 @@
 - Add an owner-authorized Setup/Configure administration procedure with capability discovery, persistent per-installation governance, separate standing authority for autonomous Create/Update and verified review routes by origin, operation and interaction type.
 - Replace fixed origin/management-channel routing with configurable immediate, scheduled digest or on-demand review; retain individual human deployment decisions, authorized native recovery and minimal host integration. Preserve or explicitly migrate existing proposal routes; block on revoked authorization or unsafe delivery.
 - Keep all v0.2.0 engineering and lifecycle safeguards, including L01 withdrawal timing and Active Version Only. No separate scheduler, queue, schema, runtime engine or approval UI. Host integration, persistence and delivery behavior require actual verification; no installation or runtime readiness claimed.
+- Address independent review GOV-01–GOV-06 and DOC-01–DOC-02: current authorized safety/recovery routing, protected policy saves, effective per-proposal assignment and explicit migration, occurrence/receipt-based digest reconciliation, independent report-publication authorization, optional first-use Setup and documentation alignment. Load separate administrative and scheduled-review references only when applicable. T18/T20/T22/T23 countercases specify host verification; no new host capability or enforcement is claimed.
 
 ## [0.2.0] — Core candidate, 2026-12-08
 
