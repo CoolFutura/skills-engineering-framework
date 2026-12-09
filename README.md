@@ -1,52 +1,155 @@
-# Skills Engineering Framework
+# Skills Engineering Framework (SEF)
 
 A structured engineering framework for the end-to-end development, validation, packaging, and lifecycle management of AI skills.
 
-**Lightweight MVP — v0.1.0 candidate.** One Agent Skills package, three workflows, no mandatory runtime dependencies beyond the host agent's ability to read and deliver files. Use it to co-design and create a skill, review an existing skill, or update one without losing its intended behavior.
+**Lightweight MVP — v0.1.0 candidate · MIT license**
+
+SEF helps autonomous agents build and evolve their own capabilities while keeping them reliable, understandable, maintainable and under human control.
+
+Originally motivated by the experience of building business automations with [Hermes Agent](https://github.com/NousResearch/hermes-agent), SEF is designed as a portable Agent Skills package rather than a replacement for the host's skill management system.
+
+## Why SEF?
+
+An agent that learns from its own experience can turn recurring tasks into reusable skills. This is especially valuable for professional automations, but it raises a practical engineering problem: as the skill library grows, how can the human still understand, verify, maintain and transfer what the agent has built?
+
+Without consistent engineering practices, skills may accumulate unrelated responsibilities, mix procedures with business rules and mutable data, depend on undocumented tools or agent-specific memory, and evolve without adequate checks for regressions.
+
+A skill that works in one agent's context is not necessarily understandable to its operator or usable by another agent.
+
+SEF addresses these problems by introducing a common engineering methodology and explicit human decision points. The goal is to turn skills into durable, reviewable software assets, without sacrificing the benefits of agent autonomy.
+
+## Who is it for?
+
+SEF is particularly useful for people and teams who:
+
+- Build agents that create and maintain recurring business automations.
+- Need reliable, documented procedures and clear boundaries for external actions.
+- Want to inspect, improve or transfer skills without relying on the original agent's undocumented context.
+- Maintain a growing skill library and want to control consequential changes.
+
+For occasional tasks or simple personal assistance, an ordinary prompt or a lightweight skill may be sufficient. SEF is not intended to add ceremony where it brings no value.
+
+## How it works
+
+SEF is a **meta-skill**: one installable Agent Skills package that guides the engineering of other skills. It follows the [Agent Skills specification](https://agentskills.io/specification) and loads relevant procedures and references on demand.
+
+It does not replace the host agent's native discovery, learning, storage, execution or approval mechanisms. Instead, it supplies the engineering methodology to apply when a skill is created, reviewed or changed.
+
+```mermaid
+flowchart TD
+    H["Human / host agent"] --> S["SEF meta-skill<br/>SKILL.md · intent routing"]
+    S --> C["Create<br/>Requirements · co-design · generation"]
+    S --> V["Validate<br/>Read-only review · tests · evidence"]
+    S --> U["Update<br/>Baseline · impact · modification"]
+    C --> V
+    U --> V
+    R["Shared resources<br/>Skill standard · best practices<br/>Validation checklist · template"] -.-> C
+    R -.-> V
+    R -.-> U
+    V --> D["Scoped validation report"]
+    V --> P["Candidate package<br/>(Create / Update only)"]
+    P --> A["Human release / installation approval"]
+    A -.-> L["Host skill library<br/>Native discovery · execution"]
+```
+
+The diagram represents SEF's engineering workflow. The final link to the host skill library is a separate, authorized deployment step, not an automatic SEF action. Systematic integration with autonomous host workflows is a roadmap objective.
+
+### Workflows
+
+| Workflow | Input | Process | Output |
+| --- | --- | --- | --- |
+| [Create](workflows/create.md) | Idea, requirements or reference skill | Clarify requirements, co-design, obtain design approval, generate a package and validate it. | Candidate package and scoped validation evidence. |
+| [Validate](workflows/validate.md) | Existing package and intended behavior | Read-only structural, functional, quality, robustness and safety review; safe tests when supported. | PASS, WARNING or FAIL within the assessed scope, findings and next steps. |
+| [Update](workflows/update.md) | Existing skill and requested change | Inspect baseline, analyze impact, modify an authorized working copy, revalidate and check relevant regressions. | Updated candidate, change summary and regression evidence. |
+
+Create and Update both use the Validate workflow. Human approval is required before deployment; material design decisions and changes in authority require explicit approval. A read-only validation never changes the reviewed skill.
+
+The level of rigor is proportional to complexity and potential consequences. A simple reporting skill should not require the same process as an automation that creates invoices or writes to external systems.
+
+See [Architecture and workflow details](docs/ARCHITECTURE.md) for the component map, lifecycle boundaries and a worked example.
 
 ## Install
 
-1. Locate your agent's supported Agent Skills directory using its documentation. The host must support loading a SKILL.md and its local resources; file writes and tool execution depend on its actual capabilities and authorization.
-2. Copy the following from this repository into a directory named exactly `skills-engineering-framework` under that location: `SKILL.md`, `workflows/`, `references/`, `assets/`, and `LICENSE`. README and CHANGELOG may accompany the package; tests are development material and are not needed at runtime.
-3. Do not overwrite an existing installation silently. Review the source and changes, authorize the installation/update, and follow the host's discovery/reload procedure.
-4. Verify discovery and explicitly invoke the skill. No universal installation command, automatic activation, or host-specific compatibility is asserted.
+SEF needs a host that supports loading a local `SKILL.md` together with its referenced resources. It has no mandatory additional runtime engine or Python dependency. Generation, file writes and tests depend on the host's available and authorized tools.
 
-For example, from a checked-out repository, after setting `SKILLS_ROOT` to an existing authorized host skill directory, a POSIX shell user can copy a fresh package:
+1. Obtain and review a trusted checkout of this repository.
+2. Locate the supported skills directory for your agent or profile.
+3. Install `SKILL.md`, `workflows/`, `references/`, `assets/` and `LICENSE` together under a directory named exactly `skills-engineering-framework`.
+4. Refresh discovery using the host's supported procedure and explicitly invoke SEF.
 
-```sh
-(
-  set -eu
-  : "${SKILLS_ROOT:?Set SKILLS_ROOT to your host's skills directory}"
-  test -d "$SKILLS_ROOT"
-  dest="$SKILLS_ROOT/skills-engineering-framework"
-  test ! -e "$dest" && test ! -L "$dest" || { echo "Destination already exists; review before updating." >&2; exit 1; }
-  mkdir "$dest"
-  cp SKILL.md LICENSE "$dest/"
-  cp -R workflows references assets "$dest/"
-)
-```
+Do not overwrite an existing installation without reviewing and approving the change.
 
-If a copy fails, inspect the incomplete destination before retrying. Do not delete or overwrite files automatically.
+- [Installation and updates — step-by-step](docs/INSTALLATION.md)
+- [Hermes integration — local, external and Docker-based installations](docs/integrations/hermes.md)
 
-## Use
+## Quick start
 
-- Create: "Use SEF to design and create a skill that prepares a weekly operations report."
-- Validate: "Use SEF to review this skill directory against its intended requirements."
-- Update: "Use SEF to add an optional CSV output to this skill without breaking its existing behavior."
+After verifying discovery, invoke SEF explicitly through your host's supported mechanism. For Hermes, use the installed skill's slash command (if exposed) or request SEF by its full name.
 
-The agent asks only for material missing decisions, proposes a proportionate design, and returns a candidate package or review. A scoped review is not an installation, release decision, or guarantee of behavior.
+**Create**
 
-## Layout
+> Use skills-engineering-framework to design and create a skill for preparing customer invoices. Start with requirements and do not issue any real invoices.
 
-- [SKILL.md](SKILL.md): entry point and routing.
-- [Create](workflows/create.md), [Validate](workflows/validate.md), [Update](workflows/update.md): on-demand procedures.
-- [Skill standard](references/skill-standard.md), [Best practices](references/best-practices.md), [Validation checklist](references/validation-checklist.md): shared guidance.
-- [Template](assets/SKILL.template.md): adaptable starting point.
-- [Acceptance scenarios](tests/acceptance.md): development-time checks and evidence.
-- [Changelog](CHANGELOG.md) and [MIT license](LICENSE).
+**Validate**
 
-## Scope and governance
+> Use skills-engineering-framework to review my existing invoicing skill. Identify implicit memory dependencies, structural problems and missing validation evidence. Do not modify the source.
 
-The v0.1.0 design deliberately replaces the earlier infrastructure-first roadmap. The user approved this simplification on 2026-12-06. It does not import the old schemas, scoring system, registry, separate orchestrator, formal risk tiers or mandatory Python engine. Historical work remains on [archive/pre-lightweight-main](https://github.com/CoolFutura/skills-engineering-framework/tree/archive/pre-lightweight-main) and [archive/pre-lightweight-validator](https://github.com/CoolFutura/skills-engineering-framework/tree/archive/pre-lightweight-validator) (the archived PR #4 candidate, not an accepted release). Those archived rules are historical, not additional MVP requirements.
+**Update**
 
-Use Git branches and pull requests with human approval before merge. Do not commit credentials, private records, or sensitive raw evaluation data. Add abstractions or automation only when real use demonstrates a need. Test on the intended host before making a host-specific readiness claim.
+> Use skills-engineering-framework to add multi-currency support to my invoicing skill while preserving existing behavior. Work on a separate candidate and do not deploy it.
+
+Expect focused questions about material unknowns, a proportionate design, and a candidate or review that distinguishes actual evidence from assumptions. You retain the release decision.
+
+## Current limitations
+
+- SEF is instruction-driven. Its effectiveness depends on the underlying model, available context and host capabilities.
+- Format checks, static review, simulations and actual runtime tests are different types of evidence. A scoped PASS is not a certification of correctness, security or production readiness.
+- Portability is a design objective, not a guarantee. Skills may still require particular tools, permissions, data or host-specific behavior.
+- The MVP supports explicit invocation. It does not automatically intercept every native skill creation or update, enforce approval at the runtime level, or provide an automatic Git synchronization mechanism.
+- The framework does not schedule or execute business automations, replace the host's memory system, or guarantee regression freedom.
+
+Verify behavior on the intended host before making a readiness claim.
+
+## Roadmap and design philosophy
+
+The current MVP is deliberately small. The objective is not to accumulate infrastructure but to improve outcomes based on observed usage.
+
+Our next priority is closer integration with Hermes' native skill lifecycle, covering user-initiated and autonomous creation and updates, including background review, with appropriate human approval and notification routing.
+
+Beyond that, the main improvement areas are:
+
+- More objective and reproducible validation and regression checks.
+- Cross-skill coherence, modularity and dependency analysis.
+- Improved portability and migration across agents and profiles.
+- Continuous improvement informed by actual execution feedback.
+- Reviewable versioning, change traceability and rollback.
+- Lower token consumption, execution time and human supervision overhead.
+
+Our guiding principles are human readability and control, proportionate engineering, portability by design, evidence-based validation, native-first integration and progressive complexity.
+
+See the [roadmap and design principles](docs/ROADMAP.md) for priorities, evaluation criteria and the distinction between current functionality and future goals.
+
+## Repository layout
+
+| Component | Purpose |
+| --- | --- |
+| [SKILL.md](SKILL.md) | Entry point, routing and working rules. |
+| [workflows/](workflows/) | Create, Validate and Update procedures. |
+| [references/](references/) | Skill standard, best practices and validation checklist. |
+| [assets/](assets/) | Adaptable SKILL.md template. |
+| [tests/acceptance.md](tests/acceptance.md) | Development-time acceptance scenarios; not runtime requirements. |
+| [docs/](docs/) | User documentation and integration guidance. |
+
+The runtime package remains one skill, not three separate installed skills or an external orchestrator.
+
+## Contributing
+
+Feedback from real workflows is particularly valuable. Describe the use case, host and model, expected behavior, observed result and a minimal sanitized reproduction. Identify whether evidence comes from static review, simulation or actual isolated execution.
+
+Use dedicated branches and pull requests with human approval before merge. Keep changes proportionate, review relevant [acceptance scenarios](tests/acceptance.md), and do not commit credentials, private records or sensitive raw evaluation data.
+
+See [CHANGELOG.md](CHANGELOG.md) for the current candidate and project history.
+
+## License
+
+[MIT](LICENSE).
