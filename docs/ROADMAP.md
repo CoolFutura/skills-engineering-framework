@@ -21,23 +21,23 @@ The framework should improve the quality of a growing skill ecosystem without re
 | Progressive complexity | Introduce new components only when recurring observed problems justify them. |
 | Efficiency | Control token costs, latency and unnecessary human intervention without hiding material uncertainty. |
 
-## Current baseline — v0.2.0 core candidate
+## Current baseline — v0.3.0 governance core candidate
 
-One meta-skill, three workflows (Create, Validate, Update), shared engineering references and a template. The core covers collaborative and bounded autonomous engineering, mode-aware design approval, complete physical or logical candidate validation, origin-based review routing, one pending candidate per skill or equivalent functional need, and active-version-only execution as procedural requirements. No mandatory registry, scoring system, formal risk tiers, separate orchestrator or Python engine. Host enforcement and readiness are separate verification steps.
+One meta-skill, three workflows (Create, Validate, Update), shared engineering references and a template. The core covers collaborative and bounded autonomous engineering, mode-aware design approval, complete physical or logical candidate validation, owner-configured review routing and notification cadence, one pending candidate per skill or equivalent functional need, and active-version-only execution as procedural requirements. No mandatory registry, scoring system, formal risk tiers, separate orchestrator or Python engine. Host enforcement and readiness are separate verification steps.
 
 The earlier infrastructure-first approach was deliberately replaced with this lightweight baseline. Historical specifications and the unreleased validator candidate remain on [archive/pre-lightweight-main](https://github.com/CoolFutura/skills-engineering-framework/tree/archive/pre-lightweight-main) and [archive/pre-lightweight-validator](https://github.com/CoolFutura/skills-engineering-framework/tree/archive/pre-lightweight-validator). They are not additional requirements for the current MVP.
 
 ## Next priority — Complete and verify Hermes lifecycle integration
 
-The v0.2.0 core defines the intended behavior. The next priority is target-host verification and the smallest necessary host-specific integration while preserving native skill management.
+The v0.3.0 core defines the intended behavior, including the installation governance interview and profile-specific preferences. The next priority is target-host verification and the smallest necessary host-specific integration while preserving native skill management.
 
 - Support user-initiated creation, autonomous creation, conversational updates and background updates.
-- Route material design questions and approvals into the originating conversation when appropriate, or into a configured skill-management channel for autonomous/background work.
+- Verify owner-approved governance policy persistence and resolution in foreground/background; support configured design/review routes, immediate notifications, scheduled digests or on-demand review only when actual host capabilities allow.
 - Reuse native approval and notification mechanisms where available; avoid a redundant runtime or notification infrastructure.
 - Preserve the distinction between engineering a candidate and authorizing its release.
 - Verify that denied, incomplete or failed proposals cannot be treated as approved within the intended integration path.
 
-Dedicated notification delivery and report association are not implemented by the core. Verify passive target inspection, complete pending discovery and reconciliation, exact payload/baseline equivalence, active-version isolation and concurrent staging/approval before enabling affected autonomous staging. Use the [version-specific rollout reference](integrations/hermes-rollout-v0.23.6.md) and acceptance scenarios T01–T17; source inspection is not runtime evidence. Keep the personal-Hermes-only authorized rollout scope; other deployments require separate authorization. These are integration targets, not a claim of native enforcement or verified runtime behavior.
+Host notification/scheduling, policy persistence integration and report association are not implemented as runtime services by the core. Verify passive target inspection, complete pending discovery and reconciliation, exact payload/baseline equivalence, active-version isolation and concurrent staging/approval before enabling affected autonomous staging. Use the [version-specific rollout reference](integrations/hermes-rollout-v0.23.6.md) and acceptance scenarios T01–T24; source inspection is not runtime evidence. Keep the personal-Hermes-only authorized rollout scope; other deployments require separate authorization. These are integration targets, not a claim of native enforcement or verified runtime behavior.
 
 ## Further improvement areas
 

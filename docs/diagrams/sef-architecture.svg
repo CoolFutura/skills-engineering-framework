@@ -20,12 +20,12 @@
 <text x="561" y="160" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f766e">BOUNDED AUTONOMOUS MODE · STANDING AUTHORITY</text>
 <rect x="12" y="210" width="736" height="318" rx="9" fill="#fafaff" stroke="#a5a2e8" stroke-width="1.15"/>
 <text x="25" y="229" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#4f46e5">02 — SKILL ENGINEERING</text>
-<text x="735" y="229" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="end" fill="#526176">SEF · v0.2.0 core</text>
+<text x="735" y="229" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="end" fill="#526176">SEF · v0.3.0 core</text>
 <path d="M199 174 V198 H280 V243" fill="none" stroke="#8492a6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
 <path d="M561 174 V198 H280" fill="none" stroke="#8492a6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="25" y="244" width="510" height="46" rx="6" fill="#eeedff" stroke="#4f46e5" stroke-width="1.15"/>
 <text x="280" y="262" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">SEF Meta-Skill</text>
-<text x="280" y="279" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#172033">SKILL.md — Intent · Origin · Authority · Routing</text>
+<text x="280" y="279" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#172033">SKILL.md — Intent · Origin · Authority · Policy</text>
 <path d="M280 290 V301 H105 V313" fill="none" stroke="#4f46e5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)"/>
 <path d="M280 301 V313" fill="none" stroke="#4f46e5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)"/>
 <path d="M280 301 H455 V313" fill="none" stroke="#4f46e5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)"/>
@@ -96,11 +96,11 @@
 <path d="M380 615 V623 H199 V633" fill="none" stroke="#a16207" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
 <path d="M380 623 H561 V633" fill="none" stroke="#a16207" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
 <rect x="25" y="633" width="348" height="36" rx="5" fill="#fff" stroke="#aab5c5" stroke-width="1.15"/>
-<text x="199" y="648" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#172033">Originating Discussion</text>
-<text x="199" y="661" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#526176">User-initiated proposal</text>
+<text x="199" y="648" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#172033">Configured User Review</text>
+<text x="199" y="661" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#526176">User-initiated · chosen cadence</text>
 <rect x="387" y="633" width="348" height="36" rx="5" fill="#fff" stroke="#aab5c5" stroke-width="1.15"/>
-<text x="561" y="648" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#172033">Private Skills Management Channel</text>
-<text x="561" y="661" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#526176">Agent-initiated proposal</text>
+<text x="561" y="648" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#172033">Configured Agent Review</text>
+<text x="561" y="661" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#526176">Agent-initiated · chosen cadence</text>
 <path d="M199 669 V680 H380 V690" fill="none" stroke="#a16207" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
 <path d="M561 669 V680 H380" fill="none" stroke="#a16207" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="233" y="690" width="294" height="32" rx="5" fill="#fff1d2" stroke="#d4a54c" stroke-width="1.15"/>

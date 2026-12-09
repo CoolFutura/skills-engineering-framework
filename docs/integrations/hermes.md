@@ -4,7 +4,7 @@
 
 Hermes is SEF's primary motivating use case. SEF is a regular Agent Skills package, not a Hermes plugin, patched runtime or replacement for its native skill management tools.
 
-Hermes provides discovery, skill loading, agent-managed creation and updates, memory and its own approval mechanisms. The v0.2.0 core defines the engineering process for collaborative and bounded autonomous workflows. It does not by itself intercept every native write or guarantee automatic Background Review invocation. The [v0.23.6 source-inspected rollout reference](hermes-rollout-v0.23.6.md) preserves the detailed target-host requirements; autonomous staging must remain disabled where the required safeguards cannot be verified.
+Hermes provides discovery, skill loading, agent-managed creation and updates, memory and its own approval mechanisms. The v0.3.0 core defines the engineering process for collaborative and bounded autonomous workflows. It does not by itself intercept every native write or guarantee automatic Background Review invocation. The [v0.23.6 source-inspected rollout reference](hermes-rollout-v0.23.6.md) preserves the detailed target-host requirements; autonomous staging must remain disabled where the required safeguards cannot be verified.
 
 The steps below are based on the upstream documentation, not a runtime compatibility certification. Check the behavior and commands against the Hermes version and profile actually installed.
 
@@ -73,6 +73,8 @@ Hermes exposes installed skills as slash commands in supported interfaces. After
 
 Alternatively, explicitly ask Hermes to use the installed `skills-engineering-framework` skill and its Validate workflow. Confirm that the actual skill and references were loaded; a conversational answer alone does not demonstrate discovery.
 
+After discovery, run owner-authorized Setup per the [governance reference](../../references/governance.md). Inspect the installed version's available private messaging destinations, native review, profile persistence, scheduling and approval paths; verify foreground/background visibility. Persist confirmed preferences outside SEF and do not assume Discord, Telegram or a named channel. If the owner selects a digest, verify actual native scheduling and exact report availability; for on-demand review verify full report access, not only a pending list. No host configuration key or scheduler integration is supplied by the portable package. A capability gap requires explicit alternative approval or deferral. Preserve local settings when syncing SEF.
+
 Once verified, use the [Quick start examples](../../README.md#quick-start) for Create and Update. Grant only the capabilities needed to produce a candidate, and approve deployment separately.
 
 ## Native approval controls
@@ -99,14 +101,14 @@ SEF design approval, SEF validation and Hermes write approval are separate contr
 
 ## Core methodology vs. verified host integration
 
-| Scenario | v0.2.0 core methodology | Host integration requirement |
+| Scenario | v0.3.0 core methodology | Host integration requirement |
 | --- | --- | --- |
-| User requests a new skill | Collaborative Create; design approval required unless already approved. | Load SEF and route review to the originating discussion. |
-| Agent learns a new skill autonomously | Autonomous Create under confirmed standing authority; otherwise propose only. | Verify native creation route, safe complete staging and private management review. |
-| Skill evolves during a conversation | Collaborative or autonomous Update according to origin; preserve the active baseline. | Route by initiating actor, not execution context; verify pending reconciliation and review. |
-| Background self-improvement proposes an update | Autonomous Update under standing authority; defer if capabilities or evidence are missing. | Verify actual automatic Background Review, passive inspection, exact staging and delivery to the private management destination. |
+| User requests a new skill | Collaborative Create; design approval required unless already approved. | Load SEF and resolve the owner-configured route for user requests. |
+| Agent learns a new skill autonomously | Autonomous Create under confirmed standing authority; otherwise propose only. | Verify native creation route, safe complete staging and owner-configured review/delivery. |
+| Skill evolves during a conversation | Collaborative or autonomous Update according to origin; preserve the active baseline. | Resolve policy by origin, operation and interaction type; verify pending reconciliation and review. |
+| Background self-improvement proposes an update | Autonomous Update under standing authority; defer if capabilities or evidence are missing. | Verify actual automatic Background Review, passive inspection, exact staging and configured authorized review delivery or availability. |
 
-The core methodology is present in v0.2.0; the host-specific delivery mechanism, complete pending discovery/reconciliation, active-version isolation and actual runtime checks remain unverified. Keep pending candidates out of operational execution, and do not stage duplicates or replace proposals outside the shared withdrawal and validation rules. The integration should reuse Hermes' existing routes and review mechanisms rather than duplicate them. Follow the [rollout reference](hermes-rollout-v0.23.6.md), including its personal-Hermes-only authorization and acceptance cases, before enabling autonomous staging. These instructions do not authorize changes to other instances.
+The core methodology and configurable governance are present in v0.3.0; the host-specific policy persistence and delivery/scheduling mechanisms, complete pending discovery/reconciliation, active-version isolation and actual runtime checks remain unverified. Keep pending candidates out of operational execution, and do not stage duplicates or replace proposals outside the shared withdrawal and validation rules. The integration should reuse Hermes' existing routes and review mechanisms rather than duplicate them. Follow the [rollout reference](hermes-rollout-v0.23.6.md), including its personal-Hermes-only authorization and acceptance cases, before enabling autonomous staging. These instructions do not authorize changes to other instances.
 
 For migration, copy only reviewed packages and explicitly documented resources. Identify required business knowledge, tools, data and permissions that live outside the skill, and validate on the receiving profile. Copying skills alone does not migrate all agent memory or external state.
 
