@@ -78,11 +78,19 @@ If the copy fails, inspect the incomplete destination before retrying. Do not de
 
 A discovery check is not proof of correct engineering behavior. Run relevant acceptance cases in an isolated environment before relying on SEF for important automations.
 
+## 5. Configure governance with the owner
+
+After verifying discovery, invoke SEF Setup using the host's supported mechanism (manual invocation if no installation hook is available). For example:
+
+> Use skills-engineering-framework to run Setup for this installation. Inspect supported review and delivery capabilities; propose my governance preferences and ask for approval before persisting them.
+
+The [Setup and Configure procedure](../references/governance-setup.md) covers separate standing authority for autonomous Create/Update, authorized destinations/reviewers, immediate versus scheduled or on-demand review, and failure recovery. Select only supported or explicitly unverified choices. Persist the confirmed policy in existing owner-controlled host/profile storage outside the installed SEF package, using a verified conditional or serialized owner save tied to the confirmed base. Do not rely on read-back alone for concurrent changes; rebase/reconfirm on conflict or defer if safe persistence is unavailable. Verify read-back, access in relevant contexts and persistence after refresh/restart. Confirm actual review, approval and scheduling/delivery capabilities before enabling affected engineering paths. If setup is incomplete, allow otherwise authorized read-only inspection; publish reports only through separately verified authorized paths and defer affected Create/Update; do not assume a platform or channel. Ordinary tasks need no SEF onboarding.
+
 ## Updating SEF
 
 SEF does not automatically update its installation. Fetch and review the proposed revision separately, inspect differences and preserve the current installed package outside scanned skill roots. After explicit approval, stage a complete replacement and switch to it using your host's deployment procedure. Avoid partial in-place updates that mix revisions.
 
-Refresh discovery and repeat the smoke check. Keep the previous reviewed package for rollback; a file rollback does not undo external actions.
+Refresh discovery and repeat the smoke check. Preserve the installation's separate governance policy; on upgrade from fixed routing explicitly confirm and verify preferences before resuming engineering. Verify the approved policy survives the update, that existing pending proposal routes remain valid (or are explicitly migrated), and that rollback is compatible with current safeguards. Keep the previous reviewed package for rollback; a file rollback does not undo external actions.
 
 For a Git-managed external directory, review the new commit before switching the revision or refreshing the staged package. A Git pull alone is not validation, approval or deployment verification.
 
@@ -94,6 +102,7 @@ For a Git-managed external directory, review the new commit before switching the
 | Referenced workflows missing | Install the entire package, preserving relative paths; copying only SKILL.md is insufficient. |
 | Agent cannot create a candidate | Verify authorized write capabilities; ask for exact named file contents if writing is unavailable. |
 | Agent cannot execute tests | Request a scoped review or explicitly labeled simulation; do not treat it as a runtime test. |
+| Review policy missing or unsafe | Run Setup/Configure with the authorized owner; verify persisted policy, route and capabilities before enabling affected engineering. |
 | Duplicate skill name | Identify the copy selected by the host and resolve the conflict deliberately. |
 
 No universal installer, automatic activation or compatibility guarantee is asserted.

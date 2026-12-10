@@ -2,7 +2,7 @@
 
 A structured engineering framework for the end-to-end development, validation, packaging, and lifecycle management of AI skills.
 
-**Lightweight SEF — v0.2.0 core candidate · MIT license**
+**Lightweight SEF — v0.3.0 governance core candidate · MIT license**
 
 SEF helps autonomous agents build and evolve their own capabilities while keeping them reliable, understandable, maintainable and under human control.
 
@@ -35,9 +35,9 @@ SEF is a **meta-skill**: one installable Agent Skills package that guides the en
 
 It does not replace the host agent's native discovery, learning, storage, execution or approval mechanisms. Instead, it supplies the engineering methodology to apply when a skill is created, reviewed or changed. The host orchestrates the workflows; target-host integration readiness is a separate verification step.
 
-![SEF v0.2.0 architecture: host agent, skill engineering, continuous governance and active skill library](docs/diagrams/sef-architecture.svg)
+![SEF v0.3.0 architecture: host agent, skill engineering, continuous governance and active skill library](docs/diagrams/sef-architecture.svg)
 
-The diagram represents the core engineering methodology. The final link to the active host skill library is a separate, authorized and verified deployment step. Native staging and delivery depend on the host's actual capabilities; autonomous Hermes integration is not runtime-verified.
+The diagram represents the core engineering methodology and selected shared resources; the complete component map is in the architecture documentation. The final link to the active host skill library is a separate, authorized and verified deployment step. Native staging and delivery depend on the host's actual capabilities; autonomous Hermes integration is not runtime-verified.
 
 ### Workflows
 
@@ -53,14 +53,27 @@ Create and Update both use Validate. Every new or changed candidate is fully rev
 
 The operation (Create, Validate or Update) is independent of the initiating actor and foreground/background context. Explicit user requests are collaborative. Autonomous creation and updates require a confirmed owner-approved standing policy; without it, the agent may propose an opportunity only.
 
-| Origin / workflow | Design checkpoint | Deployment review destination |
+| Origin / workflow | Design checkpoint | Review routing |
 | --- | --- | --- |
-| User-initiated creation | Required unless a complete design was already approved | Originating discussion |
-| Agent-initiated creation (foreground/background) | Escalate unresolved material decisions; standing authority required | Configured private skills-management destination |
-| User-initiated update | Required for significant or material changes | Originating discussion |
-| Agent-initiated update (foreground/background) | Escalate unresolved material decisions; standing authority required | Configured private skills-management destination |
+| User-initiated creation | Required unless a complete design was already approved | Owner-configured user-request route |
+| Agent-initiated creation (foreground/background) | Escalate unresolved material decisions; standing authority required | Owner-configured agent-initiated route |
+| User-initiated update | Required for significant or material changes | Owner-configured user-request route |
+| Agent-initiated update (foreground/background) | Escalate unresolved material decisions; standing authority required | Owner-configured agent-initiated route |
 
 Every eligible candidate needs a separate authorized human deployment decision. No response means no deployment. Routing is a review policy, not a guarantee of native delivery or channel-bound authorization.
+
+### Configure your review experience
+
+After installation, run SEF Setup with the authorized owner. SEF identifies the host's available review, notification, scheduling and approval capabilities and asks how the owner wants to govern creations and updates. Choose separate rules for user and agent initiatives, Create and Update, design questions, validation reports and deployment reviews as needed. Confirm authorized reviewers, standing authority for each autonomous operation and an appropriate private destination.
+
+| Example preference | Review experience (if supported by the host) |
+| --- | --- |
+| Discord, immediate | User requests in the originating discussion; agent initiatives in a private channel of the owner's choice. |
+| Telegram, daily | Consolidated daily digest at an explicitly confirmed time and time zone; each exact candidate still needs individual approval. |
+| Native application or CLI | On-demand review of complete candidate evidence and native human decision, without external push notifications. |
+| Centralized management | All design questions, validation reports and deployment reviews in one verified private destination, including user-initiated work. |
+
+Preferences are stored in the host profile outside the portable package and can be changed through Configure using a verified conditional or serialized owner save. Existing proposals retain their effective assignment unless expressly migrated; current authorization always applies. No channel name, platform or scheduling feature is assumed. The host must verify the selected path; an unavailable capability is a blocker or requires an explicitly approved fallback. Group notifications, never approvals. See [runtime governance](references/governance.md), [Setup and Configure](references/governance-setup.md) and [scheduled review](references/governance-digests.md).
 
 ### Active versions and pending candidates
 
@@ -82,6 +95,7 @@ SEF needs a host that supports loading a local `SKILL.md` together with its refe
 2. Locate the supported skills directory for your agent or profile.
 3. Install `SKILL.md`, `workflows/`, `references/`, `assets/` and `LICENSE` together under a directory named exactly `skills-engineering-framework`.
 4. Refresh discovery using the host's supported procedure and explicitly invoke SEF.
+5. Run owner-authorized Setup, confirm and persist review preferences, and verify the chosen host paths before enabling engineering or autonomous staging. For hosts without an installation hook, invoke Setup manually.
 
 Do not overwrite an existing installation without reviewing and approving the change.
 
@@ -92,6 +106,10 @@ Do not overwrite an existing installation without reviewing and approving the ch
 ## Quick start
 
 After verifying discovery, invoke SEF explicitly through your host's supported mechanism. For Hermes, use the installed skill's slash command (if exposed) or request SEF by its full name.
+
+**Setup / Configure**
+
+> Use skills-engineering-framework to configure how I want to review skill creations, updates and validation reports. Inspect the available host capabilities first, propose a policy, and ask for confirmation before persisting it.
 
 **Create**
 
@@ -112,8 +130,8 @@ Expect focused questions about material unknowns, a proportionate design, and a 
 - SEF is instruction-driven. Its effectiveness depends on the underlying model, available context and host capabilities.
 - Format checks, static review, simulations and actual runtime tests are different types of evidence. A scoped PASS is not a certification of correctness, security or production readiness.
 - Portability is a design objective, not a guarantee. Skills may still require particular tools, permissions, data or host-specific behavior.
-- The v0.2.0 core defines collaborative and bounded autonomous engineering, candidate staging and human review policies. It does not itself enforce every native write, provide atomic pending-candidate uniqueness, install a dedicated notification mechanism, or synchronize Git automatically.
-- Hermes v0.23.6 integration has been source-inspected, not runtime-certified. Dedicated delivery, passive target inspection, exact pending-payload review, active-version isolation, queue reconciliation and concurrent staging need target-host verification. Keep affected autonomous staging disabled when safeguards cannot be verified.
+- The v0.3.0 core defines collaborative and bounded autonomous engineering, candidate staging and configurable human review policies. It does not itself enforce every native write, provide atomic pending-candidate uniqueness, install a notification/scheduling mechanism, or synchronize Git automatically.
+- Hermes v0.23.6 integration has been source-inspected, not runtime-certified. Configured review and delivery (including any chosen scheduled digest), passive target inspection, exact pending-payload review, active-version isolation, queue reconciliation and concurrent staging need target-host verification. Keep affected autonomous staging disabled when safeguards cannot be verified.
 - The framework does not schedule or execute business automations, replace the host's memory system, or guarantee regression freedom.
 
 Verify behavior on the intended host before making a readiness claim.
@@ -122,7 +140,7 @@ Verify behavior on the intended host before making a readiness claim.
 
 The current core candidate is deliberately small. The objective is not to accumulate infrastructure but to improve outcomes based on observed usage.
 
-The next priority is verifying and completing Hermes integration for user-initiated and autonomous creation and updates, including automatic Background Review, exact candidate approval and dedicated notification routing. The core methodology is implemented; the host-specific delivery mechanism and runtime verification remain open.
+The next priority is verifying and completing Hermes integration for user-initiated and autonomous creation and updates, including automatic Background Review, exact candidate approval and owner-configured routing, delivery cadence and evidence access. The core methodology and setup instructions are implemented; host-specific persistence, delivery/scheduling and runtime verification remain open.
 
 Beyond that, the main improvement areas are:
 
@@ -143,7 +161,7 @@ See the [roadmap and design principles](docs/ROADMAP.md) for priorities, evaluat
 | --- | --- |
 | [SKILL.md](SKILL.md) | Entry point, routing and working rules. |
 | [workflows/](workflows/) | Create, Validate and Update procedures. |
-| [references/](references/) | Skill standard, best practices and validation checklist. |
+| [references/](references/) | Skill standard, best practices, validation checklist, runtime governance and on-demand Setup/digest guidance. |
 | [assets/](assets/) | Adaptable SKILL.md template. |
 | [tests/acceptance.md](tests/acceptance.md) | Development-time acceptance scenarios; not runtime requirements. |
 | [docs/](docs/) | User documentation and integration guidance. |
