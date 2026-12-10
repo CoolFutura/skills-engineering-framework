@@ -2,11 +2,13 @@
 
 A structured engineering framework for the end-to-end development, validation, packaging, and lifecycle management of AI skills.
 
-**Lightweight SEF — v0.3.0 governance core candidate · MIT license**
+**Lightweight SEF — v0.3.0 · MIT license**
 
 SEF helps autonomous agents build and evolve their own capabilities while keeping them reliable, understandable, maintainable and under human control.
 
 Originally motivated by the experience of building business automations with [Hermes Agent](https://github.com/NousResearch/hermes-agent), SEF is designed as a portable Agent Skills package rather than a replacement for the host's skill management system.
+
+**Current status:** the v0.3.0 portable core is complete and merged. Operational integration with Hermes is the next milestone; full host compatibility and production readiness are not yet established.
 
 ## Why SEF?
 
@@ -138,9 +140,9 @@ Verify behavior on the intended host before making a readiness claim.
 
 ## Roadmap and design philosophy
 
-The current core candidate is deliberately small. The objective is not to accumulate infrastructure but to improve outcomes based on observed usage.
+The v0.3.0 core is deliberately small. The objective is not to accumulate infrastructure but to improve outcomes based on observed usage.
 
-The next priority is verifying and completing Hermes integration for user-initiated and autonomous creation and updates, including automatic Background Review, exact candidate approval and owner-configured routing, delivery cadence and evidence access. The core methodology and setup instructions are implemented; host-specific persistence, delivery/scheduling and runtime verification remain open.
+The next priority is completing and verifying Hermes integration, including automatic Background Review, exact candidate approval, persistent governance preferences and the owner's selected review and notification mechanisms. Further development will be guided by real usage.
 
 Beyond that, the main improvement areas are:
 
@@ -174,7 +176,7 @@ Feedback from real workflows is particularly valuable. Describe the use case, ho
 
 Use dedicated branches and pull requests with human approval before merge. Keep changes proportionate, review relevant [acceptance scenarios](tests/acceptance.md), and do not commit credentials, private records or sensitive raw evaluation data.
 
-See [CHANGELOG.md](CHANGELOG.md) for the current candidate and project history.
+See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ## License
 
