@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased] — Hermes compatibility fix
+
+- Require a 60-character final decoded description for the tested Hermes v0.23.6 target during Create/Update validation, including legacy descriptions. Add a read-only deterministic checker using available PyYAML, with exact file identity and fail/unknown handling. Preserve the portable description standard and human approval boundary. Local checker tests are not evidence of automatic Hermes invocation, activation or native approval success.
+
 ## [0.3.0] — Configurable governance core candidate, 2026-12-09
 
 - Add an owner-authorized Setup/Configure administration procedure with capability discovery, persistent per-installation governance, separate standing authority for autonomous Create/Update and verified review routes by origin, operation and interaction type.
