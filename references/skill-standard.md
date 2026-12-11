@@ -10,6 +10,23 @@ This lightweight standard distinguishes the external Agent Skills format from lo
 - Optional directories include `scripts/`, `references/` and `assets/`; additional directories are permitted. Resources should be focused, use safe relative paths from the skill directory, and exist when required. Keep SKILL.md focused (upstream recommends under 500 lines and about 5000 tokens for instructions). Load other files on demand.
 - When a trusted installed `skills-ref` reference checker is available and its use authorized, run `skills-ref validate /path/to/skill-name` on a safely accessible package or isolated copy. Record the checker version/revision and actual result when known. A missing checker or a manual review is not an official checker pass, and its format pass does not prove behavior or host compatibility.
 
+
+### Target-host description budget (Hermes)
+
+For Hermes v0.23.6 with its default 60-character skill index (including the tested profiles), use at most 60 characters in the **actual decoded YAML string** `description`. Check the installed version and effective `skills.index_desc_limit`; the experiment retains 60, and this conservative Hermes v0.23.6 compatibility rule applies even if an existing description is longer. Do not change host configuration to make a candidate pass. For another target host/version, establish its applicable limits; the portable 1024-character Agent Skills bound is unchanged.
+
+Author a short, trigger-first description that identifies the task and when to activate it. Move secondary details, examples and exclusions to the body unless they are essential to disambiguate discovery. Do not blindly truncate or remove an essential trigger. Create and Update must reformulate an over-budget description (including an unchanged legacy description), preserve intended activation/exclusions, and revalidate the corrected full candidate before presenting it as deployment-ready.
+
+For Hermes v0.23.6, check the exact final `SKILL.md` before staging or delivering an eligible candidate, not an earlier draft, the description copied into a prompt, or the clipped skill-index preview. Use the trusted installed SEF [description checker](../assets/check-hermes-description.py) with an available authorized Python/PyYAML interpreter, from a trusted working directory outside candidate code:
+
+```sh
+python /verified/path/to/skills-engineering-framework/assets/check-hermes-description.py < /verified/non-active/candidate/SKILL.md
+```
+
+For a logical candidate, feed the exact resulting UTF-8 bytes via authorized stdin or an authorized non-active working copy; reconstruct updates from the fresh baseline and all operations, including unchanged frontmatter. Never run candidate code or install dependencies to perform this check. Use an equivalent authorized deterministic YAML parse and character count if the bundled checker cannot run. Record command/result, parsed length and exact checked file identity (the checker returns SHA-256); compare that identity with the file actually delivered or reconstructed from pending operations. Exit 0 means the description check alone passed; exit 1 is FAIL; exit 2 means the parser is unavailable. Invalid/missing/non-string or over-budget descriptions are material FAILs; inability to establish the check is a material unassessed readiness condition. Manual estimates or a native staged response are not a pass. If reliable checking is unavailable (including restricted Background Review), defer eligible submission without expanding permissions. Validate remains read-only: return defects to Create/Update for correction and rerun affected checks after any change. A blocked draft may be reported as such, never as an approvable candidate.
+
+This is an instruction-driven pre-submission check, not a Hermes write hook or a guarantee of trigger relevance. Native approval may still reject other defects, and actual ordinary-session activation must be tested separately.
+
 ## Local SEF requirements for candidates
 
 1. A clear reusable responsibility, intended activation and exclusions where relevant.
