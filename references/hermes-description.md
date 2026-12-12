@@ -27,7 +27,7 @@ Construct actual operations only after correction. Use at most one operation wri
 
 Verify resolved targets, operation shapes/order, full inventory and baseline. Check the actual create/replacement content or deterministically established single root result; require the receipt to match the reviewed final bytes. Support operations must be representable and must not reach the root. If this form cannot safely represent the candidate, defer native staging; never split dependent approvals or submit a root-write chain.
 
-After staging and again before approval, inspect the complete durable ordered payload (not just the potentially misleading native preview); recheck root-write restriction, byte identity and shared baseline/package/governance requirements. On mismatch or unverifiable payload, block approval and follow shared withdrawal/recovery rules. Only the owner approves; verify actual application afterwards. This is procedural, not a native interception hook.
+After staging and again before approval, inspect the complete durable ordered payload (not just the potentially misleading native preview); recheck root-write restriction, byte identity and shared baseline/package/governance requirements. On mismatch or unverifiable payload, block approval and follow shared withdrawal/recovery rules. Only the currently authorized human under the effective assignment may approve; verify actual application afterwards. This is procedural, not a native interception hook.
 
 ## Development tests
 
