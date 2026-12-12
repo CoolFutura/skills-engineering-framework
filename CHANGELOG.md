@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased] — Hermes compatibility fix
+
+- Require a 60-character final decoded description for the tested Hermes v0.23.6 target during Create/Update validation, including legacy descriptions. Use the trusted native Hermes YAML loader with exact file identity, strict duplicate/type checks and fail/unknown handling.
+- Address independent review SEF11-01/02/03/05/06: validate the actual outgoing native root operation (at most one root write per skill), load host-specific details on demand, and preserve both exclusions in the agenda regression fixture. Retain the portable description bound, native approval and existing governance. Local checker and isolated native-source tests are not evidence of automatic Hermes invocation, live approval or activation. SEF's own description and Background Review runtime integration remain outside this targeted fix.
+
 ## [0.3.0] — Configurable governance core candidate, 2026-12-09
 
 - Add an owner-authorized Setup/Configure administration procedure with capability discovery, persistent per-installation governance, separate standing authority for autonomous Create/Update and verified review routes by origin, operation and interaction type.
